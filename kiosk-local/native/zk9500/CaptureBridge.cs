@@ -242,6 +242,85 @@ namespace ThesisKiosk.ZK9500
             }
         }
 
+        private static int CaptureSingleIdentify()
+        {
+            int width = ReadParameter(1);
+            int height = ReadParameter(2);
+            if (width < 1 || height < 1 || width > 4096 || height > 4096)
+                throw new InvalidOperationException("The reader returned invalid image dimensions.");
+
+            byte[] image = new byte[width * height];
+            byte[] sdkTemplate = new byte[2048];
+            int errors = 0;
+
+            try
+            {
+                Emit("READY");
+                while (!cancelRequested)
+                {
+                    int length = sdkTemplate.Length;
+                    int ret = zkfp2.AcquireFingerprint(device, image, sdkTemplate, ref length);
+                    if (cancelRequested) break;
+
+                    if (ret == 0)
+                    {
+                        if (length < 1 || length > sdkTemplate.Length)
+                            throw new InvalidDataException("The reader returned an invalid template length.");
+
+                        byte[] current = new byte[length];
+                        Buffer.BlockCopy(sdkTemplate, 0, current, 0, length);
+                        byte[] padded = null;
+                        try
+                        {
+                            padded = Padded(current);
+                            int id = 0;
+                            int score = 0;
+                            int identify = zkfp2.DBIdentify(database, padded, ref id, ref score);
+                            if (identify == 0 && id >= 1)
+                            {
+                                Emit("MATCHED:" + id + ":" + score);
+                                return 0;
+                            }
+                            if (identify == -17)
+                            {
+                                Emit("NO_MATCH");
+                                return 3;
+                            }
+                            throw new InvalidOperationException("Fingerprint search failed (" + identify + "). Reconnect the reader.");
+                        }
+                        finally
+                        {
+                            Array.Clear(current, 0, current.Length);
+                            if (padded != null) Array.Clear(padded, 0, padded.Length);
+                            Array.Clear(sdkTemplate, 0, sdkTemplate.Length);
+                        }
+                    }
+                    else if (ret == -8)
+                    {
+                        errors = 0;
+                    }
+                    else if (ret == -9 || ret == -12)
+                    {
+                        if (++errors >= 30)
+                            throw new InvalidOperationException("The reader cannot capture a usable fingerprint. Clean and dry your finger, then try again.");
+                    }
+                    else if (++errors >= 5)
+                    {
+                        throw new InvalidOperationException("Capture failed (" + ret + "). Check the USB connection and reconnect the reader.");
+                    }
+
+                    Thread.Sleep(120);
+                }
+
+                throw new OperationCanceledException("Fingerprint scan was cancelled.");
+            }
+            finally
+            {
+                Array.Clear(image, 0, image.Length);
+                Array.Clear(sdkTemplate, 0, sdkTemplate.Length);
+            }
+        }
+
         private static void Cleanup()
         {
             try { if (database != IntPtr.Zero) { zkfp2.DBFree(database); database = IntPtr.Zero; } }
@@ -252,7 +331,7 @@ namespace ThesisKiosk.ZK9500
             }
         }
 
-        private static int Run()
+        private static int Run(bool identifyMode = false)
         {
             Stream input = Console.OpenStandardInput();
             try
@@ -272,6 +351,8 @@ namespace ThesisKiosk.ZK9500
                 control.IsBackground = true;
                 control.Name = "Kiosk scanner cancellation";
                 control.Start();
+
+                if (identifyMode) return CaptureSingleIdentify();
 
                 byte[] result = CaptureMergedTemplate();
                 try
@@ -329,7 +410,8 @@ namespace ThesisKiosk.ZK9500
         private static int Main(string[] args)
         {
             if (args.Length == 1 && args[0] == "--diagnose") return Diagnose();
-            return Run();
+            if (args.Length == 1 && args[0] == "--identify") return Run(true);
+            return Run(false);
         }
     }
 }

@@ -1,0 +1,1170 @@
+
+/* ==========================================
+   WESTMEAD EVENT DETAILS
+========================================== */
+
+.event-details-app {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #edf0f4;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #252525;
+}
+
+.event-details-app * {
+  box-sizing: border-box;
+}
+
+.event-details-background,
+.event-details-background-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.event-details-background {
+  background-size: cover;
+  background-position: 68% center;
+}
+
+.event-details-background-overlay {
+  background: rgba(245, 248, 250, 0.68);
+  backdrop-filter: blur(5px);
+}
+
+.event-details-page {
+  position: relative;
+  height: 100%;
+  z-index: 1;
+}
+
+.event-details-content {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 22px 18px 48px;
+  scrollbar-width: thin;
+  scrollbar-color: #d5d5d5 transparent;
+}
+
+/* ==========================================
+   HEADER AND SCHOOL BRANDING
+========================================== */
+
+.event-details-top {
+  position: relative;
+  min-height: 116px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 19px;
+}
+
+.event-details-back-button {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  color: #b91f25;
+  font-size: 18px;
+  box-shadow: 0 4px 16px #00000012;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.event-details-back-button:hover {
+  transform: translateX(-3px);
+}
+
+.event-details-school-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: 12px;
+}
+
+.event-details-school-logo {
+  width: 40px;
+  height: 49px;
+  object-fit: contain;
+}
+
+.event-details-school-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.02;
+}
+
+.event-details-westmead {
+  font: 800 27px Georgia, serif;
+  color: #b51f24;
+  letter-spacing: -0.5px;
+}
+
+.event-details-international {
+  font: 700 12px Georgia, serif;
+  color: #ee8912;
+}
+
+.event-details-card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 14px 14px 25px;
+  box-shadow: 0 12px 30px #00000017;
+}
+
+/* ==========================================
+   EVENT HERO
+========================================== */
+
+.event-details-hero {
+  min-height: 235px;
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #b82029, #5f141a);
+  background-size: cover;
+  background-position: center;
+  color: white;
+  overflow: hidden;
+}
+
+.event-details-hero-label {
+  align-self: flex-start;
+  border: 1px solid #ffffff7a;
+  border-radius: 30px;
+  padding: 6px 10px;
+  background: #ffffff24;
+  font-size: 9px;
+  letter-spacing: 0.9px;
+  font-weight: 800;
+}
+
+.event-details-hero h1 {
+  margin: 0 0 9px;
+  font-size: 26px;
+  line-height: 1.14;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 8px #0005;
+}
+
+.event-details-hero p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #ffffff88;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   EVENT INFORMATION
+========================================== */
+
+.event-details-block {
+  padding: 21px 6px 4px;
+  border-bottom: 1px solid #f0e8e8;
+}
+
+.event-details-block:last-child {
+  border-bottom: 0;
+}
+
+.event-details-block h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #a91d24;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.event-details-block h2 i {
+  font-size: 15px;
+  color: #e28b1a;
+}
+
+.event-details-block > p {
+  margin: 0 0 11px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #555;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.event-details-secondary-copy {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f7f4f3;
+}
+
+.event-details-muted {
+  color: #777 !important;
+}
+
+/* ==========================================
+   GUEST SPEAKERS
+========================================== */
+
+.event-details-speaker-list {
+  display: grid;
+  gap: 10px;
+}
+
+.event-details-speaker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px;
+  background: #f7f8fa;
+  border-radius: 14px;
+}
+
+.event-details-speaker img,
+.event-details-speaker-placeholder {
+  width: 49px;
+  height: 49px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f4e6e6;
+  color: #b51f24;
+  display: grid;
+  place-items: center;
+}
+
+.event-details-speaker strong {
+  display: block;
+  font-size: 12px;
+}
+
+.event-details-speaker small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  color: #666;
+}
+
+.event-details-speaker p {
+  margin: 5px 0 0;
+  font-size: 10px;
+  color: #a91d24;
+}
+
+/* ==========================================
+   PROGRAM FLOW
+========================================== */
+
+.event-details-program {
+  list-style: none;
+  padding: 0 0 0 7px;
+  margin: 0;
+}
+
+.event-details-program li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  min-height: 51px;
+  padding: 0 0 15px 14px;
+  border-left: 2px solid #f0d7d7;
+}
+
+.event-details-program li:last-child {
+  border-left-color: transparent;
+}
+
+.event-details-program-marker {
+  position: absolute;
+  left: -6px;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #b51f24;
+  box-shadow: 0 0 0 3px #f9e9e9;
+}
+
+.event-details-program li div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.event-details-program small {
+  font-size: 10px;
+  color: #c07715;
+  font-weight: 800;
+}
+
+.event-details-program strong {
+  font-size: 12px;
+  color: #333;
+}
+
+.event-details-program p {
+  font-size: 10px;
+  color: #777;
+  margin: 0;
+}
+
+/* ==========================================
+   EVENT HIGHLIGHTS SLIDESHOW
+========================================== */
+
+.event-details-gallery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.event-details-gallery-heading span {
+  font-size: 10px;
+  color: #888;
+}
+
+.event-details-slide {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #141414;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.event-details-slide img,
+.event-details-slide video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.event-details-slide-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 17px 10px 9px;
+  background: linear-gradient(transparent, #0009);
+  font-size: 10px;
+  color: white;
+  pointer-events: none;
+}
+
+.event-details-gallery-empty {
+  min-height: 175px;
+  background: #f2f4f7;
+  border: 1px dashed #cbd2d8;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 18px;
+  gap: 9px;
+}
+
+.event-details-gallery-empty i {
+  font-size: 30px;
+  color: #b6c0ca;
+}
+
+.event-details-gallery-empty strong {
+  font-size: 12px;
+  color: #50565c;
+}
+
+.event-details-gallery-empty p {
+  font-size: 10px;
+  color: #777;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.event-details-gallery-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.event-details-gallery-controls button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #f4e9e9;
+  color: #a91d24;
+  cursor: pointer;
+}
+
+.event-details-gallery-controls button:hover:not(:disabled) {
+  background: #b51f24;
+  color: white;
+}
+
+.event-details-gallery-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.event-details-gallery-controls span {
+  font-size: 11px;
+  color: #777;
+}
+
+.event-details-thumbnails {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+}
+
+.event-details-thumbnails button {
+  width: 58px;
+  height: 45px;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+  background: #eee;
+  cursor: pointer;
+}
+
+.event-details-thumbnails button.selected {
+  border-color: #b51f24;
+}
+
+.event-details-thumbnails img,
+.event-details-thumbnails span {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+}
+
+.event-details-gallery-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px !important;
+  font-size: 9px !important;
+  color: #64736b !important;
+}
+
+.event-details-gallery-note i {
+  color: #26865c;
+}
+
+/* ==========================================
+   FLOATING CAMERA AND HOME SIDE PANEL
+========================================== */
+
+.event-details-side-panel {
+  position: absolute;
+  z-index: 8;
+  right: 0;
+  top: 36%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 7px;
+  border-radius: 15px 0 0 15px;
+  background: #fffefaed;
+  box-shadow: -3px 4px 16px #0002;
+  backdrop-filter: blur(9px);
+  transition: width 0.2s;
+  width: 48px;
+}
+
+.event-details-side-panel.expanded {
+  width: 124px;
+}
+
+.event-details-side-panel button {
+  border: 0;
+  background: transparent;
+  color: #b51f24;
+  min-height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.event-details-side-panel button:hover {
+  background: #fbecec;
+}
+
+.event-details-side-panel button:nth-child(2) {
+  background: #b51f24;
+  color: white;
+}
+
+.event-details-side-panel button:nth-child(2):hover {
+  background: #931820;
+}
+
+.event-details-side-panel button span {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.event-details-panel-toggle {
+  color: #777 !important;
+  font-size: 13px !important;
+}
+
+/* ==========================================
+   MODALS
+========================================== */
+
+.event-details-modal-backdrop {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  background: #0009;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.event-details-modal {
+  width: 100%;
+  max-width: 380px;
+  background: white;
+  padding: 19px;
+  border-radius: 22px;
+  box-shadow: 0 20px 60px #0004;
+}
+
+.event-details-modal-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.event-details-modal h2 {
+  font-size: 16px;
+  color: #b51f24;
+  margin: 0 0 14px;
+}
+
+.event-details-modal-title button {
+  width: 32px;
+  height: 32px;
+  background: #f5e9e9;
+  border: 0;
+  border-radius: 50%;
+  color: #b51f24;
+  cursor: pointer;
+}
+
+.event-details-modal p {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.event-details-camera-preview {
+  width: 100%;
+  min-height: 180px;
+  max-height: 310px;
+  background: #222;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.event-details-primary-button {
+  border: 0;
+  border-radius: 11px;
+  background: #b51f24;
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.event-details-primary-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.event-details-error {
+  font-size: 11px;
+  color: #a91d24;
+  background: #fff1f1;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.event-details-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.event-details-confirm-actions > button:first-child {
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 11px;
+  padding: 10px 13px;
+  cursor: pointer;
+}
+
+/* ==========================================
+   CAMERA AND CAPTURE PREVIEW
+========================================== */
+
+.event-details-camera-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.event-details-record-button {
+  border: 1px solid #b51f24;
+  border-radius: 11px;
+  background: #fff;
+  color: #b51f24;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.event-details-record-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.event-details-record-button.is-recording {
+  background: #b51f24;
+  color: white;
+}
+
+.event-details-capture-preview img,
+.event-details-capture-preview video {
+  display: block;
+  width: 100%;
+  max-height: 310px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #222;
+}
+
+/* ==========================================
+   EMPTY EVENT STATE
+========================================== */
+
+.event-details-empty {
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.event-details-empty > i {
+  font-size: 34px;
+  color: #b51f24;
+}
+
+.event-details-empty h1 {
+  font-size: 17px;
+}
+
+.event-details-empty p {
+  font-size: 12px;
+  color: #666;
+}
+
+/* ==========================================
+   WIS PHOTOBOOTH — LANDSCAPE DESIGN
+========================================== */
+
+.event-details-modal.wis-photobooth {
+  width: 100%;
+  max-width: 410px;
+  padding: 17px;
+  border-radius: 25px;
+  background: #fbf6f1;
+  max-height: calc(100% - 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* PHOTOBOOTH HEADER */
+
+.wis-booth-header,
+.wis-booth-brand {
+  display: flex;
+  align-items: center;
+}
+
+.wis-booth-header {
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.wis-booth-brand {
+  gap: 10px;
+  min-width: 0;
+}
+
+.wis-booth-logo {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #b51f24;
+  color: #fff;
+  font-size: 19px;
+}
+
+.wis-booth-brand h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  line-height: 1.1;
+  color: #b51f24;
+}
+
+.wis-booth-brand small {
+  color: #98756b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.wis-booth-close {
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  background: #f3e1e1;
+  color: #b51f24;
+  cursor: pointer;
+}
+
+/* WHITE PHOTOBOOTH FRAME */
+
+.wis-booth-frame {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 6px 22px #00000010;
+}
+
+/* LANDSCAPE CAMERA SCREEN — 16:9 */
+
+.wis-booth-screen {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  max-height: none;
+  background: #151515;
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+/* CAMERA, PHOTO AND BOOMERANG PREVIEW */
+
+.wis-booth-screen .wis-booth-live,
+.wis-booth-screen video,
+.wis-booth-screen img,
+.wis-booth-screen canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wis-booth-live {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* LIVE CAMERA INDICATOR */
+
+.wis-booth-live-tag {
+  position: absolute;
+  z-index: 3;
+  top: 11px;
+  left: 11px;
+  color: white;
+  background: #0009;
+  border-radius: 20px;
+  padding: 6px 9px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+.wis-booth-live-tag i {
+  color: #f14b4b;
+  font-size: 7px;
+  margin-right: 3px;
+}
+
+/* PHOTO COUNTDOWN */
+
+.wis-booth-countdown {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0006;
+  color: white;
+  font-size: clamp(56px, 15vw, 100px);
+  font-weight: 900;
+  text-shadow: 0 4px 15px #0008;
+}
+
+/* BOOMERANG PROGRESS */
+
+.wis-booth-progress {
+  position: absolute;
+  z-index: 4;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 11px;
+  background: #000a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* FRAME FOOTER */
+
+.wis-booth-frame-footer {
+  text-align: center;
+  color: #98756b;
+  font-size: 10px;
+  padding: 11px 0 5px;
+}
+
+.wis-booth-frame-footer i {
+  color: #dc981d;
+  margin-right: 5px;
+}
+
+/* PHOTOBOOTH BUTTONS */
+
+.wis-booth-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.wis-booth-action {
+  min-height: 67px;
+  border-radius: 14px;
+  padding: 10px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.wis-booth-action i {
+  font-size: 19px;
+}
+
+.wis-booth-action small {
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.wis-booth-action.primary {
+  background: #b51f24;
+  color: white;
+  border: 1px solid #b51f24;
+}
+
+.wis-booth-action.secondary {
+  background: white;
+  color: #b51f24;
+  border: 1px solid #d9a3a3;
+}
+
+.wis-booth-action:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.wis-booth-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* PRIVACY NOTICE */
+
+.wis-booth-privacy {
+  text-align: center;
+  color: #777 !important;
+  font-size: 10px !important;
+  line-height: 1.5;
+  margin: 12px 0 0;
+}
+
+.wis-booth-privacy i {
+  color: #438465;
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+.event-details-app button:focus-visible {
+  outline: 3px solid #ef8c12;
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 400px) {
+  .event-details-content {
+    padding: 18px 13px 40px;
+  }
+
+  .event-details-westmead {
+    font-size: 24px;
+  }
+
+  .event-details-international {
+    font-size: 10px;
+  }
+
+  .event-details-card {
+    padding: 11px 11px 20px;
+  }
+
+  .event-details-hero {
+    min-height: 215px;
+  }
+
+  .event-details-hero h1 {
+    font-size: 23px;
+  }
+
+  .event-details-side-panel {
+    top: 34%;
+  }
+
+  .event-details-modal.wis-photobooth {
+    padding: 12px;
+  }
+
+  .wis-booth-brand h2 {
+    font-size: 16px;
+  }
+
+  .wis-booth-screen {
+    aspect-ratio: 16 / 9;
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-details-app * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ==========================================
+   EVENT DETAILS — INTERACTIVE SIDE PANEL
+   Camera / Late IN / OUT / Home
+========================================== */
+
+.event-details-side-panel {
+  width: 48px;
+  gap: 8px;
+  padding: 9px 6px;
+  transition: width 0.25s ease;
+}
+
+.event-details-side-panel.expanded {
+  width: 165px;
+}
+
+/* All side panel buttons */
+
+.event-details-side-panel button {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.event-details-side-panel button i {
+  flex-shrink: 0;
+}
+
+.event-details-side-panel.expanded button {
+  justify-content: flex-start;
+  padding-left: 12px;
+}
+
+.event-details-side-panel button span {
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* COLLAPSE / EXPAND */
+
+.event-details-side-panel .event-details-panel-toggle {
+  background: #fff2f2;
+  color: #777 !important;
+}
+
+.event-details-side-panel .event-details-panel-toggle:hover {
+  background: #f7e2e2;
+}
+
+/* CAMERA BUTTON */
+
+.event-details-side-panel .event-details-side-camera {
+  background: #b51f24;
+  color: #fff;
+}
+
+.event-details-side-panel .event-details-side-camera:hover {
+  background: #931820;
+  color: #fff;
+}
+
+/* LATE ATTENDANCE IN */
+
+.event-details-side-panel .event-details-side-attendance.late {
+  background: #fff0dc;
+  color: #a85d10;
+}
+
+.event-details-side-panel .event-details-side-attendance.late:not(:disabled):hover {
+  background: #f9dfb6;
+  color: #93500d;
+}
+
+/* ATTENDANCE OUT */
+
+.event-details-side-panel .event-details-side-attendance.out {
+  background: #fce8e9;
+  color: #b51f24;
+}
+
+.event-details-side-panel .event-details-side-attendance.out:not(:disabled):hover {
+  background: #f5d0d2;
+  color: #931820;
+}
+
+/* HOME BUTTON */
+
+.event-details-side-panel .event-details-side-home {
+  background: transparent;
+  color: #b51f24;
+}
+
+.event-details-side-panel .event-details-side-home:hover {
+  background: #fbecec;
+}
+
+/* DISABLED ATTENDANCE BUTTONS */
+
+.event-details-side-panel .event-details-side-attendance:disabled {
+  opacity: 0.38;
+  filter: grayscale(0.5);
+  cursor: not-allowed;
+}
+
+.event-details-side-panel .event-details-side-attendance:disabled:hover {
+  transform: none;
+}
+
+/* ACTIVE BUTTON FEEDBACK */
+
+.event-details-side-panel button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* KEEP THE PANEL ABOVE EVENT CONTENT */
+
+.event-details-side-panel {
+  z-index: 8;
+}
+
+/* RESPONSIVE KIOSK WIDTH */
+
+@media (max-width: 400px) {
+  .event-details-side-panel {
+    width: 46px;
+    gap: 6px;
+  }
+
+  .event-details-side-panel.expanded {
+    width: 155px;
+  }
+
+  .event-details-side-panel button {
+    min-height: 39px;
+  }
+
+  .event-details-side-panel button span {
+    font-size: 10px;
+  }
+}

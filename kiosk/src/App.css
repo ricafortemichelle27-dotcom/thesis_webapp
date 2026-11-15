@@ -1,0 +1,29 @@
+/* =====================================================
+   APP
+   WESTMEAD KIOSK
+===================================================== */
+
+#root {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* =====================================================
+   MAIN APPLICATION CONTAINER
+===================================================== */
+
+.app {
+    position: relative;
+
+    width: 100%;
+    max-width: none;
+
+    height: 100%;
+
+    margin: 0;
+
+    overflow: hidden;
+
+    background: #eeeeee;
+}

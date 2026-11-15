@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 import { join } from 'node:path';
 
 export function loadEnvironment() {
-    // No backend-thesis .env fallback: local credentials must be provisioned separately.
+    // No backend/.env fallback: local credentials must be provisioned separately.
     const path = process.env.KIOSK_CONFIG_FILE || (process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'ThesisKiosk', 'mysql.env'));
     if (path) dotenv.config({ path, quiet: true });
 }

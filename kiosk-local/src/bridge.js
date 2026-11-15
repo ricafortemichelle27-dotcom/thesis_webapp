@@ -2,12 +2,11 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { KioskDatabase } from './database.js';
 import { loadWindowsKey } from './windows-key.js';
 import { loadEnvironment, mysqlConfig } from './config.js';
-import { studentProfile } from '../../shared/kiosk-sync-contract.mjs';
+import { centralId, studentProfile } from '../../shared/kiosk-sync-contract.mjs';
 
 loadEnvironment();
 const PORT = Number(process.env.KIOSK_BRIDGE_PORT || 5182);
@@ -43,8 +42,10 @@ function publicSession(session) {
         id: session.id,
         status: session.status,
         scanCount: session.scanCount,
-        totalScans: 3,
+        totalScans: session.totalScans || 3,
         message: session.message,
+        ...(session.errorCode ? { errorCode: session.errorCode } : {}),
+        ...(session.attendance ? { attendance: session.attendance } : {}),
         ...(session.status === 'failed' ? { error: session.error || session.message } : {}),
     };
 }
@@ -71,7 +72,7 @@ function writeChunk(stream, value) {
 }
 
 function errorText(error) {
-    return error instanceof Error ? error.message : 'Fingerprint enrollment failed.';
+    return error instanceof Error ? error.message : 'Fingerprint scan failed.';
 }
 
 function decodeNativeError(value) {
@@ -83,10 +84,26 @@ function handleNativeLine(session, line) {
     if (line === 'CONNECTED') {
         session.connectedResolve?.();
         session.status = 'loading-index';
-        session.message = 'Loading encrypted kiosk enrollments for duplicate checking…';
+        session.message = session.kind === 'attendance'
+            ? 'Loading encrypted kiosk enrollments for identification…'
+            : 'Loading encrypted kiosk enrollments for duplicate checking…';
     } else if (line === 'READY') {
         session.status = 'waiting-for-finger';
-        session.message = `Place the selected finger on the reader (${session.scanCount + 1} of 3).`;
+        session.message = session.kind === 'attendance'
+            ? 'Place your finger on the reader to scan.'
+            : `Place the selected finger on the reader (${session.scanCount + 1} of 3).`;
+    } else if (line.startsWith('MATCHED:')) {
+        const fid = Number(line.slice('MATCHED:'.length).split(':')[0]);
+        if (Number.isInteger(fid) && fid >= 1) {
+            session.matchedFid = fid;
+            session.scanCount = 1;
+            session.status = 'identified';
+            session.message = 'Fingerprint recognized. Verifying eligibility…';
+        }
+    } else if (line === 'NO_MATCH') {
+        session.noMatch = true;
+        session.errorCode = 'NOT_RECOGNIZED';
+        session.nativeError = 'The scanned fingerprint could not be matched with a registered student.';
     } else if (line.startsWith('CAPTURED:')) {
         const count = Number(line.slice('CAPTURED:'.length));
         if (Number.isInteger(count) && count >= 1 && count <= 3) session.scanCount = count;
@@ -123,10 +140,11 @@ function nativeErrorFor(session, fallback) {
     return session.nativeError || fallback;
 }
 
-async function runEnrollment(session) {
+async function executeNativeScanner(session, args) {
     let child;
     let stderrPending = Buffer.alloc(0);
     const templateChunks = [];
+    const studentIdsByFid = [];
     let templateLength = null;
     let templateHeaderSeen = false;
     let templateFrameComplete = false;
@@ -141,7 +159,7 @@ async function runEnrollment(session) {
 
     try {
         if (!existsSync(helperPath)) throw new Error('ZK9500 capture helper is not built. Run npm run build:scanner from kiosk-local.');
-        child = spawn(helperPath, [], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+        child = spawn(helperPath, args, { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
         session.child = child;
         child.stdin.on('error', (error) => { streamFailure = error; });
         // The native SDK writes diagnostics to stdout. Drain and discard them; template bytes use a framed stderr message.
@@ -229,9 +247,10 @@ async function runEnrollment(session) {
                 try { await writeChunk(child.stdin, header); }
                 finally { header.fill(0); }
             },
-            template: async (template) => {
-                if (session.cancelRequested) throw new Error('Enrollment cancelled.');
+            template: async (template, meta) => {
+                if (session.cancelRequested) throw new Error('Scan cancelled.');
                 if (streamFailure) throw streamFailure;
+                studentIdsByFid.push(meta?.localStudentId ?? null);
                 const length = Buffer.alloc(4);
                 length.writeInt32LE(template.length, 0);
                 try {
@@ -248,41 +267,30 @@ async function runEnrollment(session) {
         }
         const { code } = await closed;
         if (session.cancelRequested || code === 2) {
-            setSession(session, 'cancelled', 'Fingerprint enrollment cancelled.');
-            return;
+            setSession(session, 'cancelled', session.kind === 'attendance'
+                ? 'Fingerprint attendance scan cancelled.'
+                : 'Fingerprint enrollment cancelled.');
+            return { cancelled: true, studentIdsByFid, template: null };
+        }
+        if (session.noMatch || code === 3) {
+            session.errorCode = 'NOT_RECOGNIZED';
+            throw new Error(nativeErrorFor(session, 'The scanned fingerprint could not be matched with a registered student.'));
         }
         if (streamFailure) throw streamFailure;
         if (code !== 0) throw new Error(nativeErrorFor(session, 'The ZK9500 capture process stopped. Close other scanner apps and retry.'));
 
-        if (!templateHeaderSeen || !templateFrameComplete || templateBytes !== templateLength) {
-            throw new Error('The ZK9500 did not return a complete fingerprint template.');
+        let template = null;
+        if (!args.includes('--identify')) {
+            if (!templateHeaderSeen || !templateFrameComplete || templateBytes !== templateLength) {
+                throw new Error('The ZK9500 did not return a complete fingerprint template.');
+            }
+            template = Buffer.concat(templateChunks, templateBytes);
+            if (!template.length || template.length > 2048) {
+                template.fill(0);
+                throw new Error('The ZK9500 returned an invalid merged template.');
+            }
         }
-        const template = Buffer.concat(templateChunks, templateBytes);
-        for (const chunk of templateChunks) chunk.fill(0);
-        templateChunks.length = 0;
-        if (!template.length || template.length > 2048) {
-            template.fill(0);
-            throw new Error('The ZK9500 returned an invalid merged template.');
-        }
-
-        session.status = 'saving';
-        session.message = 'Encrypting and saving the fingerprint in the kiosk database…';
-        try {
-            await database.registerStudentWithFingerprint(session.profile, {
-                fingerPosition: session.fingerPosition,
-                templateFormat: 'ZKFingerSDK-template',
-                sdkVersion: '5.3.0.33',
-                template,
-            });
-        } catch (error) {
-            if (error?.code === 'ER_DUP_ENTRY') throw new Error('This student already has that finger enrolled. Choose another finger.');
-            if (error?.message === 'Student number already exists with different details') throw error;
-            throw new Error('The fingerprint was captured, but could not be saved to the kiosk database. Check the local database and retry.');
-        } finally { template.fill(0); }
-        setSession(session, 'complete', 'Fingerprint enrollment was encrypted and saved on this kiosk.');
-    } catch (error) {
-        if (session.cancelRequested) setSession(session, 'cancelled', 'Fingerprint enrollment cancelled.');
-        else setSession(session, 'failed', errorText(error));
+        return { cancelled: false, studentIdsByFid, template };
     } finally {
         if (child && child.exitCode === null && child.signalCode === null) {
             if (session.catalogueSent && !child.stdin.destroyed) child.stdin.write('CANCEL\n');
@@ -297,6 +305,122 @@ async function runEnrollment(session) {
         session.connectedResolve = null;
         session.connectedReject = null;
         session.catalogueSent = false;
+    }
+}
+
+async function runEnrollment(session) {
+    try {
+        const result = await executeNativeScanner(session, []);
+        if (result.cancelled) return;
+        const { template } = result;
+        session.status = 'saving';
+        session.message = 'Encrypting and saving the fingerprint in the kiosk database…';
+        try {
+            await database.registerStudentWithFingerprint(session.profile, {
+                fingerPosition: session.fingerPosition,
+                templateFormat: 'ZKFingerSDK-template',
+                sdkVersion: '5.3.0.33',
+                template,
+            });
+        } catch (error) {
+            if (error?.code === 'ER_DUP_ENTRY') throw new Error('This student already has that finger enrolled. Choose another finger.');
+            if (error?.message === 'Student number already exists with different details') throw error;
+            throw new Error('The fingerprint was captured, but could not be saved to the kiosk database. Check the local database and retry.');
+        } finally { template?.fill(0); }
+        setSession(session, 'complete', 'Fingerprint enrollment was encrypted and saved on this kiosk.');
+    } catch (error) {
+        if (session.cancelRequested) setSession(session, 'cancelled', 'Fingerprint enrollment cancelled.');
+        else setSession(session, 'failed', errorText(error));
+    } finally {
+        if (activeSessionId === session.id) activeSessionId = null;
+    }
+}
+
+async function ensureCachedEvent(eventId) {
+    const existing = await database.getEvent(eventId);
+    if (existing) return existing;
+    const backendOrigin = (process.env.KIOSK_BACKEND_ORIGIN || 'http://localhost:5000').replace(/\/$/, '');
+    const response = await fetch(`${backendOrigin}/api/kiosk/events/${eventId}`, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('Approved event details could not be loaded for attendance verification.');
+    const payload = await response.json();
+    const remoteEvent = payload?.event;
+    if (!remoteEvent) throw new Error('Approved event details were empty.');
+    await database.applySnapshot({
+        events: [{
+            ...remoteEvent,
+            status: remoteEvent.status || 'approved',
+            eligibility: Array.isArray(remoteEvent.eligibility) ? remoteEvent.eligibility : [],
+            speakers: Array.isArray(remoteEvent.speakers) ? remoteEvent.speakers : [],
+        }],
+        cursor: new Date().toISOString(),
+    });
+    return database.getEvent(eventId);
+}
+
+async function runAttendanceScan(session) {
+    try {
+        session.message = 'Loading approved event configuration…';
+        await ensureCachedEvent(session.eventId);
+
+        const result = await executeNativeScanner(session, ['--identify']);
+        if (result.cancelled) return;
+
+        const fid = session.matchedFid;
+        const localStudentId = Number.isInteger(fid) && fid >= 1 ? result.studentIdsByFid[fid - 1] : null;
+        if (!localStudentId) {
+            session.errorCode = 'NOT_RECOGNIZED';
+            throw new Error('The scanned fingerprint could not be matched with a registered student.');
+        }
+
+        session.status = 'checking-eligibility';
+        session.message = 'Checking event eligibility and recording attendance…';
+        session.updatedAt = Date.now();
+
+        const student = await database.getStudent(localStudentId);
+        if (!student) {
+            session.errorCode = 'NOT_RECOGNIZED';
+            throw new Error('Matched student profile is missing from the local kiosk database.');
+        }
+
+        const direction = session.attendanceMode === 'out' ? 'out' : 'in';
+        const occurredAt = new Date().toISOString();
+        let row;
+        try {
+            row = await database.recordAttendance(localStudentId, session.eventId, direction, occurredAt);
+        } catch (error) {
+            if (['Student is not eligible', 'Time out requires an earlier time in'].includes(error?.message)) {
+                session.errorCode = 'NOT_ELIGIBLE';
+                throw error;
+            }
+            if (error?.message === 'Active student and approved cached event required') {
+                session.errorCode = 'NOT_ELIGIBLE';
+                throw new Error('Student or event is not active/approved for attendance.');
+            }
+            throw error;
+        }
+
+        const alreadyCompleted = row[`time_${direction}`] !== occurredAt;
+        session.attendance = {
+            eventId: String(session.eventId),
+            participantId: student.student_id,
+            studentName: `${student.firstname} ${student.lastname}`.trim(),
+            checkInAt: row.time_in,
+            checkOutAt: row.time_out,
+            attendanceStatus: session.attendanceMode === 'late-in' ? 'Late' : 'On Time',
+            direction,
+            alreadyCompleted,
+        };
+        setSession(
+            session,
+            'complete',
+            alreadyCompleted
+                ? `Attendance ${direction.toUpperCase()} has already been recorded for this event.`
+                : `Attendance ${direction.toUpperCase()} recorded successfully.`,
+        );
+    } catch (error) {
+        if (session.cancelRequested) setSession(session, 'cancelled', 'Fingerprint attendance scan cancelled.');
+        else setSession(session, 'failed', errorText(error));
+    } finally {
         if (activeSessionId === session.id) activeSessionId = null;
     }
 }
@@ -380,9 +504,32 @@ async function handleRequest(request, response) {
         return;
     }
 
+    function startManagedSession(extraFields, runner) {
+        const id = randomUUID();
+        const session = {
+            id,
+            status: 'starting',
+            scanCount: 0,
+            message: 'Starting the ZK9500 reader…',
+            updatedAt: Date.now(),
+            lastPollAt: Date.now(),
+            cancelRequested: false,
+            ...extraFields,
+        };
+        sessions.set(id, session);
+        activeSessionId = id;
+        session.watchdog = setInterval(() => {
+            if (Date.now() - session.updatedAt > 2 * 60 * 1000) requestCancel(session);
+            else if (session.child && Date.now() - session.lastPollAt > 30 * 1000) requestCancel(session);
+        }, 2000);
+        session.watchdog.unref?.();
+        void runner(session);
+        return session;
+    }
+
     if (request.method === 'POST' && path === '/api/enrollments') {
         if (activeSessionId) {
-            sendJson(response, 409, { message: 'A fingerprint enrollment is already in progress on this kiosk.' }, origin);
+            sendJson(response, 409, { message: 'A fingerprint scan is already in progress on this kiosk.' }, origin);
             return;
         }
         let body;
@@ -396,32 +543,53 @@ async function handleRequest(request, response) {
         let profile;
         try { profile = studentProfile(body.profile); }
         catch (error) { sendJson(response, 400, { message: publicError(error) }, origin); return; }
-        const id = randomUUID();
-        const session = { id, profile, fingerPosition: body.fingerPosition, status: 'starting', scanCount: 0,
-            message: 'Starting the ZK9500 reader…', updatedAt: Date.now(), lastPollAt: Date.now(), cancelRequested: false };
-        sessions.set(id, session);
-        activeSessionId = id;
-        session.watchdog = setInterval(() => {
-            if (Date.now() - session.updatedAt > 2 * 60 * 1000) requestCancel(session);
-            else if (session.child && Date.now() - session.lastPollAt > 30 * 1000) requestCancel(session);
-        }, 2000);
-        session.watchdog.unref?.();
-        void runEnrollment(session);
-        sendJson(response, 202, { id, status: session.status }, origin);
+        const session = startManagedSession({ kind: 'enrollment', profile, fingerPosition: body.fingerPosition, totalScans: 3 }, runEnrollment);
+        sendJson(response, 202, { id: session.id, status: session.status }, origin);
         return;
     }
 
-    const match = path.match(/^\/api\/enrollments\/([0-9a-f-]{36})(?:\/(cancel))?$/i);
-    if (match) {
-        const session = sessions.get(match[1]);
-        if (!session) { sendJson(response, 404, { message: 'Enrollment session expired. Start again.' }, origin); return; }
+    if (request.method === 'POST' && path === '/api/attendance-scans') {
+        if (activeSessionId) {
+            sendJson(response, 409, { message: 'A fingerprint scan is already in progress on this kiosk.' }, origin);
+            return;
+        }
+        let body;
+        try { body = await readJson(request); }
+        catch (error) { sendJson(response, error.statusCode || 400, { message: errorText(error) }, origin); return; }
+        if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).sort().join(',') !== 'attendanceMode,eventId' ||
+            !['in', 'late-in', 'out'].includes(body.attendanceMode)) {
+            sendJson(response, 400, { message: 'Provide a valid eventId and attendanceMode (in, late-in, or out).' }, origin);
+            return;
+        }
+        let validEventId;
+        try { validEventId = centralId(body.eventId); }
+        catch {
+            sendJson(response, 400, { message: 'Provide a valid central event ID.' }, origin);
+            return;
+        }
+        const session = startManagedSession(
+            { kind: 'attendance', eventId: validEventId, attendanceMode: body.attendanceMode, totalScans: 1 },
+            runAttendanceScan,
+        );
+        sendJson(response, 202, { id: session.id, status: session.status }, origin);
+        return;
+    }
+
+    const sessionMatch = path.match(/^\/api\/(enrollments|attendance-scans)\/([0-9a-f-]{36})(?:\/(cancel))?$/i);
+    if (sessionMatch) {
+        const expectedKind = sessionMatch[1] === 'enrollments' ? 'enrollment' : 'attendance';
+        const session = sessions.get(sessionMatch[2]);
+        if (!session || session.kind !== expectedKind) {
+            sendJson(response, 404, { message: 'Fingerprint session expired. Start again.' }, origin);
+            return;
+        }
         session.lastPollAt = Date.now();
-        if (request.method === 'POST' && match[2] === 'cancel') {
+        if (request.method === 'POST' && sessionMatch[3] === 'cancel') {
             requestCancel(session);
             sendJson(response, 202, publicSession(session), origin);
             return;
         }
-        if (request.method === 'GET' && !match[2]) {
+        if (request.method === 'GET' && !sessionMatch[3]) {
             sendJson(response, 200, publicSession(session), origin);
             return;
         }

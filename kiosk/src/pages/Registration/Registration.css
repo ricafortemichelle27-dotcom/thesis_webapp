@@ -1,0 +1,1325 @@
+/* =====================================================
+   REGISTRATION APP
+===================================================== */
+
+.registration-app {
+    position: relative;
+
+    width: 100%;
+    max-width: none;
+
+    height: 100%;
+
+    margin: 0;
+
+    overflow: hidden;
+
+    background: #eeeeee;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+
+/* =====================================================
+   BACKGROUND
+===================================================== */
+
+.registration-background {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: 68% center;
+
+    z-index: 0;
+
+    pointer-events: none;
+}
+
+
+.registration-background-overlay {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(245, 248, 250, 0.58);
+
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    z-index: 1;
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.registration-page {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    z-index: 5;
+}
+
+
+/* =====================================================
+   SCROLLABLE CONTENT
+===================================================== */
+
+.registration-content {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 22px 20px 30px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    box-sizing: border-box;
+}
+
+
+.registration-content::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* =====================================================
+   TOP AREA
+===================================================== */
+
+.registration-top {
+    position: relative;
+
+    min-height: 104px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+
+    padding-top: 5px;
+}
+
+
+/* =====================================================
+   BACK BUTTON
+===================================================== */
+
+.registration-back-button {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    outline: none;
+
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.9);
+
+    color: #b51f24;
+
+    font-size: 17px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 2px 8px
+        rgba(0, 0, 0, 0.04);
+
+    z-index: 20;
+
+    transition:
+        background 0.15s ease,
+        transform 0.15s ease;
+}
+
+
+.registration-back-button:hover {
+    background: #ffffff;
+    transform: translateX(-2px);
+}
+
+
+.registration-back-button:active {
+    transform: scale(0.96);
+}
+
+
+/* =====================================================
+   SCHOOL BRAND
+===================================================== */
+
+.registration-school-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+
+.registration-school-logo {
+    width: 40px;
+    height: 48px;
+
+    object-fit: contain;
+}
+
+
+.registration-school-text {
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    line-height: 1;
+}
+
+
+.registration-westmead {
+    color: #ae111b;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 27px;
+    font-weight: 800;
+
+    letter-spacing: -0.5px;
+}
+
+
+.registration-international {
+    margin-top: 2px;
+
+    color: #ef8c12;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 0.2px;
+}
+
+
+/* =====================================================
+   REGISTRATION CARD
+===================================================== */
+
+.registration-card {
+    position: relative;
+
+    width: 100%;
+
+    padding: 29px 30px 31px;
+
+    border-radius: 48px;
+
+    background: rgba(255, 255, 255, 0.88);
+
+    box-shadow:
+        0 8px 24px
+        rgba(0, 0, 0, 0.08);
+
+    box-sizing: border-box;
+
+    z-index: 10;
+}
+
+
+/* =====================================================
+   TITLE
+===================================================== */
+
+.registration-title-row {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+}
+
+
+.registration-title-row h1 {
+    flex-shrink: 0;
+
+    margin: 0;
+
+    color: #b51f24;
+
+    font-size: 22px;
+    font-weight: 800;
+
+    line-height: 1;
+}
+
+
+.registration-title-line {
+    flex: 1;
+
+    height: 1px;
+
+    background: #ef8c12;
+}
+
+
+.registration-subtitle {
+    margin: 3px 0 25px;
+
+    color: #999999;
+
+    font-size: 11px;
+
+    text-align: center;
+}
+
+
+/* =====================================================
+   FORM
+===================================================== */
+
+.registration-form {
+    position: relative;
+
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+
+    z-index: 1;
+}
+
+
+/* =====================================================
+   FIELDS
+===================================================== */
+
+.registration-field {
+    position: relative;
+
+    width: 100%;
+
+    margin: 0;
+
+    z-index: 2;
+}
+
+
+.registration-field label {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    min-height: 19px;
+
+    margin-bottom: 5px;
+
+    color: #111111;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    line-height: 1;
+}
+
+
+.registration-field label i {
+    width: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #b51f24;
+
+    font-size: 16px;
+}
+
+
+.registration-field label span {
+    padding-top: 1px;
+}
+
+
+/* =====================================================
+   NORMAL INPUTS
+===================================================== */
+
+.registration-field > input {
+    width: 100%;
+    height: 40px;
+
+    padding: 0 14px;
+
+    border: 1px solid transparent;
+    outline: none;
+
+    border-radius: 11px;
+
+    background: rgba(245, 249, 252, 0.98);
+
+    color: #444444;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 11px;
+
+    box-shadow:
+        0 4px 12px
+        rgba(0, 0, 0, 0.11);
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        background 0.15s ease;
+}
+
+
+.registration-field > input::placeholder {
+    color: #666666;
+    opacity: 1;
+}
+
+
+.registration-field > input:focus {
+    border-color: rgba(181, 31, 36, 0.42);
+
+    background: #ffffff;
+
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.11),
+        0 0 0 1px rgba(181, 31, 36, 0.08);
+}
+
+
+/* =====================================================
+   CUSTOM DROPDOWN FIELD
+===================================================== */
+
+.custom-dropdown-field {
+    position: relative;
+
+    width: 100%;
+
+    z-index: 2;
+}
+
+
+/*
+   IMPORTANT:
+   The dropdown currently being used is moved above
+   all fields and the privacy/enroll action area.
+*/
+
+.custom-dropdown-field:focus-within {
+    z-index: 1000;
+}
+
+
+/* =====================================================
+   CUSTOM DROPDOWN
+===================================================== */
+
+.custom-dropdown {
+    position: relative;
+
+    width: 100%;
+
+    z-index: inherit;
+}
+
+
+.custom-dropdown-control {
+    position: relative;
+
+    width: 100%;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    border: 1px solid transparent;
+    outline: none;
+
+    border-radius: 11px;
+
+    background: rgba(245, 249, 252, 0.98);
+
+    box-shadow:
+        0 4px 12px
+        rgba(0, 0, 0, 0.11);
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+
+.custom-dropdown-control:focus-within,
+.custom-dropdown-control:focus {
+    border-color: rgba(181, 31, 36, 0.42);
+
+    background: #ffffff;
+
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.11),
+        0 0 0 1px rgba(181, 31, 36, 0.08);
+}
+
+
+/* =====================================================
+   PROGRAM SEARCH INPUT
+===================================================== */
+
+.program-search-input {
+    flex: 1;
+
+    min-width: 0;
+    height: 100%;
+
+    padding: 0 6px 0 14px;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: #444444;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 11px;
+}
+
+
+.program-search-input::placeholder {
+    color: #666666;
+    opacity: 1;
+}
+
+
+/* =====================================================
+   DROPDOWN ARROW
+===================================================== */
+
+.custom-dropdown-arrow {
+    width: 42px;
+    height: 100%;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: #aaaaaa;
+
+    font-size: 10px;
+
+    cursor: pointer;
+}
+
+
+/* =====================================================
+   YEAR / DEPARTMENT SELECTOR
+===================================================== */
+
+.custom-dropdown-selector {
+    justify-content: space-between;
+
+    padding: 0 14px;
+
+    color: #666666;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 11px;
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+
+.custom-dropdown-selector span {
+    flex: 1;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+.custom-dropdown-selector > i {
+    flex-shrink: 0;
+
+    margin-left: 12px;
+
+    color: #aaaaaa;
+
+    font-size: 10px;
+}
+
+
+.custom-dropdown-selector.has-value {
+    color: #444444;
+}
+
+
+/* =====================================================
+   DROPDOWN MENU
+===================================================== */
+
+.custom-dropdown-menu {
+    position: absolute;
+
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+
+    width: 100%;
+
+    max-height: 210px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 5px;
+
+    border: 1px solid rgba(0, 0, 0, 0.08);
+
+    border-radius: 11px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 10px 25px
+        rgba(0, 0, 0, 0.18);
+
+    box-sizing: border-box;
+
+    scrollbar-width: thin;
+
+    z-index: 9999;
+}
+
+
+.custom-dropdown-option {
+    width: 100%;
+
+    display: block;
+
+    padding: 9px 10px;
+
+    border: none;
+    outline: none;
+
+    border-radius: 7px;
+
+    background: transparent;
+
+    color: #333333;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 11px;
+
+    line-height: 1.3;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background 0.12s ease,
+        color 0.12s ease;
+}
+
+
+.custom-dropdown-option:hover {
+    background: #f1f3f5;
+}
+
+
+.custom-dropdown-option:active {
+    background: #e7eaed;
+}
+
+
+.custom-dropdown-option.selected {
+    background: #b51f24;
+    color: #ffffff;
+}
+
+
+.custom-dropdown-empty {
+    padding: 13px 10px;
+
+    color: #888888;
+
+    font-size: 10px;
+
+    text-align: center;
+}
+
+
+/* =====================================================
+   ACTIONS
+
+   IMPORTANT:
+   This must stay BELOW an opened dropdown.
+===================================================== */
+
+.registration-actions {
+    position: relative;
+
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    margin-top: 11px;
+
+    z-index: 1;
+}
+
+
+/* =====================================================
+   DATA PRIVACY LINK
+===================================================== */
+
+.registration-privacy-button {
+    position: relative;
+
+    flex: 1;
+
+    min-height: 36px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 4px 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: #888888;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 9px;
+
+    text-align: left;
+    text-decoration: underline;
+
+    cursor: pointer;
+
+    pointer-events: auto;
+
+    z-index: 1;
+}
+
+
+.registration-privacy-button:hover {
+    color: #b51f24;
+}
+
+
+.registration-privacy-button:active {
+    opacity: 0.7;
+}
+
+
+/*
+   Keep the link appearance the same after
+   the privacy notice has been accepted.
+*/
+
+.registration-privacy-button.accepted {
+    color: #888888;
+
+    font-weight: normal;
+
+    text-decoration: underline;
+}
+
+
+/* =====================================================
+   ENROLL BUTTON
+===================================================== */
+
+.registration-enroll-button {
+    position: relative;
+
+    min-width: 174px;
+    height: 44px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    padding: 0 15px;
+
+    border: none;
+    outline: none;
+
+    border-radius: 11px;
+
+    background: #ff991d;
+
+    color: #ffffff;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 6px 14px
+        rgba(238, 137, 22, 0.25);
+
+    z-index: 1;
+
+    transition:
+        background 0.15s ease,
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+
+.registration-enroll-button i {
+    font-size: 12px;
+}
+
+
+.registration-enroll-button:hover {
+    background: #ef8c12;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 17px
+        rgba(238, 137, 22, 0.32);
+}
+
+
+.registration-enroll-button:active {
+    transform: scale(0.98);
+}
+
+
+/* =====================================================
+   PRIVACY MODAL OVERLAY
+===================================================== */
+
+.privacy-consent-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 22px;
+
+    box-sizing: border-box;
+
+    background: rgba(20, 24, 28, 0.48);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    z-index: 999999;
+
+    pointer-events: auto;
+
+    animation:
+        privacyOverlayFade
+        0.18s ease;
+}
+
+
+/* =====================================================
+   PRIVACY MODAL
+===================================================== */
+
+.privacy-consent-modal {
+    position: relative;
+
+    width: calc(100% - 10px);
+    max-width: 320px;
+
+    max-height: calc(100% - 60px);
+
+    padding: 28px 18px 18px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    border-radius: 14px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 18px 50px
+        rgba(0, 0, 0, 0.26);
+
+    box-sizing: border-box;
+
+    scrollbar-width: none;
+
+    pointer-events: auto;
+
+    z-index: 1000000;
+
+    animation:
+        privacyModalShow
+        0.2s ease;
+}
+
+
+.privacy-consent-modal::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* =====================================================
+   PRIVACY MODAL CLOSE X
+===================================================== */
+
+.privacy-consent-x {
+    position: absolute;
+
+    top: 12px;
+    right: 13px;
+
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: #999999;
+
+    font-size: 17px;
+
+    cursor: pointer;
+
+    z-index: 5;
+
+    transition:
+        color 0.15s ease,
+        transform 0.15s ease;
+}
+
+
+.privacy-consent-x:hover {
+    color: #b51f24;
+
+    transform: scale(1.08);
+}
+
+
+/* =====================================================
+   PRIVACY TITLE
+===================================================== */
+
+.privacy-consent-modal h2 {
+    margin: 0 0 10px;
+
+    color: #a9141c;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 16px;
+    font-weight: 800;
+
+    line-height: 1.2;
+
+    text-align: center;
+}
+
+
+/* =====================================================
+   PRIVACY TEXT
+===================================================== */
+
+.privacy-consent-content {
+    width: 100%;
+
+    color: #333333;
+
+    font-size: 9.5px;
+
+    line-height: 1.2;
+
+    text-align: justify;
+}
+
+
+.privacy-consent-content p {
+    margin: 0 0 13px;
+}
+
+
+.privacy-consent-content p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =====================================================
+   PRIVACY ACTION BUTTONS
+===================================================== */
+
+.privacy-consent-actions {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    margin-top: 16px;
+}
+
+
+.privacy-consent-close-button,
+.privacy-consent-agree-button {
+    min-width: 58px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 12px;
+
+    border-radius: 8px;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 10px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        color 0.15s ease,
+        transform 0.15s ease;
+}
+
+
+.privacy-consent-close-button {
+    border: 1px solid #bfc1c4;
+
+    background: #ffffff;
+
+    color: #444444;
+}
+
+
+.privacy-consent-close-button:hover {
+    background: #f5f5f5;
+}
+
+
+.privacy-consent-agree-button {
+    border: 1px solid #cf2929;
+
+    background: #cf2929;
+
+    color: #ffffff;
+
+    font-weight: 700;
+}
+
+
+.privacy-consent-agree-button:hover {
+    background: #b51f24;
+}
+
+
+.privacy-consent-close-button:active,
+.privacy-consent-agree-button:active {
+    transform: scale(0.96);
+}
+
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes privacyOverlayFade {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+@keyframes privacyModalShow {
+
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(8px)
+            scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+    }
+}
+
+
+/* =====================================================
+   FOCUS
+===================================================== */
+
+.registration-back-button:focus-visible,
+.registration-privacy-button:focus-visible,
+.registration-enroll-button:focus-visible,
+.custom-dropdown-selector:focus-visible,
+.custom-dropdown-arrow:focus-visible,
+.custom-dropdown-option:focus-visible,
+.privacy-consent-x:focus-visible,
+.privacy-consent-close-button:focus-visible,
+.privacy-consent-agree-button:focus-visible {
+    outline: 2px solid rgba(239, 140, 18, 0.8);
+
+    outline-offset: 2px;
+}
+
+
+/* =====================================================
+   BOTTOM SPACE
+===================================================== */
+
+.registration-bottom-space {
+    height: 30px;
+}
+
+
+/* =====================================================
+   SMALL SCREENS
+===================================================== */
+
+@media (max-width: 400px) {
+
+    .registration-content {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+
+    .registration-card {
+        padding:
+            27px
+            24px
+            29px;
+
+        border-radius: 42px;
+    }
+
+
+    .registration-westmead {
+        font-size: 24px;
+    }
+
+
+    .registration-international {
+        font-size: 10px;
+    }
+
+
+    .registration-title-row h1 {
+        font-size: 20px;
+    }
+
+
+    .registration-actions {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 8px;
+
+        margin-top: 12px;
+
+        z-index: 1;
+    }
+
+
+    .registration-privacy-button {
+        width: 100%;
+
+        flex: none;
+
+        min-height: 26px;
+
+        padding: 0;
+
+        color: #888888;
+
+        font-size: 9px;
+
+        text-align: left;
+        text-decoration: underline;
+
+        z-index: 1;
+    }
+
+
+    .registration-privacy-button:hover {
+        color: #b51f24;
+    }
+
+
+    .registration-privacy-button.accepted {
+        color: #888888;
+
+        font-weight: normal;
+
+        text-decoration: underline;
+    }
+
+
+    .registration-enroll-button {
+        width: 100%;
+        min-width: 0;
+
+        z-index: 1;
+    }
+
+
+    .privacy-consent-overlay {
+        padding: 18px;
+    }
+
+
+    .privacy-consent-modal {
+        max-width: 315px;
+
+        padding:
+            27px
+            17px
+            17px;
+    }
+}

@@ -1,0 +1,687 @@
+/* =====================================================
+   ABOUT KIOSK APP
+===================================================== */
+
+.about-app {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #eeeeee;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =====================================================
+   BACKGROUND
+===================================================== */
+
+.about-background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: 68% center;
+    z-index: 0;
+}
+
+
+.about-background-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(245, 248, 250, 0.62);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 1;
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.about-page {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 5;
+}
+
+
+/* =====================================================
+   SCROLLABLE CONTENT
+===================================================== */
+
+.about-content {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 22px 20px 30px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+}
+
+
+.about-content::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* =====================================================
+   TOP AREA
+===================================================== */
+
+.about-top {
+    position: relative;
+    min-height: 104px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 5px;
+}
+
+
+/* =====================================================
+   BACK BUTTON
+===================================================== */
+
+.about-back-button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    outline: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #b51f24;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease;
+}
+
+
+.about-back-button:hover {
+    background: #ffffff;
+    transform: translateX(-2px);
+}
+
+
+.about-back-button:active {
+    transform: scale(0.96);
+}
+
+
+/* =====================================================
+   TOP SCHOOL BRAND
+===================================================== */
+
+.about-school-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+
+.about-school-logo {
+    width: 40px;
+    height: 48px;
+    object-fit: contain;
+}
+
+
+.about-school-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+}
+
+
+.about-westmead {
+    color: #ae111b;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+
+.about-international {
+    margin-top: 2px;
+    color: #ef8c12;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+
+/* =====================================================
+   MAIN CARD
+===================================================== */
+
+.about-card {
+    width: 100%;
+    padding: 28px 27px 30px;
+    border-radius: 44px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   PAGE TITLE
+===================================================== */
+
+.about-title-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+
+.about-title-row h1 {
+    flex-shrink: 0;
+    margin: 0;
+    color: #b51f24;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+
+.about-title-line {
+    flex: 1;
+    height: 1px;
+    background: #ef8c12;
+}
+
+
+.about-subtitle {
+    margin: 5px 0 26px;
+    color: #999999;
+    font-size: 10px;
+    text-align: center;
+}
+
+
+/* =====================================================
+   INFORMATION SECTIONS
+===================================================== */
+
+.about-section {
+    width: 100%;
+    margin-bottom: 28px;
+}
+
+
+.about-section:last-of-type {
+    margin-bottom: 25px;
+}
+
+
+/* =====================================================
+   INTRODUCTION
+===================================================== */
+
+.about-intro-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    border-radius: 15px;
+    background: rgba(181, 31, 36, 0.09);
+    color: #b51f24;
+    font-size: 21px;
+}
+
+
+.about-intro-title {
+    margin-bottom: 13px;
+    text-align: center;
+}
+
+
+.about-intro-title h2 {
+    margin: 0 0 4px;
+    color: #222222;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+
+.about-intro-title p {
+    margin: 0;
+    color: #ef8c12;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   SECTION HEADING
+===================================================== */
+
+.about-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+}
+
+
+.about-section-heading h2 {
+    margin: 0;
+    color: #171717;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+
+.about-section-icon {
+    width: 27px;
+    height: 27px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: rgba(181, 31, 36, 0.09);
+    color: #b51f24;
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   SECTION PARAGRAPHS
+===================================================== */
+
+.about-section > p {
+    margin: 0 0 9px 36px;
+    color: #666666;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.55;
+    text-align: left;
+}
+
+
+.about-section:first-of-type > p {
+    margin-left: 0;
+    text-align: center;
+}
+
+
+.about-section > p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =====================================================
+   FEATURE LIST
+===================================================== */
+
+.about-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-left: 36px;
+}
+
+
+/* =====================================================
+   FEATURE ITEM
+===================================================== */
+
+.about-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: rgba(241, 245, 248, 0.88);
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
+}
+
+
+.about-feature-icon {
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #b51f24;
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   FEATURE TEXT
+===================================================== */
+
+.about-feature-text {
+    flex: 1;
+    min-width: 0;
+}
+
+
+.about-feature-text h3 {
+    margin: 1px 0 4px;
+    color: #222222;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+
+.about-feature-text p {
+    margin: 0;
+    color: #777777;
+    font-size: 9px;
+    line-height: 1.45;
+}
+
+
+/* =====================================================
+   HOW IT WORKS
+===================================================== */
+
+.about-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-left: 36px;
+}
+
+
+/* =====================================================
+   STEP
+===================================================== */
+
+.about-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+}
+
+
+/* CONNECTING LINE */
+
+.about-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 29px;
+    left: 14px;
+    width: 1px;
+    height: calc(100% + 14px);
+    background: rgba(239, 140, 18, 0.28);
+}
+
+
+/* =====================================================
+   STEP NUMBER
+===================================================== */
+
+.about-step-number {
+    position: relative;
+    z-index: 2;
+    width: 29px;
+    height: 29px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ef8c12;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    box-shadow: 0 3px 8px rgba(239, 140, 18, 0.24);
+}
+
+
+/* =====================================================
+   STEP CONTENT
+===================================================== */
+
+.about-step-content {
+    flex: 1;
+    padding-top: 1px;
+}
+
+
+.about-step-content h3 {
+    margin: 0 0 3px;
+    color: #222222;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+
+.about-step-content p {
+    margin: 0;
+    color: #777777;
+    font-size: 9px;
+    line-height: 1.45;
+}
+
+
+/* =====================================================
+   SCHOOL INFORMATION CARD
+===================================================== */
+
+.about-school-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 13px 15px;
+    border-radius: 15px;
+    background: rgba(241, 245, 248, 0.9);
+    box-sizing: border-box;
+}
+
+
+.about-school-card-logo {
+    width: 42px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.about-school-card-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+.about-school-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+
+.about-school-card-info h2 {
+    margin: 0 0 4px;
+    color: #ae111b;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+
+.about-school-card-info p {
+    margin: 0;
+    color: #777777;
+    font-size: 9px;
+}
+
+
+/* =====================================================
+   FOOTER MESSAGE
+===================================================== */
+
+.about-footer-message {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    border-radius: 15px;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(181, 31, 36, 0.96),
+            rgba(151, 17, 23, 0.96)
+        );
+    color: #ffffff;
+    box-sizing: border-box;
+    box-shadow: 0 5px 14px rgba(181, 31, 36, 0.18);
+}
+
+
+.about-footer-icon {
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 17px;
+}
+
+
+.about-footer-message strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+
+.about-footer-message p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 9px;
+}
+
+
+/* =====================================================
+   BOTTOM SPACE
+===================================================== */
+
+.about-bottom-space {
+    height: 25px;
+}
+
+
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+.about-back-button:focus-visible {
+    outline: 2px solid #ef8c12;
+    outline-offset: 2px;
+}
+
+
+/* =====================================================
+   TOUCHSCREEN
+===================================================== */
+
+@media (hover: none) {
+
+    .about-back-button:hover {
+        background: rgba(255, 255, 255, 0.9);
+        transform: none;
+    }
+
+}
+
+
+/* =====================================================
+   SMALL SCREEN
+===================================================== */
+
+@media (max-width: 400px) {
+
+    .about-content {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+
+    .about-card {
+        padding: 26px 22px 28px;
+        border-radius: 40px;
+    }
+
+
+    .about-westmead {
+        font-size: 24px;
+    }
+
+
+    .about-international {
+        font-size: 10px;
+    }
+
+
+    .about-title-row h1 {
+        font-size: 17px;
+    }
+
+
+    .about-section > p,
+    .about-feature-list,
+    .about-steps {
+        margin-left: 0;
+    }
+
+
+    .about-section:first-of-type > p {
+        margin-left: 0;
+    }
+
+}

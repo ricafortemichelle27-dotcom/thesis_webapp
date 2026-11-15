@@ -1,0 +1,462 @@
+
+/* ==========================================
+   WESTMEAD EVENTS PAGE
+   ========================================== */
+
+.events-app {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #eeeeee;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #222;
+}
+
+.events-app * {
+  box-sizing: border-box;
+}
+
+.events-background {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 68% center;
+  z-index: 0;
+}
+
+.events-background-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 248, 250, 0.65);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.events-page {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.events-content {
+  position: absolute;
+  top: 82px;
+  left: 0;
+  right: 0;
+  bottom: 66px;
+  padding: 24px 25px 30px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.events-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* PAGE TITLE */
+
+.events-title-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.events-title-section h1 {
+  margin: 0;
+  color: #e89021;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.events-calendar-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: white;
+  color: #c5251e;
+  font-size: 19px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* SEARCH */
+
+.events-search-box {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.events-search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 16px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #333;
+  font-size: 12px;
+}
+
+.events-search-box input::placeholder {
+  color: #777;
+}
+
+.events-search-box button,
+.events-search-icon {
+  width: 45px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: #c5251e;
+  font-size: 15px;
+}
+
+.events-search-box button {
+  cursor: pointer;
+}
+
+.events-search-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  color: #666;
+  font-size: 11px;
+}
+
+.events-search-message i {
+  color: #c5251e;
+}
+
+/* SECTIONS */
+
+.events-section {
+  margin-bottom: 27px;
+}
+
+.events-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.events-section-heading h2 {
+  margin: 0;
+  color: #171717;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.events-heading-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(78, 78, 78, 0.4);
+}
+
+/* EMPTY STATE */
+
+.events-empty-state {
+  min-height: 165px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 18px;
+  border: 1px dashed rgba(197, 37, 30, 0.22);
+  border-radius: 21px;
+  background: rgba(255, 255, 255, 0.82);
+  text-align: center;
+}
+
+.events-empty-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 11px;
+  border-radius: 15px;
+  background: #f8e9e9;
+  color: #c5251e;
+  font-size: 22px;
+}
+
+.events-empty-state h3 {
+  margin: 0 0 7px;
+  color: #b21c1c;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.events-empty-state p {
+  max-width: 240px;
+  margin: 0;
+  color: #777;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* TODAY'S EVENTS */
+
+.today-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.today-event-card {
+  position: relative;
+  width: 100%;
+  height: 155px;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #cbd9e5;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.today-event-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.16);
+}
+
+.today-event-card-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.today-event-card-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 20%,
+    rgba(0, 0, 0, 0.8) 100%
+  );
+  z-index: 1;
+}
+
+.today-event-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.93);
+  color: #333;
+  font-size: 9px;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.today-event-badge i {
+  color: #c5251e;
+}
+
+.today-event-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px;
+  z-index: 2;
+}
+
+.today-event-main-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.today-event-main-info h3 {
+  margin: 0 0 7px;
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.today-event-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: white;
+  font-size: 9px;
+}
+
+.today-event-meta i {
+  color: #ffb02e;
+}
+
+.today-event-meta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-event-arrow {
+  width: 31px;
+  height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #333;
+}
+
+.today-event-card:not(.today-event-card-has-image)
+.today-event-main-info h3 {
+  color: #222;
+}
+
+.today-event-card:not(.today-event-card-has-image)
+.today-event-meta {
+  color: #555;
+}
+
+/* UPCOMING EVENTS */
+
+.events-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.events-card {
+  position: relative;
+  width: 100%;
+  min-height: 135px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 17px;
+  background: #cbd9e5;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.events-card:hover {
+  transform: translateY(-3px);
+}
+
+.events-card-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.events-card-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent,
+    rgba(0, 0, 0, 0.8)
+  );
+}
+
+.events-card-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 12px;
+  color: #333;
+}
+
+.events-card-content-with-image {
+  color: white;
+}
+
+.events-card-title {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.events-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.events-card-meta i {
+  color: #e89021;
+}
+
+.events-bottom-space {
+  height: 18px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 380px) {
+  .events-content {
+    padding: 20px 17px 25px;
+  }
+
+  .events-title-section h1 {
+    font-size: 26px;
+  }
+
+  .events-card-grid {
+    gap: 9px;
+  }
+
+  .events-empty-state {
+    min-height: 145px;
+  }
+}

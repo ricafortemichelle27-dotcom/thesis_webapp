@@ -1,6 +1,6 @@
 node_modules/
 .env
-backend-thesis/uploads/
+backend/uploads/
 # Device databases and protected key material must never enter Git or deployment assets.
 *.sqlite
 *.sqlite-wal

@@ -1,0 +1,264 @@
+/* =====================================================
+   HAMBURGER MENU OVERLAY
+===================================================== */
+
+.kiosk-menu-overlay {
+    position: absolute;
+    inset: 0;
+
+    background:
+        rgba(245, 248, 250, 0.34);
+
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+
+    z-index: 120;
+}
+
+
+.kiosk-menu-overlay.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+
+/* =====================================================
+   HAMBURGER MENU PANEL
+===================================================== */
+
+.kiosk-hamburger-menu {
+    position: absolute;
+
+    top: 10px;
+    right: 7px;
+
+    width: 175px;
+
+    /*
+       No fixed/minimum height.
+       The panel automatically fits the two buttons.
+    */
+
+    padding:
+        17px
+        14px
+        18px;
+
+    border-radius: 28px;
+
+    background:
+        rgba(215, 226, 235, 0.98);
+
+    box-shadow:
+        0 12px 32px
+        rgba(0, 0, 0, 0.2);
+
+    box-sizing: border-box;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: scale(0.96);
+    transform-origin: top right;
+
+    transition:
+        opacity 0.18s ease,
+        visibility 0.18s ease,
+        transform 0.18s ease;
+
+    z-index: 150;
+}
+
+
+.kiosk-hamburger-menu.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    transform: scale(1);
+}
+
+
+/* =====================================================
+   MENU TITLE
+===================================================== */
+
+.kiosk-menu-title-area {
+    text-align: center;
+
+    margin-bottom: 14px;
+}
+
+
+.kiosk-menu-title {
+    margin: 0;
+
+    color: #111111;
+
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+
+.kiosk-menu-title-line {
+    width: 38px;
+    height: 2px;
+
+    margin:
+        7px
+        auto
+        0;
+
+    border-radius: 2px;
+
+    background: #c5251e;
+}
+
+
+/* =====================================================
+   MENU OPTIONS
+===================================================== */
+
+.kiosk-menu-option {
+    width: 100%;
+    height: 42px;
+
+    margin-bottom: 10px;
+
+    padding:
+        0
+        14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    border: none;
+    outline: none;
+
+    border-radius: 16px;
+
+    background:
+        rgba(235, 235, 235, 0.9);
+
+    color: #161616;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 11px;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+
+    transition:
+        background 0.15s ease,
+        color 0.15s ease,
+        transform 0.15s ease;
+}
+
+
+/* =====================================================
+   REMOVE MARGIN FROM LAST BUTTON
+===================================================== */
+
+.kiosk-menu-option:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =====================================================
+   BUTTON TEXT
+===================================================== */
+
+.kiosk-menu-option span {
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   BUTTON ARROW
+===================================================== */
+
+.kiosk-menu-option i {
+    flex-shrink: 0;
+
+    font-size: 10px;
+
+    transition:
+        transform 0.15s ease;
+}
+
+
+/* =====================================================
+   HOVER
+===================================================== */
+
+.kiosk-menu-option:hover {
+    background: #ffffff;
+
+    color: #b21c1c;
+}
+
+
+.kiosk-menu-option:hover i {
+    transform: translateX(2px);
+}
+
+
+/* =====================================================
+   ACTIVE
+===================================================== */
+
+.kiosk-menu-option:active {
+    transform: scale(0.97);
+}
+
+
+/* =====================================================
+   KEYBOARD FOCUS
+===================================================== */
+
+.kiosk-menu-option:focus-visible {
+    outline: 2px solid #e89021;
+    outline-offset: 2px;
+}
+
+
+/* =====================================================
+   TOUCHSCREEN
+===================================================== */
+
+@media (hover: none) {
+
+    .kiosk-menu-option:hover {
+        background:
+            rgba(235, 235, 235, 0.9);
+
+        color: #161616;
+    }
+
+
+    .kiosk-menu-option:hover i {
+        transform: none;
+    }
+
+}

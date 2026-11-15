@@ -1,0 +1,660 @@
+
+/* ==========================================
+   WESTMEAD INTERNATIONAL SCHOOL
+   HOME PAGE
+========================================== */
+
+.home-app {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #eeeeee;
+  color: #252525;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.home-app * {
+  box-sizing: border-box;
+}
+
+/* BACKGROUND */
+
+.home-background {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 68% center;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+.home-background-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 248, 250, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* PAGE LAYOUT */
+
+.home-page {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.home-content {
+  position: absolute;
+  top: 82px;
+  left: 0;
+  right: 0;
+  bottom: 66px;
+  padding: 0 25px 30px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  z-index: 10;
+}
+
+.home-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* WELCOME */
+
+.welcome-section {
+  width: 100%;
+  padding: 20px 0 22px;
+}
+
+.welcome-text h3 {
+  margin: 0;
+  color: #b21c1c;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.welcome-text h1 {
+  margin: 4px 0 0;
+  color: #e89021;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+}
+
+/* SECTIONS */
+
+.home-section {
+  position: relative;
+  width: 100%;
+  margin-bottom: 27px;
+}
+
+.home-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-bottom: 11px;
+}
+
+.section-accent {
+  display: block;
+  width: 3px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: #e89021;
+}
+
+.home-section-heading h2 {
+  margin: 0;
+  color: #171717;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* ==========================================
+   TODAY'S EVENT
+========================================== */
+
+.today-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+/* PUBLISHED EVENT CARD */
+
+.today-event-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 205px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  outline: none;
+  background: #cad8e4;
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.14);
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.today-event-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 11px 26px rgba(0, 0, 0, 0.19);
+}
+
+.today-event-card:active {
+  transform: scale(0.985);
+}
+
+.today-event-background-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  transition: transform 0.35s ease;
+}
+
+.today-event-card:hover .today-event-background-image {
+  transform: scale(1.025);
+}
+
+.today-event-image-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #cbd9e5, #b9cad8);
+  color: rgba(178, 28, 28, 0.25);
+  font-size: 48px;
+  z-index: 1;
+}
+
+.today-event-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.02) 15%,
+    rgba(0, 0, 0, 0.08) 42%,
+    rgba(0, 0, 0, 0.42) 70%,
+    rgba(0, 0, 0, 0.82) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.today-event-badge {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.93);
+  color: #333;
+  font-size: 10px;
+  font-weight: 600;
+  z-index: 4;
+}
+
+.today-event-badge i {
+  color: #c5251e;
+  font-size: 12px;
+}
+
+.today-event-arrow {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.91);
+  color: #666;
+  font-size: 11px;
+  transform: translateY(-50%);
+  z-index: 5;
+}
+
+.today-event-overlay-information {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 55px 18px 19px;
+  z-index: 4;
+}
+
+.today-event-overlay-information h3 {
+  margin: 0 0 9px;
+  color: white;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.today-event-overlay-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.today-event-overlay-meta > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.today-event-overlay-meta i {
+  color: #ffb02e;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   NO EVENT AVAILABLE
+   INFORMATIONAL ONLY
+========================================== */
+
+.today-event-empty {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  width: 100%;
+  min-height: 175px;
+  padding: 22px 23px;
+  border: 0;
+  border-radius: 26px;
+  background: rgba(203, 216, 228, 0.94);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.12);
+  color: #252525;
+  text-align: left;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.today-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #c5251e;
+  font-size: 25px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.today-empty-information {
+  flex: 1;
+  min-width: 0;
+}
+
+.today-empty-information h3 {
+  margin: 0 0 7px;
+  color: #252525;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.today-empty-information p {
+  margin: 0;
+  color: #626262;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+/* ==========================================
+   CAMPUS HIGHLIGHTS
+========================================== */
+
+.campus-highlight-card {
+  position: relative;
+  width: 100%;
+  min-height: 235px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.12);
+}
+
+.highlight-media {
+  display: block;
+  width: 100%;
+  height: 185px;
+  object-fit: cover;
+  background: #d5dde5;
+}
+
+.highlight-information {
+  padding: 12px 16px;
+}
+
+.highlight-information h3 {
+  margin: 0 0 5px;
+  color: #b21c1c;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.highlight-information p {
+  margin: 0;
+  color: #666;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.highlight-arrow {
+  position: absolute;
+  top: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.91);
+  color: #b21c1c;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 3;
+  transition: transform 0.2s ease;
+}
+
+.highlight-arrow:hover {
+  transform: scale(1.08);
+}
+
+.highlight-arrow-left {
+  left: 12px;
+}
+
+.highlight-arrow-right {
+  right: 12px;
+}
+
+.highlight-indicators {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.highlight-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(178, 28, 28, 0.25);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.highlight-dot.active {
+  width: 21px;
+  border-radius: 10px;
+  background: #b21c1c;
+}
+
+.highlight-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 235px;
+  padding: 20px;
+  text-align: center;
+}
+
+.highlight-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: #f7e9e9;
+  color: #c5251e;
+  font-size: 22px;
+}
+
+.highlight-empty-state h3 {
+  margin: 0 0 7px;
+  color: #b21c1c;
+  font-size: 14px;
+}
+
+.highlight-empty-state p {
+  margin: 0;
+  color: #777;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   SCHOOL UPDATES
+========================================== */
+
+.school-updates-container {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.school-update-card,
+.school-update-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 80px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.91);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.09);
+}
+
+.school-update-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(197, 37, 30, 0.1);
+  color: #c5251e;
+  font-size: 15px;
+}
+
+.school-update-content {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.school-update-content h3 {
+  margin: 0 0 5px;
+  color: #b21c1c;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.school-update-content p {
+  margin: 0;
+  color: #5f5f5f;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.home-bottom-space {
+  width: 100%;
+  height: 22px;
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+.today-event-card:focus-visible,
+.highlight-arrow:focus-visible,
+.highlight-dot:focus-visible {
+  outline: 3px solid #e89021;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 400px) {
+  .home-content {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .welcome-text h1 {
+    font-size: 25px;
+  }
+
+  .today-event-card {
+    height: 195px;
+  }
+
+  .today-event-overlay-information h3 {
+    font-size: 16px;
+  }
+
+  .today-event-empty {
+    min-height: 145px;
+    padding: 18px 16px;
+    gap: 12px;
+  }
+
+  .today-empty-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 20px;
+  }
+
+  .today-empty-information h3 {
+    font-size: 14px;
+  }
+
+  .campus-highlight-card,
+  .highlight-empty-state {
+    min-height: 215px;
+  }
+
+  .highlight-media {
+    height: 165px;
+  }
+
+  .highlight-arrow {
+    top: 70px;
+  }
+}
+
+@media (max-width: 350px) {
+  .home-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .welcome-text h3 {
+    font-size: 16px;
+  }
+
+  .welcome-text h1 {
+    font-size: 23px;
+  }
+
+  .today-event-card {
+    height: 185px;
+    border-radius: 20px;
+  }
+
+  .today-event-overlay-information {
+    padding: 18px 50px 15px 15px;
+  }
+
+  .today-event-overlay-information h3 {
+    font-size: 15px;
+  }
+
+  .today-empty-icon {
+    width: 46px;
+    height: 46px;
+    font-size: 18px;
+  }
+
+  .today-empty-information h3 {
+    font-size: 13px;
+  }
+
+  .today-empty-information p {
+    font-size: 10px;
+  }
+
+  .campus-highlight-card {
+    border-radius: 20px;
+  }
+
+  .highlight-media {
+    height: 155px;
+  }
+
+  .highlight-arrow {
+    top: 63px;
+  }
+
+  .school-update-card,
+  .school-update-empty {
+    padding: 13px 14px;
+  }
+}

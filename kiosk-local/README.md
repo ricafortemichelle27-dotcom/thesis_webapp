@@ -1,6 +1,6 @@
 # Kiosk local MySQL database
 
-The kiosk uses **MySQL/InnoDB on the kiosk machine**, accessed by a trusted Node process through `mysql2/promise`. The default database is `kiosk_local_db`. It is separate from backend-thesis's central `thesis_db`; the kiosk never connects directly to central MySQL. No browser/Vite code receives database credentials, fingerprint templates, or encryption keys.
+The kiosk uses **MySQL/InnoDB on the kiosk machine**, accessed by a trusted Node process through `mysql2/promise`. The default database is `kiosk_local_db`. It is separate from backend's central `thesis_db`; the kiosk never connects directly to central MySQL. No browser/Vite code receives database credentials, fingerprint templates, or encryption keys.
 
 The development machine has been initialized at `127.0.0.1:3306`, using MySQL 8.0.46 and the restricted `kiosk_local_app` account. The unique kiosk identity and DPAPI template key were retained. The previous SQLite database was inspected read-only: students, events, fingerprints, attendance and outbox were all empty. Its unused file was left untouched outside the repository. There is no SQLite driver, SQL dialect, migration, or test dependency in the current implementation, and no automatic import of arbitrary legacy files.
 
@@ -19,7 +19,7 @@ On a new kiosk:
 4. From `kiosk-local`, run `npm ci`, then `npm run init`. For the first migration only, supply `KIOSK_DB_ADMIN_USER` and `KIOSK_DB_ADMIN_PASSWORD` for a local schema migration account with CREATE/DDL privileges. The database itself must already exist. Remove those two administrator variables afterward; do not store central/root credentials in the runtime configuration.
 5. Run `npm run init` again using only the runtime account to verify setup. Existing migrations are checked without issuing DDL. The supplied Windows initializer restricts the `ThesisKiosk` directory ACL to the current account and SYSTEM and creates/reuses its protected template key.
 
-Existing central configuration is the reference for `mysql2/promise`, environment loading and central field types, but `backend-thesis/.env` is **never loaded by the local application**. Local provisioning and tests used existing local administrator access without copying those administrator credentials into runtime files.
+Existing central configuration is the reference for `mysql2/promise`, environment loading and central field types, but `backend/.env` is **never loaded by the local application**. Local provisioning and tests used existing local administrator access without copying those administrator credentials into runtime files.
 
 ## Configuration
 
@@ -67,7 +67,7 @@ Only the required student and selected-event data are cached. Users, email, appr
 
 The random 256-bit encryption key remains at `%LOCALAPPDATA%\ThesisKiosk\keys\templates.dpapi`, protected by Windows DPAPI `CurrentUser` and restrictive Windows ACLs. It is not stored in MySQL, in `mysql.env`, in Vite variables, or in Git. Existing protected keys are reused. A keyed verification value bound to the kiosk UUID detects a wrong key even when no fingerprints remain. If an initialized database's key file is missing, initialization refuses to create a replacement. Owned temporary plaintext/key buffers are cleared after use; the caller must clear its original SDK buffer after awaited enrollment.
 
-Only the trusted local scanner process can call the decrypt callback. There is no HTTP endpoint exporting fingerprints. The unchanged shared wire contract allows only `student.register`, `attendance.in`, and `attendance.out`; central routes reject extra fields. Neither plaintext nor encrypted templates are synchronized to backend-thesis or central MySQL.
+Only the trusted local scanner process can call the decrypt callback. There is no HTTP endpoint exporting fingerprints. The unchanged shared wire contract allows only `student.register`, `attendance.in`, and `attendance.out`; central routes reject extra fields. Neither plaintext nor encrypted templates are synchronized to backend or central MySQL.
 
 Student names, attendance and template metadata are not application-encrypted. Protect the local MySQL service/data directory, the runtime credential file, and the device disk. DPAPI cannot prevent a process already running as the kiosk Windows account from using its key. Backups must remain in protected **local** storage: use a consistent MySQL backup, preserve the encrypted key plus original DPAPI profile/master keys, and stop kiosk writes during coordinated restore. Never upload local SQL dumps, data directories, binary logs, or keys to central services or OneDrive. Retain receipt/outbox identities on restore. Automatic key rotation and cross-device key recovery are not implemented; lost DPAPI material requires re-enrollment.
 
@@ -121,7 +121,7 @@ npm run build:scanner
 npm run bridge
 ```
 
-In another PowerShell window, start the kiosk UI with `cd kiosk-frontend; npm run dev`. Vite is pinned to `http://127.0.0.1:5174`, the default allowed bridge origin. Submit the registration form, choose a finger, and start enrollment. The scan counter advances only on SDK captures; canceling before completion saves neither the student nor a template. If another UI port is required, add its exact loopback origin to `KIOSK_UI_ORIGINS` in the protected `mysql.env`.
+In another PowerShell window, start the kiosk UI with `cd kiosk; npm run dev`. Vite is pinned to `http://127.0.0.1:5174`, the default allowed bridge origin. Submit the registration form, choose a finger, and start enrollment. The scan counter advances only on SDK captures; canceling before completion saves neither the student nor a template. If another UI port is required, add its exact loopback origin to `KIOSK_UI_ORIGINS` in the protected `mysql.env`.
 
 The local bridge binds only to `127.0.0.1`, checks the request host and exact browser origin, has no template-read endpoint, permits one active scan, and cancels an abandoned session. `ZK9500Capture.exe --diagnose` checks SDK initialization, reader presence, and open/close without capturing a finger.
 
@@ -141,7 +141,7 @@ Synchronization retains the existing protocol:
 
 The database binds to the first backend origin. HTTPS is required except loopback development, redirects are rejected, and the independent API token never reaches React. Offline status/eligibility use the last cache; the receiver rechecks them, so changes while disconnected may require conflict review. Keep device time accurate. Event-window policy remains the application's responsibility, as before.
 
-The backend receiver at `/api/kiosk-sync` and `backend-thesis/migrations/001-kiosk-sync.sql` are unchanged. That central migration provides `kiosk_attendance` and `kiosk_sync_receipts` because the inspected original central schema had no attendance table. Apply it to central MySQL and configure `KIOSK_SYNC_TOKEN` there before live sync. This replacement did not apply it to `thesis_db`. Never use the local schema migration on the central database. Do not prune central receipts while old queues/backups can still replay their operations.
+The backend receiver at `/api/kiosk-sync` and `backend/migrations/001-kiosk-sync.sql` are unchanged. That central migration provides `kiosk_attendance` and `kiosk_sync_receipts` because the inspected original central schema had no attendance table. Apply it to central MySQL and configure `KIOSK_SYNC_TOKEN` there before live sync. This replacement did not apply it to `thesis_db`. Never use the local schema migration on the central database. Do not prune central receipts while old queues/backups can still replay their operations.
 
 ## Tests
 
@@ -149,7 +149,7 @@ Set `KIOSK_TEST_DB_USER` and `KIOSK_TEST_DB_PASSWORD` to a dedicated **local tes
 
 Ten local tests cover configuration separation, repeatable/interrupted migrations, persistence across reconnects, operation dependencies, leases, retries, conflicts, duplicate scans, concurrent pools, InnoDB rollback/FKs, encrypted BLOBs, fresh nonces, plaintext wiping, wrong keys/tampering, atomic snapshots, stale tombstones, outbound allowlists and backend binding.
 
-From `backend-thesis`, the existing opt-in end-to-end test is:
+From `backend`, the existing opt-in end-to-end test is:
 
 ```powershell
 $env:KIOSK_SYNC_TEST_FIXTURE = '1'
@@ -162,7 +162,7 @@ It uses the configured local development MySQL administrator to create **separat
 
 Created: `.env.example`, `package-lock.json`, `setup/local-mysql.sql`, `migrations/001-local-mysql.sql`, `src/config.js`, `src/migrations.js`, and `tests/mysql-fixture.js` inside `kiosk-local`.
 
-Modified: `kiosk-local/package.json`, `src/database.js`, `src/windows-key.js`, `src/cli.js`, `src/sync.js`, `tests/database.test.js`, this README, `backend-thesis/tests/kiosk-sync.integration.mjs`, and the root `.gitignore`. The existing encryption implementation and shared sync contract remain unchanged.
+Modified: `kiosk-local/package.json`, `src/database.js`, `src/windows-key.js`, `src/cli.js`, `src/sync.js`, `tests/database.test.js`, this README, `backend/tests/kiosk-sync.integration.mjs`, and the root `.gitignore`. The existing encryption implementation and shared sync contract remain unchanged.
 
 Deleted: `kiosk-local/migrations/001-initial.sql` (SQLite). SQLite connection code, PRAGMAs, conflict syntax, file-based setup and SQLite-specific tests were replaced. Old database-file ignore rules remain to prevent accidentally committing legacy private files.
 

@@ -1,0 +1,478 @@
+/* =====================================================
+   DATA PRIVACY PAGE
+===================================================== */
+
+.privacy-app {
+    position: relative;
+
+    width: 100%;
+    max-width: none;
+
+    height: 100%;
+
+    margin: 0;
+
+    overflow: hidden;
+
+    background: #eeeeee;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+
+/* =====================================================
+   BACKGROUND
+===================================================== */
+
+.privacy-background {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: 68% center;
+
+    z-index: 0;
+}
+
+
+.privacy-background-overlay {
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        rgba(245, 248, 250, 0.68);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    z-index: 1;
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.privacy-page {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 5;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.privacy-header {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 92px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding:
+        0
+        22px;
+
+    box-sizing: border-box;
+
+    z-index: 10;
+}
+
+
+/* =====================================================
+   BACK BUTTON
+===================================================== */
+
+.privacy-back-button {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    padding: 0;
+
+    border: none;
+    outline: none;
+
+    border-radius: 50%;
+
+    background:
+        rgba(255, 255, 255, 0.92);
+
+    color: #b51f24;
+
+    font-size: 17px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 3px 10px
+        rgba(0, 0, 0, 0.07);
+
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease;
+}
+
+
+.privacy-back-button:hover {
+    background: #ffffff;
+
+    transform: translateX(-2px);
+}
+
+
+.privacy-back-button:active {
+    transform: scale(0.96);
+}
+
+
+/* =====================================================
+   HEADER TITLE
+===================================================== */
+
+.privacy-header-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+}
+
+
+.privacy-header-title h1 {
+    margin: 0;
+
+    color: #b51f24;
+
+    font-size: 20px;
+    font-weight: 800;
+
+    line-height: 1;
+}
+
+
+.privacy-title-line {
+    width: 42px;
+    height: 2px;
+
+    margin-top: 7px;
+
+    border-radius: 3px;
+
+    background: #ef8c12;
+}
+
+
+.privacy-header-spacer {
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+}
+
+
+/* =====================================================
+   SCROLLABLE CONTENT
+===================================================== */
+
+.privacy-content {
+    position: absolute;
+
+    top: 92px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    padding:
+        5px
+        20px
+        25px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: none;
+
+    -webkit-overflow-scrolling: touch;
+
+    box-sizing: border-box;
+}
+
+
+.privacy-content::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* =====================================================
+   PRIVACY CARD
+===================================================== */
+
+.privacy-card {
+    width: 100%;
+
+    padding:
+        28px
+        25px
+        30px;
+
+    border-radius: 32px;
+
+    background:
+        rgba(255, 255, 255, 0.93);
+
+    box-shadow:
+        0 8px 24px
+        rgba(0, 0, 0, 0.09);
+
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   SECTIONS
+===================================================== */
+
+.privacy-section {
+    margin-bottom: 25px;
+}
+
+
+.privacy-section:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =====================================================
+   SECTION TITLE
+===================================================== */
+
+.privacy-section h2 {
+    position: relative;
+
+    margin:
+        0
+        0
+        10px;
+
+    padding-left: 13px;
+
+    color: #b51f24;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    line-height: 1.3;
+}
+
+
+.privacy-section h2::before {
+    content: "";
+
+    position: absolute;
+
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+
+    width: 3px;
+
+    border-radius: 3px;
+
+    background: #ef8c12;
+}
+
+
+/* =====================================================
+   PARAGRAPHS
+===================================================== */
+
+.privacy-section p {
+    margin: 0;
+
+    color: #555555;
+
+    font-size: 11px;
+
+    line-height: 1.7;
+
+    text-align: justify;
+}
+
+
+.privacy-section strong {
+    color: #333333;
+
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   INFORMATION LIST
+===================================================== */
+
+.privacy-list {
+    margin:
+        13px
+        0
+        0;
+
+    padding: 0;
+
+    list-style: none;
+}
+
+
+.privacy-list li {
+    position: relative;
+
+    margin-bottom: 8px;
+
+    padding:
+        8px
+        10px
+        8px
+        30px;
+
+    border-radius: 10px;
+
+    background:
+        rgba(241, 245, 248, 0.88);
+
+    color: #4a4a4a;
+
+    font-size: 10px;
+
+    line-height: 1.4;
+}
+
+
+.privacy-list li:last-child {
+    margin-bottom: 0;
+}
+
+
+.privacy-list li::before {
+    content: "\f058";
+
+    position: absolute;
+
+    top: 50%;
+    left: 11px;
+
+    color: #b51f24;
+
+    font-family: "Font Awesome 6 Free";
+    font-size: 10px;
+    font-weight: 900;
+
+    transform: translateY(-50%);
+}
+
+
+/* =====================================================
+   BOTTOM SPACE
+===================================================== */
+
+.privacy-bottom-space {
+    height: 25px;
+}
+
+
+/* =====================================================
+   FOCUS
+===================================================== */
+
+.privacy-back-button:focus-visible {
+    outline:
+        2px solid
+        #ef8c12;
+
+    outline-offset: 2px;
+}
+
+
+/* =====================================================
+   TOUCH DEVICES
+===================================================== */
+
+@media (hover: none) {
+
+    .privacy-back-button:hover {
+        transform: none;
+    }
+
+}
+
+
+/* =====================================================
+   SMALL SCREENS
+===================================================== */
+
+@media (max-width: 400px) {
+
+    .privacy-header {
+        padding:
+            0
+            17px;
+    }
+
+
+    .privacy-content {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+
+    .privacy-card {
+        padding:
+            25px
+            21px
+            27px;
+
+        border-radius: 29px;
+    }
+
+
+    .privacy-header-title h1 {
+        font-size: 18px;
+    }
+
+
+    .privacy-section h2 {
+        font-size: 13px;
+    }
+
+
+    .privacy-section p {
+        font-size: 10px;
+    }
+
+}

@@ -211,7 +211,7 @@ export class KioskDatabase {
             if (row.key_id !== this.#keyId) throw new Error('Fingerprint template key unavailable');
             const plaintext = decryptTemplate(row, this.#key);
             try {
-                await consumer.template(plaintext, { fingerPosition: row.finger_position, templateFormat: row.template_format, sdkVersion: row.sdk_version });
+                await consumer.template(plaintext, { localStudentId: row.local_student_id, fingerPosition: row.finger_position, templateFormat: row.template_format, sdkVersion: row.sdk_version });
             } finally { plaintext.fill(0); }
         }
         return rows.length;

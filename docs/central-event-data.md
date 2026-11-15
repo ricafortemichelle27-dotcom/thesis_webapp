@@ -29,37 +29,37 @@ Paths below are relative to the repository root. Existing unrelated working-tree
 
 | File | Change |
 | --- | --- |
-| `backend-thesis/controllers/eventConfigurationController.js` | New validation, ownership checks, image uploads, transactional configuration/speaker saving, and failure cleanup. |
-| `backend-thesis/controllers/eventController.js` | Validate and pass eligibility edits into the event update. |
-| `backend-thesis/models/eventModel.js` | Read existing configuration fields and ordered speakers; return date-only values; update basic event data and eligibility transactionally. |
-| `backend-thesis/middleware/eventConfigurationUpload.js` | New bounded image multipart handling, separate from the existing PDF middleware. |
-| `backend-thesis/utils/cloudinary.js` | Add image uploads and image-aware cleanup while retaining raw PDF behavior. |
-| `backend-thesis/routes/eventRoutes.js` | Register configuration saving. |
-| `backend-thesis/routes/kioskRoutes.js` | New approved-event list/detail endpoints with an explicit kiosk response field list. |
-| `backend-thesis/server.js` | Register `/api/kiosk`. |
-| `frontend-thesis/src/pages/Events/Events.jsx` | Load complete event details, preserve configuration fields, send configuration saves, reload saved results, and surface eligibility-load errors. |
-| `frontend-thesis/src/components/Modal/ViewEvent/ViewEvent.jsx` | Persist all settings, show image previews, add/edit/remove/reorder speakers, and enable/disable photobooth schedules. |
-| `frontend-thesis/src/components/Modal/ViewEvent/ViewEvent.css` | Small additions for image previews, speaker ordering, and availability controls. |
-| `kiosk-frontend/src/utils/api.js` | Backend requests, explicit errors, and stored asset URL resolution. |
-| `kiosk-frontend/src/utils/eventData.js` | Date/time formatting and Philippine-time photobooth availability. |
-| `kiosk-frontend/src/utils/eventTheme.js` | Frontend-owned WIS event palette. Existing local Custom colors remain supported. |
-| `kiosk-frontend/src/layouts/EventLayout/EventLayout.jsx` | Select/load/refresh an event, share context, scope theme/assets, and show loading/error states. |
-| `kiosk-frontend/src/layouts/EventLayout/EventLayout.css` | Scoped event chooser/error styling, including failed custom-background loading; share footer visibility/height with the attendance scan pointer. |
-| `kiosk-frontend/src/components/Events/EventHeader/EventHeader.jsx` | Event title/logo and refresh/change-event actions. |
-| `kiosk-frontend/src/components/Events/EventHeader/EventHeader.css` | Compact event identity styling. |
-| `kiosk-frontend/src/components/Events/EventFooter/EventFooter.jsx` | Event-aware navigation label and photobooth schedule tooltip. |
-| `kiosk-frontend/src/components/Events/EventFooter/EventFooter.css` | Shared footer-height variable so the attendance pointer tracks the exact expanded footer boundary. |
-| `kiosk-frontend/src/pages/Events/WelcomePage/WelcomePage.jsx` | Real event name/date/times/location/logo and navigation retaining event selection. |
-| `kiosk-frontend/src/pages/Events/WelcomePage/WelcomePage.css` | Preserve uploaded logo proportions. |
-| `kiosk-frontend/src/pages/Events/Information/Infrmation.jsx` | Display database description, ordered speakers, stored photo URLs, and honest empty/error text. |
-| `kiosk-frontend/src/pages/Events/Information/Information.css` | Use the event palette for previously fixed main colors without changing layout. |
-| `kiosk-frontend/src/pages/Attendance/Attendance.jsx` | Event identity/date/times/location from context; retain the subsequently supplied attendance UI and move its scan pointer outside the action flow. Fingerprint callbacks remain UI placeholders. |
-| `kiosk-frontend/src/pages/Attendance/Attendance.css` | Theme-aware scanner box fixed at the kiosk's bottom right, moving above the expanded footer and to the screen edge when retracted. |
-| `kiosk-frontend/src/pages/Events/Photobooth/Photobooth.jsx` | Event schedule gating and camera cleanup at closing; preserve the current photo UI. |
-| `kiosk-frontend/src/pages/Events/Highlights/Highlights.jsx` | Preserve selected event on its existing back button. No highlights storage feature added. |
-| `kiosk-frontend/src/pages/Home/Home.jsx` | Replace sample event tiles with approved database event links; retain the global kiosk design. |
-| `backend-thesis/tests/event-flow.integration.mjs` | Opt-in live MySQL/Cloudinary/API test with temporary fixture cleanup. |
-| `kiosk-frontend/tests/eventData.test.mjs` | Seven date/schedule boundary tests. |
+| `backend/controllers/eventConfigurationController.js` | New validation, ownership checks, image uploads, transactional configuration/speaker saving, and failure cleanup. |
+| `backend/controllers/eventController.js` | Validate and pass eligibility edits into the event update. |
+| `backend/models/eventModel.js` | Read existing configuration fields and ordered speakers; return date-only values; update basic event data and eligibility transactionally. |
+| `backend/middleware/eventConfigurationUpload.js` | New bounded image multipart handling, separate from the existing PDF middleware. |
+| `backend/utils/cloudinary.js` | Add image uploads and image-aware cleanup while retaining raw PDF behavior. |
+| `backend/routes/eventRoutes.js` | Register configuration saving. |
+| `backend/routes/kioskRoutes.js` | New approved-event list/detail endpoints with an explicit kiosk response field list. |
+| `backend/server.js` | Register `/api/kiosk`. |
+| `admin/src/pages/Events/Events.jsx` | Load complete event details, preserve configuration fields, send configuration saves, reload saved results, and surface eligibility-load errors. |
+| `admin/src/components/Modal/ViewEvent/ViewEvent.jsx` | Persist all settings, show image previews, add/edit/remove/reorder speakers, and enable/disable photobooth schedules. |
+| `admin/src/components/Modal/ViewEvent/ViewEvent.css` | Small additions for image previews, speaker ordering, and availability controls. |
+| `kiosk/src/utils/api.js` | Backend requests, explicit errors, and stored asset URL resolution. |
+| `kiosk/src/utils/eventData.js` | Date/time formatting and Philippine-time photobooth availability. |
+| `kiosk/src/utils/eventTheme.js` | Frontend-owned WIS event palette. Existing local Custom colors remain supported. |
+| `kiosk/src/layouts/EventLayout/EventLayout.jsx` | Select/load/refresh an event, share context, scope theme/assets, and show loading/error states. |
+| `kiosk/src/layouts/EventLayout/EventLayout.css` | Scoped event chooser/error styling, including failed custom-background loading; share footer visibility/height with the attendance scan pointer. |
+| `kiosk/src/components/Events/EventHeader/EventHeader.jsx` | Event title/logo and refresh/change-event actions. |
+| `kiosk/src/components/Events/EventHeader/EventHeader.css` | Compact event identity styling. |
+| `kiosk/src/components/Events/EventFooter/EventFooter.jsx` | Event-aware navigation label and photobooth schedule tooltip. |
+| `kiosk/src/components/Events/EventFooter/EventFooter.css` | Shared footer-height variable so the attendance pointer tracks the exact expanded footer boundary. |
+| `kiosk/src/pages/Events/WelcomePage/WelcomePage.jsx` | Real event name/date/times/location/logo and navigation retaining event selection. |
+| `kiosk/src/pages/Events/WelcomePage/WelcomePage.css` | Preserve uploaded logo proportions. |
+| `kiosk/src/pages/Events/Information/Infrmation.jsx` | Display database description, ordered speakers, stored photo URLs, and honest empty/error text. |
+| `kiosk/src/pages/Events/Information/Information.css` | Use the event palette for previously fixed main colors without changing layout. |
+| `kiosk/src/pages/Attendance/Attendance.jsx` | Event identity/date/times/location from context; retain the subsequently supplied attendance UI and move its scan pointer outside the action flow. Fingerprint callbacks remain UI placeholders. |
+| `kiosk/src/pages/Attendance/Attendance.css` | Theme-aware scanner box fixed at the kiosk's bottom right, moving above the expanded footer and to the screen edge when retracted. |
+| `kiosk/src/pages/Events/Photobooth/Photobooth.jsx` | Event schedule gating and camera cleanup at closing; preserve the current photo UI. |
+| `kiosk/src/pages/Events/Highlights/Highlights.jsx` | Preserve selected event on its existing back button. No highlights storage feature added. |
+| `kiosk/src/pages/Home/Home.jsx` | Replace sample event tiles with approved database event links; retain the global kiosk design. |
+| `backend/tests/event-flow.integration.mjs` | Opt-in live MySQL/Cloudinary/API test with temporary fixture cleanup. |
+| `kiosk/tests/eventData.test.mjs` | Seven date/schedule boundary tests. |
 | `docs/central-event-data.md` | Implementation, operating instructions, file inventory, verification, and limitations. |
 
 ## Verification performed
@@ -76,7 +76,7 @@ Paths below are relative to the repository root. Existing unrelated working-tree
 - Both frontend production builds passed. Seven schedule/date unit tests passed. Targeted lint passed for the changed kiosk code and Admin modal.
 - Broader lint still reports pre-existing findings: the Admin Events page has a hook after its role-based early return and an effect dependency warning; kiosk `EventPageTheme.jsx` has three unused-assignment errors. These are separate from the new data flow.
 
-Run schedule tests from `kiosk-frontend` with `node --test tests/eventData.test.mjs`. Run live API tests from `backend-thesis` with `node --use-system-ca tests/event-flow.integration.mjs --live`. The live test writes temporary events/users/uploads to the configured services and cleans up only its own fixtures. `--serve` optionally keeps a loopback test server/fixture available for browser checks; POST to its `/__test/finish` endpoint to finish and clean up. The test fixture JSON is temporary and should not be committed.
+Run schedule tests from `kiosk` with `node --test tests/eventData.test.mjs`. Run live API tests from `backend` with `node --use-system-ca tests/event-flow.integration.mjs --live`. The live test writes temporary events/users/uploads to the configured services and cleans up only its own fixtures. `--serve` optionally keeps a loopback test server/fixture available for browser checks; POST to its `/__test/finish` endpoint to finish and clean up. The test fixture JSON is temporary and should not be committed.
 
 The local test environment required Node's `--use-system-ca` for Cloudinary TLS trust, and an isolated Chrome process with network permission for hosted-image checks. Certificate verification remained enabled.
 

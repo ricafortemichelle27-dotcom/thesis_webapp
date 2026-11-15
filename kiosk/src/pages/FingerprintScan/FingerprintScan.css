@@ -1,0 +1,1542 @@
+/* =====================================================
+   FINGERPRINT SCAN APP
+===================================================== */
+
+.fingerprint-app {
+    position: relative;
+
+    width: 100%;
+    max-width: none;
+
+    height: 100%;
+
+    margin: 0;
+
+    overflow: hidden;
+
+    background: #eeeeee;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+
+/* =====================================================
+   BACKGROUND
+===================================================== */
+
+.fingerprint-background {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: 68% center;
+
+    z-index: 0;
+
+    pointer-events: none;
+}
+
+
+.fingerprint-background-overlay {
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        rgba(245, 248, 250, 0.62);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    z-index: 1;
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.fingerprint-page {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    z-index: 5;
+}
+
+
+/* =====================================================
+   CONTENT
+===================================================== */
+
+.fingerprint-content {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    padding:
+        22px
+        20px
+        22px;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: none;
+
+    -webkit-overflow-scrolling: touch;
+
+    box-sizing: border-box;
+}
+
+
+.fingerprint-content::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* =====================================================
+   TOP
+===================================================== */
+
+.fingerprint-top {
+    position: relative;
+
+    width: 100%;
+    min-height: 105px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    padding-top: 5px;
+
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   BACK BUTTON
+===================================================== */
+
+.fingerprint-back-button {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    outline: none;
+
+    border-radius: 50%;
+
+    background:
+        rgba(255, 255, 255, 0.9);
+
+    color: #b51f24;
+
+    font-size: 17px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 2px 8px
+        rgba(0, 0, 0, 0.05);
+
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease;
+
+    z-index: 20;
+}
+
+
+.fingerprint-back-button:hover {
+    background: #ffffff;
+
+    transform: translateX(-2px);
+}
+
+
+.fingerprint-back-button:active {
+    transform: scale(0.96);
+}
+
+
+/* =====================================================
+   SCHOOL BRAND
+===================================================== */
+
+.fingerprint-school-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+
+.fingerprint-school-logo {
+    width: 40px;
+    height: 48px;
+
+    object-fit: contain;
+}
+
+
+.fingerprint-school-text {
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    line-height: 1;
+}
+
+
+.fingerprint-westmead {
+    color: #ae111b;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 27px;
+    font-weight: 800;
+
+    letter-spacing: -0.5px;
+}
+
+
+.fingerprint-international {
+    margin-top: 2px;
+
+    color: #ef8c12;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 0.2px;
+}
+
+
+/* =====================================================
+   MAIN CARD
+===================================================== */
+
+.fingerprint-card {
+    width: 100%;
+
+    padding:
+        28px
+        27px
+        30px;
+
+    margin-top: auto;
+    margin-bottom: auto;
+
+    border-radius: 44px;
+
+    background:
+        rgba(255, 255, 255, 0.92);
+
+    box-shadow:
+        0 8px 24px
+        rgba(0, 0, 0, 0.08);
+
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   TITLE
+===================================================== */
+
+.fingerprint-title-row {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+}
+
+
+.fingerprint-title-row h1 {
+    flex-shrink: 0;
+
+    margin: 0;
+
+    color: #b51f24;
+
+    font-size: 18px;
+    font-weight: 800;
+
+    line-height: 1;
+}
+
+
+.fingerprint-title-line {
+    flex: 1;
+
+    height: 1px;
+
+    background: #ef8c12;
+}
+
+
+.fingerprint-subtitle {
+    margin:
+        5px
+        0
+        27px;
+
+    color: #999999;
+
+    font-size: 10px;
+
+    text-align: center;
+
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   STATE
+===================================================== */
+
+.fingerprint-state {
+    width: 100%;
+
+    text-align: center;
+}
+
+
+/* =====================================================
+   SCANNER AREA
+===================================================== */
+
+.fingerprint-scanner-area {
+    position: relative;
+
+    width: 170px;
+    height: 170px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin:
+        3px
+        auto
+        24px;
+}
+
+
+/* =====================================================
+   RINGS
+===================================================== */
+
+.fingerprint-ring {
+    position: absolute;
+
+    border-radius: 50%;
+}
+
+
+.fingerprint-ring-outer {
+    inset: 0;
+
+    border:
+        2px solid
+        rgba(181, 31, 36, 0.10);
+
+    background:
+        rgba(181, 31, 36, 0.025);
+}
+
+
+.fingerprint-ring-middle {
+    inset: 18px;
+
+    border:
+        1px solid
+        rgba(239, 140, 18, 0.18);
+
+    background:
+        rgba(255, 255, 255, 0.45);
+}
+
+
+/* =====================================================
+   ICON
+===================================================== */
+
+.fingerprint-icon-container {
+    position: relative;
+
+    z-index: 5;
+
+    width: 105px;
+    height: 105px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border-radius: 32px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #b51f24,
+            #8f151a
+        );
+
+    color: #ffffff;
+
+    font-size: 58px;
+
+    box-shadow:
+        0 10px 24px
+        rgba(181, 31, 36, 0.22);
+
+    transition:
+        background 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+
+/* =====================================================
+   SCANNING
+===================================================== */
+
+.fingerprint-scanner-area.scanning
+.fingerprint-ring-outer {
+    animation:
+        fingerprintPulse
+        1.6s
+        ease-in-out
+        infinite;
+}
+
+
+.fingerprint-scanner-area.scanning
+.fingerprint-icon-container {
+    box-shadow:
+        0 10px 25px
+        rgba(181, 31, 36, 0.27),
+        0 0 0 7px
+        rgba(239, 140, 18, 0.08);
+}
+
+
+.fingerprint-scan-line {
+    position: absolute;
+
+    z-index: 10;
+
+    left: 42px;
+
+    width: 86px;
+    height: 2px;
+
+    border-radius: 5px;
+
+    background: #ffb23e;
+
+    box-shadow:
+        0 0 8px
+        rgba(255, 178, 62, 0.8);
+
+    animation:
+        fingerprintScan
+        1.7s
+        ease-in-out
+        infinite;
+}
+
+
+/* =====================================================
+   PROCESSING / IDENTIFIED
+===================================================== */
+
+.fingerprint-scanner-area.processing
+.fingerprint-ring-outer {
+    border-color:
+        rgba(239, 140, 18, 0.22);
+
+    background:
+        rgba(239, 140, 18, 0.04);
+
+    animation:
+        fingerprintPulse
+        1.4s
+        ease-in-out
+        infinite;
+}
+
+
+.fingerprint-scanner-area.processing
+.fingerprint-ring-middle {
+    border-color:
+        rgba(239, 140, 18, 0.24);
+}
+
+
+.fingerprint-scanner-area.processing
+.fingerprint-icon-container {
+    background:
+        linear-gradient(
+            145deg,
+            #f3a124,
+            #dc7e11
+        );
+
+    font-size: 42px;
+
+    box-shadow:
+        0 10px 25px
+        rgba(239, 140, 18, 0.24);
+}
+
+
+/* =====================================================
+   SUCCESS
+===================================================== */
+
+.fingerprint-scanner-area.success
+.fingerprint-ring-outer {
+    border-color:
+        rgba(36, 145, 82, 0.18);
+
+    background:
+        rgba(36, 145, 82, 0.035);
+
+    animation:
+        successPulse
+        0.55s
+        ease-out;
+}
+
+
+.fingerprint-scanner-area.success
+.fingerprint-ring-middle {
+    border-color:
+        rgba(36, 145, 82, 0.20);
+}
+
+
+.fingerprint-scanner-area.success
+.fingerprint-icon-container {
+    background:
+        linear-gradient(
+            145deg,
+            #36a568,
+            #22834e
+        );
+
+    font-size: 43px;
+
+    box-shadow:
+        0 10px 25px
+        rgba(36, 145, 82, 0.24);
+}
+
+
+/* =====================================================
+   COMPLETED
+===================================================== */
+
+.fingerprint-scanner-area.completed
+.fingerprint-ring-outer {
+    border-color:
+        rgba(36, 145, 82, 0.18);
+
+    background:
+        rgba(36, 145, 82, 0.035);
+}
+
+
+.fingerprint-scanner-area.completed
+.fingerprint-ring-middle {
+    border-color:
+        rgba(36, 145, 82, 0.20);
+}
+
+
+.fingerprint-scanner-area.completed
+.fingerprint-icon-container {
+    background:
+        linear-gradient(
+            145deg,
+            #31975d,
+            #1f7748
+        );
+
+    font-size: 39px;
+
+    box-shadow:
+        0 10px 25px
+        rgba(36, 145, 82, 0.22);
+}
+
+
+/* =====================================================
+   WARNING
+===================================================== */
+
+.fingerprint-scanner-area.warning
+.fingerprint-ring-outer {
+    border-color:
+        rgba(239, 140, 18, 0.22);
+
+    background:
+        rgba(239, 140, 18, 0.04);
+}
+
+
+.fingerprint-scanner-area.warning
+.fingerprint-ring-middle {
+    border-color:
+        rgba(239, 140, 18, 0.22);
+}
+
+
+.fingerprint-scanner-area.warning
+.fingerprint-icon-container {
+    background:
+        linear-gradient(
+            145deg,
+            #f2a02a,
+            #d97b0e
+        );
+
+    font-size: 42px;
+
+    box-shadow:
+        0 10px 25px
+        rgba(239, 140, 18, 0.23);
+}
+
+
+/* =====================================================
+   FAILED
+===================================================== */
+
+.fingerprint-scanner-area.failed
+.fingerprint-ring-outer,
+.fingerprint-scanner-area.error
+.fingerprint-ring-outer {
+    border-color:
+        rgba(194, 44, 44, 0.20);
+
+    background:
+        rgba(194, 44, 44, 0.035);
+}
+
+
+.fingerprint-scanner-area.failed
+.fingerprint-ring-middle,
+.fingerprint-scanner-area.error
+.fingerprint-ring-middle {
+    border-color:
+        rgba(194, 44, 44, 0.18);
+}
+
+
+.fingerprint-scanner-area.failed
+.fingerprint-icon-container,
+.fingerprint-scanner-area.error
+.fingerprint-icon-container {
+    background:
+        linear-gradient(
+            145deg,
+            #d84a4a,
+            #a92020
+        );
+
+    font-size: 43px;
+
+    box-shadow:
+        0 10px 25px
+        rgba(194, 44, 44, 0.23);
+
+    animation:
+        failedShake
+        0.4s
+        ease;
+}
+
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes fingerprintPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    50% {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+}
+
+
+@keyframes fingerprintScan {
+
+    0% {
+        top: 47px;
+        opacity: 0.2;
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    50% {
+        top: 121px;
+        opacity: 1;
+    }
+
+    85% {
+        opacity: 1;
+    }
+
+    100% {
+        top: 47px;
+        opacity: 0.2;
+    }
+}
+
+
+@keyframes successPulse {
+
+    0% {
+        transform: scale(0.92);
+        opacity: 0.5;
+    }
+
+    70% {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+@keyframes failedShake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-4px);
+    }
+
+    50% {
+        transform: translateX(4px);
+    }
+
+    75% {
+        transform: translateX(-2px);
+    }
+}
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+.fingerprint-message {
+    margin-bottom: 22px;
+}
+
+
+.fingerprint-message h2 {
+    margin:
+        0
+        0
+        8px;
+
+    color: #222222;
+
+    font-size: 17px;
+    font-weight: 800;
+
+    line-height: 1.25;
+}
+
+
+.fingerprint-message p {
+    max-width: 275px;
+
+    margin: 0 auto;
+
+    color: #777777;
+
+    font-size: 10px;
+
+    line-height: 1.55;
+}
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+.fingerprint-status-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    margin-bottom: 8px;
+
+    color: #b51f24;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+}
+
+
+.fingerprint-status-dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #ef8c12;
+}
+
+
+.fingerprint-status-label.ready
+.fingerprint-status-dot {
+    animation:
+        statusBlink
+        1.2s
+        ease-in-out
+        infinite;
+}
+
+
+.fingerprint-status-label.scanning
+.fingerprint-status-dot,
+.fingerprint-status-label.processing
+.fingerprint-status-dot {
+    animation:
+        statusBlink
+        0.7s
+        ease-in-out
+        infinite;
+}
+
+
+.fingerprint-status-label.processing {
+    color: #d98211;
+}
+
+
+.fingerprint-status-label.success,
+.fingerprint-status-label.completed {
+    color: #268a53;
+}
+
+
+.fingerprint-status-label.warning {
+    color: #dc8211;
+}
+
+
+.fingerprint-status-label.failed {
+    color: #b51f24;
+}
+
+
+@keyframes statusBlink {
+
+    0%,
+    100% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+
+/* =====================================================
+   WAITING BOX
+===================================================== */
+
+.fingerprint-waiting-box {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    margin-bottom: 20px;
+
+    padding:
+        12px
+        13px;
+
+    border-radius: 13px;
+
+    background:
+        rgba(241, 245, 248, 0.9);
+
+    text-align: left;
+
+    box-sizing: border-box;
+}
+
+
+.fingerprint-waiting-box strong {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: #333333;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+
+.fingerprint-waiting-box p {
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 9px;
+
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   LOADER
+===================================================== */
+
+.fingerprint-loader {
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+
+    border:
+        3px solid
+        rgba(181, 31, 36, 0.13);
+
+    border-top-color: #b51f24;
+
+    border-radius: 50%;
+
+    animation:
+        fingerprintLoader
+        0.8s
+        linear
+        infinite;
+}
+
+
+@keyframes fingerprintLoader {
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =====================================================
+   EVENT BOX
+===================================================== */
+
+.fingerprint-event-box {
+    width: 100%;
+
+    margin-bottom: 13px;
+
+    padding:
+        10px
+        13px;
+
+    border-radius: 12px;
+
+    background:
+        rgba(241, 245, 248, 0.85);
+
+    text-align: left;
+
+    box-sizing: border-box;
+}
+
+
+.fingerprint-event-box span {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: #999999;
+
+    font-size: 8px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.5px;
+}
+
+
+.fingerprint-event-box strong {
+    display: block;
+
+    color: #333333;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   RESULT BOX
+===================================================== */
+
+.fingerprint-result-box {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    margin-bottom: 20px;
+
+    padding:
+        12px
+        13px;
+
+    border-radius: 13px;
+
+    text-align: left;
+
+    box-sizing: border-box;
+}
+
+
+.fingerprint-result-box.success,
+.fingerprint-result-box.completed {
+    background:
+        rgba(36, 145, 82, 0.08);
+}
+
+
+.fingerprint-result-box.warning {
+    background:
+        rgba(239, 140, 18, 0.09);
+}
+
+
+.fingerprint-result-box.failed {
+    background:
+        rgba(181, 31, 36, 0.07);
+}
+
+
+.fingerprint-result-icon {
+    width: 34px;
+    height: 34px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    font-size: 14px;
+}
+
+
+.fingerprint-result-box.success
+.fingerprint-result-icon,
+.fingerprint-result-box.completed
+.fingerprint-result-icon {
+    color: #268a53;
+}
+
+
+.fingerprint-result-box.warning
+.fingerprint-result-icon {
+    color: #df8410;
+}
+
+
+.fingerprint-result-box.failed
+.fingerprint-result-icon {
+    color: #b51f24;
+}
+
+
+.fingerprint-result-box strong {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: #333333;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+
+.fingerprint-result-box p {
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 9px;
+
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   COMMON PRIMARY BUTTON
+===================================================== */
+
+.fingerprint-start-button,
+.fingerprint-done-button,
+.fingerprint-try-again-button {
+    width: 100%;
+    height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding:
+        0
+        16px;
+
+    border: none;
+    outline: none;
+
+    border-radius: 13px;
+
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.15s ease,
+        background 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+.fingerprint-start-button {
+    background: #ff991d;
+
+    box-shadow:
+        0 6px 14px
+        rgba(238, 137, 22, 0.26);
+}
+
+
+.fingerprint-start-button i:first-child {
+    font-size: 17px;
+}
+
+
+.fingerprint-start-button i:last-child {
+    margin-left: auto;
+
+    font-size: 10px;
+}
+
+
+.fingerprint-start-button:hover {
+    background: #ef8c12;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 17px
+        rgba(238, 137, 22, 0.32);
+}
+
+
+/* =====================================================
+   DONE
+===================================================== */
+
+.fingerprint-done-button {
+    background: #29945a;
+
+    box-shadow:
+        0 6px 14px
+        rgba(36, 145, 82, 0.22);
+}
+
+
+.fingerprint-done-button i {
+    margin-left: auto;
+
+    font-size: 10px;
+}
+
+
+.fingerprint-done-button:hover {
+    background: #227e4c;
+
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   TRY AGAIN
+===================================================== */
+
+.fingerprint-try-again-button {
+    background: #ff991d;
+
+    box-shadow:
+        0 6px 14px
+        rgba(238, 137, 22, 0.26);
+}
+
+
+.fingerprint-try-again-button:hover {
+    background: #ef8c12;
+
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   CANCEL
+===================================================== */
+
+.fingerprint-cancel-button {
+    height: 40px;
+
+    padding:
+        0
+        20px;
+
+    border:
+        1px solid
+        rgba(181, 31, 36, 0.22);
+
+    outline: none;
+
+    border-radius: 11px;
+
+    background:
+        rgba(181, 31, 36, 0.05);
+
+    color: #b51f24;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        transform 0.15s ease;
+}
+
+
+.fingerprint-cancel-button:hover {
+    background:
+        rgba(181, 31, 36, 0.1);
+}
+
+
+/* =====================================================
+   SECONDARY BUTTON
+===================================================== */
+
+.fingerprint-secondary-button {
+    width: 100%;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding:
+        0
+        16px;
+
+    border:
+        1px solid
+        rgba(181, 31, 36, 0.22);
+
+    outline: none;
+
+    border-radius: 13px;
+
+    background:
+        rgba(181, 31, 36, 0.05);
+
+    color: #b51f24;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        transform 0.15s ease;
+}
+
+
+.fingerprint-secondary-button:hover {
+    background:
+        rgba(181, 31, 36, 0.1);
+
+    transform: translateY(-1px);
+}
+
+
+/* =====================================================
+   ACTIVE
+===================================================== */
+
+.fingerprint-start-button:active,
+.fingerprint-done-button:active,
+.fingerprint-try-again-button:active,
+.fingerprint-cancel-button:active,
+.fingerprint-secondary-button:active {
+    transform: scale(0.98);
+}
+
+
+/* =====================================================
+   FOCUS
+===================================================== */
+
+.fingerprint-back-button:focus-visible,
+.fingerprint-start-button:focus-visible,
+.fingerprint-cancel-button:focus-visible,
+.fingerprint-done-button:focus-visible,
+.fingerprint-try-again-button:focus-visible,
+.fingerprint-secondary-button:focus-visible {
+    outline: 2px solid #ef8c12;
+
+    outline-offset: 2px;
+}
+
+
+/* =====================================================
+   BOTTOM SPACE
+===================================================== */
+
+.fingerprint-bottom-space {
+    height: 20px;
+
+    flex-shrink: 0;
+}
+
+
+/* =====================================================
+   TOUCH
+===================================================== */
+
+@media (hover: none) {
+
+    .fingerprint-back-button:hover,
+    .fingerprint-start-button:hover,
+    .fingerprint-done-button:hover,
+    .fingerprint-try-again-button:hover,
+    .fingerprint-secondary-button:hover {
+        transform: none;
+    }
+}
+
+
+/* =====================================================
+   SMALL SCREEN
+===================================================== */
+
+@media (max-width: 400px) {
+
+    .fingerprint-content {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+
+    .fingerprint-card {
+        padding:
+            26px
+            22px
+            27px;
+
+        border-radius: 40px;
+    }
+
+
+    .fingerprint-westmead {
+        font-size: 24px;
+    }
+
+
+    .fingerprint-international {
+        font-size: 10px;
+    }
+
+
+    .fingerprint-title-row h1 {
+        font-size: 16px;
+    }
+
+
+    .fingerprint-scanner-area {
+        width: 155px;
+        height: 155px;
+    }
+
+
+    .fingerprint-icon-container {
+        width: 95px;
+        height: 95px;
+
+        font-size: 52px;
+    }
+
+
+    .fingerprint-scanner-area.success
+    .fingerprint-icon-container,
+    .fingerprint-scanner-area.failed
+    .fingerprint-icon-container,
+    .fingerprint-scanner-area.error
+    .fingerprint-icon-container,
+    .fingerprint-scanner-area.warning
+    .fingerprint-icon-container,
+    .fingerprint-scanner-area.completed
+    .fingerprint-icon-container,
+    .fingerprint-scanner-area.processing
+    .fingerprint-icon-container {
+        font-size: 40px;
+    }
+
+
+    .fingerprint-scan-line {
+        left: 39px;
+
+        width: 77px;
+    }
+
+
+    .fingerprint-message p {
+        max-width: 250px;
+    }
+
+
+    @keyframes fingerprintScan {
+
+        0% {
+            top: 43px;
+            opacity: 0.2;
+        }
+
+        15% {
+            opacity: 1;
+        }
+
+        50% {
+            top: 111px;
+            opacity: 1;
+        }
+
+        85% {
+            opacity: 1;
+        }
+
+        100% {
+            top: 43px;
+            opacity: 0.2;
+        }
+    }
+}
