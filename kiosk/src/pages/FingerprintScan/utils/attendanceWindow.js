@@ -1,0 +1,158 @@
+import { toDateTime } from "../../../utils/eventSchedule.js";
+import { isAlwaysOpenTestEvent } from "../../../utils/testingEvent.js";
+
+/**
+ * Extracts and validates the five schedule boundary timestamps used by attendance scanning.
+ */
+export function getAttendanceWindow(event) {
+    const rawDate = event?.date || event?.eventDate;
+    const datePart = String(rawDate || "").match(/^\d{4}-\d{2}-\d{2}/)?.[0] || "";
+    if (!datePart) return null;
+
+    const regularStart = toDateTime(datePart, event?.attendanceStartTime);
+    const regularEnd = toDateTime(datePart, event?.attendanceEndTime);
+    const eventStart = toDateTime(datePart, event?.startTime);
+    const eventEnd = toDateTime(datePart, event?.endTime);
+    const lateEnd = toDateTime(datePart, event?.lateCutoffTime);
+
+    const valid =
+        [regularStart, regularEnd, eventStart, eventEnd, lateEnd].every(Number.isFinite) &&
+        regularStart < regularEnd &&
+        regularEnd <= eventStart &&
+        eventStart < lateEnd &&
+        lateEnd <= eventEnd;
+
+    return valid ? { regularStart, regularEnd, eventStart, eventEnd, lateEnd } : null;
+}
+
+/**
+ * Validates student details or event attendance window preconditions before starting a scan.
+ */
+export function validateScanPreconditions({
+    scanMode,
+    studentProfile,
+    eventId,
+    eventData,
+    attendanceMode,
+    now = Date.now(),
+}) {
+    if (scanMode === "enrollment") {
+        if (
+            !studentProfile?.student_id ||
+            !studentProfile?.firstname ||
+            !studentProfile?.lastname ||
+            !studentProfile?.department
+        ) {
+            return {
+                ok: false,
+                state: "system-error",
+                feedback:
+                    "Student registration details are incomplete. Return to Registration and try again.",
+            };
+        }
+        return { ok: true };
+    }
+
+    if (eventId && eventData && isAlwaysOpenTestEvent(eventData)) {
+        if (["in", "late-in", "out"].includes(attendanceMode)) {
+            return { ok: true };
+        }
+        return {
+            ok: false,
+            state: "system-error",
+            feedback: "Unknown attendance action.",
+        };
+    }
+
+    const schedule = getAttendanceWindow(eventData);
+    if (!eventId || !eventData || !schedule) {
+        return {
+            ok: false,
+            state: "system-error",
+            feedback:
+                "Event schedule is missing or invalid. Return to Events and choose a configured event.",
+        };
+    }
+
+    if (attendanceMode === "out") {
+        if (now < schedule.eventEnd) {
+            return {
+                ok: false,
+                state: "not-eligible",
+                feedback: "Attendance OUT opens automatically when the event ends.",
+            };
+        }
+        return { ok: true };
+    }
+
+    if (attendanceMode === "late-in") {
+        if (now < schedule.eventStart || now >= schedule.lateEnd) {
+            return {
+                ok: false,
+                state: "not-eligible",
+                feedback: "Late attendance window is closed or has not started.",
+            };
+        }
+        return { ok: true };
+    }
+
+    if (attendanceMode === "in") {
+        if (now < schedule.regularStart || now >= schedule.regularEnd) {
+            return {
+                ok: false,
+                state: "not-eligible",
+                feedback: "Regular Attendance IN window is closed or has not started.",
+            };
+        }
+        return { ok: true };
+    }
+
+    return {
+        ok: false,
+        state: "system-error",
+        feedback: "Unknown attendance action.",
+    };
+}
+
+/**
+ * Maps scanner session failure payloads to the corresponding kiosk UI state key.
+ */
+export function resolveFailedScanState({ scanMode, errorCode, message }) {
+    if (scanMode === "attendance") {
+        if (errorCode === "NOT_RECOGNIZED") return "not-recognized";
+        if (errorCode === "NOT_ELIGIBLE") return "not-eligible";
+        return "scan-failed";
+    }
+
+    return /already enrolled|already has that finger|usable fingerprint|not match|cancelled/i.test(
+        message || ""
+    )
+        ? "scan-failed"
+        : "system-error";
+}
+
+const ATTENDANCE_SUBTITLES = {
+    out: "Attendance OUT — scan your fingerprint to check out.",
+    "late-in": "Late Attendance IN — scan your fingerprint to check in.",
+};
+
+/**
+ * Returns the instruction subtitle shown below the page heading.
+ */
+export function getScanSubtitle(scanMode, attendanceMode) {
+    if (scanMode === "attendance") {
+        return (
+            ATTENDANCE_SUBTITLES[attendanceMode] ||
+            "Attendance IN — scan your fingerprint to check in."
+        );
+    }
+    return "Enroll your fingerprint to complete registration.";
+}
+
+/**
+ * Returns the display title for the active event when present.
+ */
+export function getEventTitle(eventData) {
+    if (!eventData) return "";
+    return eventData.title || eventData.name || "";
+}

@@ -39,7 +39,9 @@ function AppRoutes() {
                     <Route path="/attendance-reports" element={<AttendanceReports />} />
                     <Route path="/system-settings" element={<SystemSettings />} />
                     <Route path="/settings" element={<Navigate to="/system-settings" replace />} />
+                    <Route path="/profile" element={<Navigate to="/system-settings" replace />} />
                     <Route path="/certificate" element={<Certificates />} />
+                    <Route path="/certificates" element={<Navigate to="/certificate" replace />} />
                 </Route>
             </Routes>
         </BrowserRouter>

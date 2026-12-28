@@ -31,6 +31,9 @@ test('MySQL sync: concurrent/replayed operations, lost responses, cross-kiosk de
             for (const statement of migration.split(';').map((s) => s.trim()).filter(Boolean)) await pool.query(statement);
             const [user] = await pool.query("INSERT INTO users(fullname,email,password,role,status) VALUES ('Fixture','fixture@example.invalid','not-a-login','event_admin','active')");
             const [event] = await pool.query("INSERT INTO events(event_name,event_admin_id,event_date,time_start,time_end,status) VALUES ('Fixture',?,'2026-10-04','08:00:00','17:00:00','approved')", [user.insertId]);
+            await pool.query("INSERT INTO event_eligibility(event_id,department,major_program,year_level) VALUES (?,'All Departments',NULL,NULL)", [event.insertId]);
+            const [restrictedEvent] = await pool.query("INSERT INTO events(event_name,event_admin_id,event_date,time_start,time_end,status) VALUES ('Restricted',?,'2026-10-04','08:00:00','17:00:00','approved')", [user.insertId]);
+            await pool.query("INSERT INTO event_eligibility(event_id,department,major_program,year_level) VALUES (?,'SEBA','All Major/Programs','All Year Levels')", [restrictedEvent.insertId]);
             const profile = { student_id: 'FIXTURE-1', firstname: 'Test', lastname: 'Student', middlename: null, suffix: null, department: 'COE', major_program: null, year_level: null };
             const student = await local.registerStudent(profile);
             await local.enrollFingerprint(student.local_student_id, {
@@ -63,6 +66,7 @@ test('MySQL sync: concurrent/replayed operations, lost responses, cross-kiosk de
             assert.equal(crossReceipt.central_id, committed.central_id);
             const [[count]] = await pool.query('SELECT COUNT(*) AS count FROM kiosk_attendance');
             assert.equal(count.count, 1);
+            await assert.rejects(receiveOperation(pool, { ...attendance.payload, operation_id: randomUUID(), data: { ...attendance.payload.data, event_id: restrictedEvent.insertId } }), /eligibility changed/);
             await assert.rejects(receiveOperation(pool, { ...attendance.payload, data: { ...attendance.payload.data, occurred_at: '2026-10-04T02:00:00.000Z' } }), /reused/);
             const wrongIdentity = { ...registration.payload, operation_id: randomUUID(), data: { ...profile, firstname: 'Different' } };
             await assert.rejects(receiveOperation(pool, wrongIdentity), /identity review/);

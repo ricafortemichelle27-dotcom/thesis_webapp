@@ -1,0 +1,20 @@
+[package]
+name = "wis-kiosk"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "wis_kiosk_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "wis-kiosk"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

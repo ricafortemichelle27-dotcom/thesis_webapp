@@ -5,7 +5,7 @@ import { KioskDatabase } from '../src/database.js';
 import { synchronize } from '../src/sync.js';
 import { migrate, canCreateTemplateKey } from '../src/migrations.js';
 import { mysqlConfig, validateLocalConfig } from '../src/config.js';
-import { validateOperation } from '../../shared/kiosk-sync-contract.mjs';
+import { doesStudentMatchEligibility, validateOperation } from '../../shared/kiosk-sync-contract.mjs';
 import { mysqlFixture } from './mysql-fixture.js';
 
 const profile = { student_id: '2026-001', lastname: 'Student', firstname: 'Test', middlename: null,
@@ -212,6 +212,42 @@ test('outbound allowlist and offline retry; backend binding; migration checksum 
     assert.throws(() => validateOperation({ ...op, data: { ...op.data, fingerprintTemplate: 'forbidden' } }), /Unexpected/);
     await f.raw.query("UPDATE schema_migrations SET checksum=REPEAT('0',64)");
     await assert.rejects(migrate(f.config), /migration/);
+});
+
+test('eligibility matching accepts wildcard labels and program aliases while rejecting mismatches', async (t) => {
+    const { db } = await mysqlFixture(t);
+    const coeStudent = await db.registerStudent({
+        student_id: '2026-COE-1', lastname: 'Cruz', firstname: 'Ana', middlename: null,
+        suffix: null, department: 'COE', major_program: 'BS Computer Engineering', year_level: '4th Year',
+    });
+    const sebaStudent = await db.registerStudent({
+        student_id: '2026-SEBA-1', lastname: 'Reyes', firstname: 'Mia', middlename: null,
+        suffix: null, department: 'SEBA', major_program: 'BS Business Administration – Marketing Management', year_level: '3rd Year',
+    });
+
+    assert.equal(doesStudentMatchEligibility(coeStudent, [{ department: 'All Departments', major_program: null, year_level: null }]), true);
+    assert.equal(doesStudentMatchEligibility(sebaStudent, [{ department: 'All Departments', major_program: 'All Major / Programs', year_level: 'All Year Levels' }]), true);
+    assert.equal(doesStudentMatchEligibility(sebaStudent, [{ department: 'SEBA', major_program: 'All Major/Programs', year_level: '3rd Year' }]), true);
+    assert.equal(doesStudentMatchEligibility(sebaStudent, [{ department: 'SEBA', major_program: 'BS Business Administration-Marketing', year_level: null }]), true);
+    assert.equal(doesStudentMatchEligibility(
+        { department: 'CTE', major_program: 'Bachelor of Secondary Education – Mathematics', year_level: '2nd Year' },
+        [{ department: 'CTE', major_program: 'BSEd Mathematics', year_level: '2nd Year' }],
+    ), true);
+    assert.equal(doesStudentMatchEligibility(sebaStudent, [{ department: 'SEBA', major_program: 'All Major/Programs', year_level: '4th Year' }]), false);
+
+    await db.applySnapshot({
+        events: [{ ...event, eligibility: [{ id: 1, department: 'All Departments', major_program: null, year_level: null }] }],
+        cursor: '2026-10-05T00:00:00.000Z',
+    });
+    await db.recordAttendance(coeStudent.local_student_id, 10, 'in', '2026-10-05T08:00:00.000Z');
+    await db.recordAttendance(sebaStudent.local_student_id, 10, 'in', '2026-10-05T08:01:00.000Z');
+
+    await db.applySnapshot({
+        events: [{ ...event, eligibility: [{ id: 2, department: 'SEBA', major_program: 'All Major/Programs', year_level: '3rd Year' }] }],
+        cursor: '2026-10-06T00:00:00.000Z',
+    });
+    await assert.rejects(db.recordAttendance(coeStudent.local_student_id, 10, 'out', '2026-10-06T12:00:00.000Z'), /eligible/);
+    await db.recordAttendance(sebaStudent.local_student_id, 10, 'out', '2026-10-06T12:00:00.000Z');
 });
 
 test('incomplete initial DDL resumes without replacing kiosk identity or bound key', async (t) => {

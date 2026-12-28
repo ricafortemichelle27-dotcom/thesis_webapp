@@ -1,33 +1,9 @@
 import { useState } from "react";
+import { organizations } from "./data/organizations.js";
+import { validateAdminForm } from "./utils/validateAdminForm.js";
 import "./AddAdmin.css";
 
-// =========================================
-// ORGANIZATION OPTIONS
-// =========================================
-const organizations = [
-  "(SFE) Society of Future Engineers",
-  "(UNIX) Unified Network of Infotech Experts",
-  "(AYCOMS) Alliance of Young Computer Scientist Organization",
-  "(ASSU) Arts and Sciences Students Union",
-  "(GAP) Guild of Aspiring Psychologists",
-  "(OFED) Organization of Future Educators",
-  "(JPIA) Junior Philippine Institute of Accountants",
-  "(AJAC) Association of Junior Artists and Communicators",
-  "(SPADE) Student of Public Administration for Development and Excellence",
-  "(WACO) WIS Athletic and Cultural Organization",
-  "(JPSME) Junior Philippine Society of Mechanical Engineers",
-  "(JIECEP) Junior Institute of Electronics Engineers of the Philippines",
-  "(PSCAS) Philippine Society of Customs Administration Students",
-  "(ESA) Economics Students' Association",
-  "(JPIIE) Junior Philippine Institute of Industrial Engineers",
-  "(CSS) Criminology Student Society",
-  "(PSS) Political Science Society",
-  "(PICE) Philippine Institute of Civil Engineers",
-  "(ABM) Association of Business Majors",
-  "(AYHTS) Association of Young Hoteliers and Tourism Students",
-  "(JIIEE) Junior Institute of Integrated Electrical Engineers",
-  "(ACPES) Association of Computer Engineering Student",
-];
+export { organizations };
 
 function AddAdmin({ onClose, onSubmit }) {
   const [formData, setFormData] = useState({
@@ -38,58 +14,21 @@ function AddAdmin({ onClose, onSubmit }) {
 
   const [errors, setErrors] = useState({});
 
-  // =========================================
-  // HANDLE INPUT CHANGES
-  // =========================================
   const handleChange = (e) => {
     const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
 
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-
-    // Remove error when user changes the field
     if (errors[name]) {
-      setErrors({
-        ...errors,
-        [name]: "",
-      });
+      setErrors({ ...errors, [name]: "" });
     }
   };
 
-  // =========================================
-  // FORM VALIDATION
-  // =========================================
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!formData.name.trim()) {
-      newErrors.name = "Event Admin name is required.";
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = "Gmail address is required.";
-    } else if (!formData.email.endsWith("@gmail.com")) {
-      newErrors.email = "Please enter a valid Gmail address.";
-    }
-
-    if (!formData.organization) {
-      newErrors.organization = "Organization is required.";
-    }
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
-
-  // =========================================
-  // SUBMIT FORM
-  // =========================================
   const handleSubmit = (e) => {
     e.preventDefault();
+    const validationErrors = validateAdminForm(formData);
+    setErrors(validationErrors);
 
-    if (!validateForm()) {
+    if (Object.keys(validationErrors).length > 0) {
       return;
     }
 
@@ -100,40 +39,19 @@ function AddAdmin({ onClose, onSubmit }) {
 
   return (
     <div className="add-admin-overlay">
-      {/* =====================================
-          MODAL
-      ====================================== */}
       <div className="add-admin-modal">
-
-        {/* =====================================
-            MODAL HEADER
-        ====================================== */}
         <div className="add-admin-header">
           <div>
             <h2>Add Event Admin</h2>
-            <p>
-              Create a new event administrator account
-            </p>
+            <p>Create a new event administrator account</p>
           </div>
 
-          <button
-            type="button"
-            className="add-admin-close"
-            onClick={onClose}
-          >
+          <button type="button" className="add-admin-close" onClick={onClose}>
             ×
           </button>
         </div>
 
-        {/* =====================================
-            FORM
-        ====================================== */}
-        <form
-          className="add-admin-form"
-          onSubmit={handleSubmit}
-        >
-
-          {/* EVENT ADMIN NAME */}
+        <form className="add-admin-form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="name">
               Event Admin Name
@@ -149,14 +67,9 @@ function AddAdmin({ onClose, onSubmit }) {
               onChange={handleChange}
             />
 
-            {errors.name && (
-              <small className="form-error">
-                {errors.name}
-              </small>
-            )}
+            {errors.name && <small className="form-error">{errors.name}</small>}
           </div>
 
-          {/* GMAIL */}
           <div className="form-group">
             <label htmlFor="email">
               Gmail Address
@@ -172,14 +85,9 @@ function AddAdmin({ onClose, onSubmit }) {
               onChange={handleChange}
             />
 
-            {errors.email && (
-              <small className="form-error">
-                {errors.email}
-              </small>
-            )}
+            {errors.email && <small className="form-error">{errors.email}</small>}
           </div>
 
-          {/* ORGANIZATION */}
           <div className="form-group">
             <label htmlFor="organization">
               Organization
@@ -192,47 +100,29 @@ function AddAdmin({ onClose, onSubmit }) {
               value={formData.organization}
               onChange={handleChange}
             >
-              <option value="">
-                Select Organization
-              </option>
+              <option value="">Select Organization</option>
 
               {organizations.map((organization) => (
-                <option
-                  key={organization}
-                  value={organization}
-                >
+                <option key={organization} value={organization}>
                   {organization}
                 </option>
               ))}
             </select>
 
             {errors.organization && (
-              <small className="form-error">
-                {errors.organization}
-              </small>
+              <small className="form-error">{errors.organization}</small>
             )}
           </div>
 
-          {/* =====================================
-              BUTTONS
-          ====================================== */}
           <div className="add-admin-actions">
-            <button
-              type="button"
-              className="cancel-admin-button"
-              onClick={onClose}
-            >
+            <button type="button" className="cancel-admin-button" onClick={onClose}>
               Cancel
             </button>
 
-            <button
-              type="submit"
-              className="save-admin-button"
-            >
+            <button type="submit" className="save-admin-button">
               Add Event Admin
             </button>
           </div>
-
         </form>
       </div>
     </div>

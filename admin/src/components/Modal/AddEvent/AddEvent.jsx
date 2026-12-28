@@ -1,58 +1,18 @@
-﻿import { useEffect, useRef, useState } from "react";
-import {
-    faXmark,
-    faCalendarDays,
-    faLocationDot,
-    faFilePdf,
-    faCertificate,
-    faCloudArrowUp,
-} from "@fortawesome/free-solid-svg-icons";
+import { useEffect, useRef, useState } from "react";
+import { faCalendarDays, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
-import "./AddEvent.css";
+import { departmentOptions, getPrograms } from "../../../utils/academicStructure.js";
+import EligibleParticipantsSection from "./components/EligibleParticipantsSection.jsx";
+import EventDateTimeSection from "./components/EventDateTimeSection.jsx";
+import EventDocumentsSection from "./components/EventDocumentsSection.jsx";
 import {
-    departmentOptions,
-    getPrograms,
-} from "../../../utils/academicStructure.js";
-
-const allDepartmentsLabel = "All Departments";
-const allMajorProgramsLabel = "All Major/Programs";
-const allYearLevelsLabel = "All Year Levels";
-
-const yearLevelOptions = [
-    "1st Year",
-    "2nd Year",
-    "3rd Year",
-    "4th Year",
-];
-
-const toTimeInput = (hour, minute, period) => {
-    if (!hour || !period) return '';
-    return String(Number(hour) % 12 + (period === 'PM' ? 12 : 0)).padStart(2, '0') + ':' + minute;
-};
-
-const updateTimeInput = (value, setHour, setMinute, setPeriod) => {
-    const [hour, minute] = value.split(':');
-    setHour(value ? String(Number(hour) % 12 || 12) : '');
-    setMinute(minute || '00');
-    setPeriod(value ? (Number(hour) >= 12 ? 'PM' : 'AM') : '');
-};
-
-const getDropdownText = (items, placeholder, allLabel) => {
-    if (!items.length) {
-        return placeholder;
-    }
-
-    if (items.includes(allLabel)) {
-        return allLabel;
-    }
-
-    if (items.length === 1) {
-        return items[0];
-    }
-
-    return `${items.length} selected`;
-};
+    allDepartmentsLabel,
+    allMajorProgramsLabel,
+    allYearLevelsLabel,
+    parseTimeValue,
+    yearLevelOptions,
+} from "./utils/eventFormUtils.js";
+import "./AddEvent.css";
 
 function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
     const submitting = useRef(false);
@@ -76,8 +36,28 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
 
     const [approvalFile, setApprovalFile] = useState(null);
     const [certificateFile, setCertificateFile] = useState(null);
-
     const [error, setError] = useState("");
+
+    const resetForm = () => {
+        setDepartment("");
+        setMajorPrograms([]);
+        setYearLevels([]);
+        setEditingIndex(null);
+        setOpenDropdown(null);
+
+        setEventName("");
+        setEventDate("");
+        setLocation("");
+        setStartsHour("");
+        setStartsMinute("00");
+        setStartsPeriod("");
+        setEndsHour("");
+        setEndsMinute("00");
+        setEndsPeriod("");
+        setApprovalFile(null);
+        setCertificateFile(null);
+        setError("");
+    };
 
     useEffect(() => {
         if (!isOpen) {
@@ -85,27 +65,6 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
         }
 
         if (existingEvent) {
-            const parseTimeValue = (timeValue) => {
-                if (!timeValue) {
-                    return {
-                        hour: "",
-                        minute: "00",
-                        period: "",
-                    };
-                }
-
-                const [hourString, minuteString] = timeValue.split(":");
-                const hour = Number(hourString);
-                const period = hour >= 12 ? "PM" : "AM";
-                const displayHour = hour % 12 === 0 ? 12 : hour % 12;
-
-                return {
-                    hour: String(displayHour),
-                    minute: minuteString || "00",
-                    period,
-                };
-            };
-
             const starts = parseTimeValue(existingEvent.timeStart || existingEvent.time_start);
             const ends = parseTimeValue(existingEvent.timeEnd || existingEvent.time_end);
 
@@ -148,38 +107,21 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
 
     const majorProgramOptions =
         department === allDepartmentsLabel
-            ? [...new Set(departmentOptions.flatMap((item) =>
-                getPrograms(item).map((program) => program.name)
-            ))]
+            ? [
+                  ...new Set(
+                      departmentOptions.flatMap((item) =>
+                          getPrograms(item).map((program) => program.name)
+                      )
+                  ),
+              ]
             : department
-                ? getPrograms(department).map((item) => item.name)
-                : [];
-
-    const resetForm = () => {
-        setDepartment("");
-        setMajorPrograms([]);
-        setYearLevels([]);
-        setEditingIndex(null);
-        setOpenDropdown(null);
-
-        setEventName("");
-        setEventDate("");
-        setLocation("");
-        setStartsHour("");
-        setStartsMinute("00");
-        setStartsPeriod("");
-        setEndsHour("");
-        setEndsMinute("00");
-        setEndsPeriod("");
-        setApprovalFile(null);
-        setCertificateFile(null);
-        setError("");
-    };
+              ? getPrograms(department).map((item) => item.name)
+              : [];
 
     const handleDepartmentChange = (e) => {
         const selectedDepartment = e.target.value;
-
         setDepartment(selectedDepartment);
+
         if (selectedDepartment === allDepartmentsLabel) {
             setMajorPrograms([allMajorProgramsLabel]);
             setYearLevels([allYearLevelsLabel]);
@@ -192,25 +134,33 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
     };
 
     const handleMajorProgramChange = (option) => {
-        setError('');
-        const wasGeneralOnly = majorPrograms.length === 1 && majorPrograms[0] === 'General Engineering';
+        setError("");
+        const wasGeneralOnly =
+            majorPrograms.length === 1 && majorPrograms[0] === "General Engineering";
         let nextPrograms;
 
         if (option === allMajorProgramsLabel) {
-            nextPrograms = majorPrograms.includes(allMajorProgramsLabel) ? [] : [allMajorProgramsLabel];
+            nextPrograms = majorPrograms.includes(allMajorProgramsLabel)
+                ? []
+                : [allMajorProgramsLabel];
         } else {
-            const selected = majorPrograms.includes(allMajorProgramsLabel) ? [] : majorPrograms;
+            const selected = majorPrograms.includes(allMajorProgramsLabel)
+                ? []
+                : majorPrograms;
             nextPrograms = selected.includes(option)
                 ? selected.filter((program) => program !== option)
                 : [...selected, option];
-            if (majorProgramOptions.length > 1 && nextPrograms.length === majorProgramOptions.length) {
+            if (
+                majorProgramOptions.length > 1 &&
+                nextPrograms.length === majorProgramOptions.length
+            ) {
                 nextPrograms = [allMajorProgramsLabel];
             }
         }
 
         setMajorPrograms(nextPrograms);
-        if (nextPrograms.length === 1 && nextPrograms[0] === 'General Engineering') {
-            setYearLevels(['1st Year']);
+        if (nextPrograms.length === 1 && nextPrograms[0] === "General Engineering") {
+            setYearLevels(["1st Year"]);
         } else if (wasGeneralOnly || nextPrograms.length === 0) {
             // Clear the automatic year when expanding to multiple programs.
             setYearLevels([]);
@@ -226,9 +176,7 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
 
         if (option === allYearLevelsLabel) {
             setYearLevels((prevYearLevels) =>
-                prevYearLevels.includes(allYearLevelsLabel)
-                    ? []
-                    : [allYearLevelsLabel]
+                prevYearLevels.includes(allYearLevelsLabel) ? [] : [allYearLevelsLabel]
             );
             return;
         }
@@ -239,9 +187,7 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
                 : [...prevYearLevels];
 
             if (nextYearLevels.includes(option)) {
-                nextYearLevels = nextYearLevels.filter(
-                    (yearLevel) => yearLevel !== option
-                );
+                nextYearLevels = nextYearLevels.filter((yearLevel) => yearLevel !== option);
             } else {
                 nextYearLevels.push(option);
             }
@@ -259,12 +205,10 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
             setError("Please select a department first.");
             return;
         }
-
         if (!majorPrograms.length) {
             setError("Please select at least one Major/Program.");
             return;
         }
-
         if (!yearLevels.length) {
             setError("Please select at least one year level.");
             return;
@@ -278,9 +222,7 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
 
         if (editingIndex !== null) {
             setEligibleParticipants((prevEntries) =>
-                prevEntries.map((item, index) =>
-                    index === editingIndex ? entry : item
-                )
+                prevEntries.map((item, index) => (index === editingIndex ? entry : item))
             );
         } else {
             setEligibleParticipants((prevEntries) => [...prevEntries, entry]);
@@ -296,7 +238,6 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
 
     const handleEditEntry = (index) => {
         const entry = eligibleParticipants[index];
-
         setDepartment(entry.department);
         setMajorPrograms(entry.majorPrograms || []);
         setYearLevels(entry.yearLevels);
@@ -322,12 +263,10 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
 
     const handleFileChange = (e, setFile) => {
         const file = e.target.files[0];
-
         if (!file) {
             setFile(null);
             return;
         }
-
         if (file.type !== "application/pdf") {
             setError("Only PDF files are allowed.");
             e.target.value = "";
@@ -371,7 +310,7 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
 
         const eventData = {
             eventName: eventName.trim(),
-            eligibleParticipants: eligibleParticipants,
+            eligibleParticipants,
             date: eventDate,
             location: location.trim(),
             time: {
@@ -395,76 +334,18 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
             setIsSubmitting(true);
             setError("");
             if (!onCreate) throw new Error("Event saving is unavailable.");
-            if (onCreate) {
-                await onCreate(eventData, existingEvent);
-            }
-
+            await onCreate(eventData, existingEvent);
             resetForm();
             onClose();
         } catch (submissionError) {
             setError(
-                submissionError?.message ||
-                    "Failed to create event. Please try again."
+                submissionError?.message || "Failed to create event. Please try again."
             );
         } finally {
             submitting.current = false;
             setIsSubmitting(false);
         }
     };
-
-    const renderDropdown = ({
-        name,
-        label,
-        options,
-        selected,
-        onToggle,
-        placeholder,
-        disabled,
-        required,
-        allOptionLabel,
-    }) => (
-        <div className="form-group">
-            <label htmlFor={name}>
-                {label}
-                {required && <span> *</span>}
-            </label>
-
-            <div
-                className={`checkbox-dropdown-wrapper ${openDropdown === name ? "open" : ""}`}
-            >
-                <button
-                    type="button"
-                    className="checkbox-dropdown-trigger"
-                    onClick={() => !disabled && toggleDropdown(name)}
-                    disabled={disabled}
-                >
-                    <span className="checkbox-dropdown-text">
-                        {getDropdownText(selected, placeholder, allOptionLabel)}
-                    </span>
-                </button>
-
-                {openDropdown === name && !disabled && (
-                    <div className="checkbox-dropdown-menu">
-                        <div className="checkbox-dropdown-list">
-                            {options.map((option) => (
-                                <label
-                                    key={`${name}-${option}`}
-                                    className="checkbox-option-row"
-                                >
-                                    <span>{option}</span>
-                                    <input
-                                        type="checkbox"
-                                        checked={selected.includes(option)}
-                                        onChange={() => onToggle(option)}
-                                    />
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
 
     return (
         <div
@@ -517,303 +398,48 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
                         </div>
                     </div>
 
-                    <div className="add-event-section">
-                        <h3>Eligible Participants</h3>
+                    <EligibleParticipantsSection
+                        department={department}
+                        majorPrograms={majorPrograms}
+                        yearLevels={yearLevels}
+                        majorProgramOptions={majorProgramOptions}
+                        eligibleParticipants={eligibleParticipants}
+                        openDropdown={openDropdown}
+                        onDepartmentChange={handleDepartmentChange}
+                        onMajorProgramChange={handleMajorProgramChange}
+                        onToggleYearLevel={toggleYearLevel}
+                        onToggleDropdown={toggleDropdown}
+                        onAddEligibility={addDepartmentToEligibleParticipants}
+                        onEditEntry={handleEditEntry}
+                        onDeleteEntry={handleDeleteEntry}
+                    />
 
-                        <div className="participant-grid">
-                            <div className="form-group">
-                                <label htmlFor="department">
-                                    Department <span>*</span>
-                                </label>
+                    <EventDateTimeSection
+                        eventDate={eventDate}
+                        onEventDateChange={setEventDate}
+                        startsHour={startsHour}
+                        startsMinute={startsMinute}
+                        startsPeriod={startsPeriod}
+                        setStartsHour={setStartsHour}
+                        setStartsMinute={setStartsMinute}
+                        setStartsPeriod={setStartsPeriod}
+                        endsHour={endsHour}
+                        endsMinute={endsMinute}
+                        endsPeriod={endsPeriod}
+                        setEndsHour={setEndsHour}
+                        setEndsMinute={setEndsMinute}
+                        setEndsPeriod={setEndsPeriod}
+                        location={location}
+                        onLocationChange={setLocation}
+                    />
 
-                                <select
-                                    id="department"
-                                    value={department}
-                                    onChange={handleDepartmentChange}
-                                >
-                                    <option value="" disabled>
-                                        Select department
-                                    </option>
-
-                                    <option value={allDepartmentsLabel}>
-                                        {allDepartmentsLabel}
-                                    </option>
-
-                                    {departmentOptions.map((item) => (
-                                        <option key={item} value={item}>
-                                            {item}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            {renderDropdown({
-                                name: "majorProgram",
-                                label: "Major/Program",
-                                options:
-                                    majorProgramOptions.length > 1
-                                        ? [allMajorProgramsLabel, ...majorProgramOptions]
-                                        : majorProgramOptions,
-                                selected: majorPrograms,
-                                onToggle: handleMajorProgramChange,
-                                placeholder: "Select Major/Program",
-                                disabled: !department,
-                                required: true,
-                                allOptionLabel: allMajorProgramsLabel,
-                            })}
-
-                            <div className="form-group year-level-field">
-                                <div className="year-level-header">
-                                    <label htmlFor="yearLevel">
-                                        Year Level <span>*</span>
-                                    </label>
-                                </div>
-
-                                <div className="year-level-control">
-                                    <div
-                                        className={`checkbox-dropdown-wrapper ${openDropdown === "yearLevel" ? "open" : ""}`}
-                                    >
-                                        <button
-                                            type="button"
-                                            className="checkbox-dropdown-trigger"
-                                            onClick={() =>
-                                                toggleDropdown("yearLevel")
-                                            }
-                                            disabled={!department}
-                                        >
-                                            <span className="checkbox-dropdown-text">
-                                                {getDropdownText(
-                                                    yearLevels,
-                                                    "Select year level",
-                                                    allYearLevelsLabel
-                                                )}
-                                            </span>
-                                        </button>
-
-                                        {openDropdown === "yearLevel" && (
-                                            <div className="checkbox-dropdown-menu">
-                                                <div className="checkbox-dropdown-list">
-                                                    {[allYearLevelsLabel, ...yearLevelOptions].map(
-                                                        (option) => (
-                                                            <label
-                                                                key={`yearLevel-${option}`}
-                                                                className="checkbox-option-row"
-                                                            >
-                                                                <span>{option}</span>
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={yearLevels.includes(option)}
-                                                                    onChange={() =>
-                                                                        toggleYearLevel(option)
-                                                                    }
-                                                                />
-                                                            </label>
-                                                        )
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        className="add-department-btn"
-                                        onClick={addDepartmentToEligibleParticipants}
-                                    >
-                                        ADD ELIGIBILITY
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        {eligibleParticipants.length > 0 && (
-                            <div className="eligible-participants-list">
-                                <h4>Eligible Participants</h4>
-
-                                <div className="eligible-participants-table-wrap">
-                                    <table className="eligible-participants-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Department</th>
-                                                <th>Major/Program</th>
-                                                <th>Year Level</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody>
-                                            {eligibleParticipants.map((entry, index) => (
-                                                <tr key={`${entry.department}-${index}`}>
-                                                    <td>
-                                                        {entry.department === allDepartmentsLabel
-                                                            ? allDepartmentsLabel
-                                                            : entry.department}
-                                                    </td>
-                                                    <td>{entry.majorPrograms.join(", ")}</td>
-                                                    <td>{entry.yearLevels.join(", ")}</td>
-                                                    <td className="table-actions">
-                                                        <button
-                                                            type="button"
-                                                            className="edit-entry-btn"
-                                                            onClick={() => handleEditEntry(index)}
-                                                        >
-                                                            Edit
-                                                        </button>
-
-                                                        <button
-                                                            type="button"
-                                                            className="delete-entry-btn"
-                                                            onClick={() => handleDeleteEntry(index)}
-                                                        >
-                                                            Delete
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="add-event-section">
-                        <h3>Date and Time</h3>
-
-                        <div className="date-time-grid">
-                            <div className="form-group">
-                                <label htmlFor="eventDate">
-                                    Event Date <span>*</span>
-                                </label>
-
-                                <div className="input-with-icon">
-                                    <FontAwesomeIcon icon={faCalendarDays} />
-
-                                    <input
-                                        id="eventDate"
-                                        type="date"
-                                        value={eventDate}
-                                        onChange={(e) => setEventDate(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="form-group event-time-group">
-                                <label>
-                                    Event Time <span>*</span>
-                                </label>
-
-                                <div className="event-native-time-grid">
-                                    <div className="event-native-time-field">
-                                        <label className="event-time-input-label" htmlFor="event-start-time">Start of the Event</label>
-                                        <input id="event-start-time" type="time" required
-                                            value={toTimeInput(startsHour, startsMinute, startsPeriod)}
-                                            onChange={(e) => updateTimeInput(e.target.value, setStartsHour, setStartsMinute, setStartsPeriod)} />
-                                    </div>
-                                    <div className="event-native-time-field">
-                                        <label className="event-time-input-label" htmlFor="event-end-time">End of the Event</label>
-                                        <input id="event-end-time" type="time" required
-                                            value={toTimeInput(endsHour, endsMinute, endsPeriod)}
-                                            onChange={(e) => updateTimeInput(e.target.value, setEndsHour, setEndsMinute, setEndsPeriod)} />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="form-group event-location-group">
-                            <label htmlFor="eventLocation">
-                                Location <span>*</span>
-                            </label>
-
-                            <div className="input-with-icon">
-                                <FontAwesomeIcon icon={faLocationDot} />
-
-                                <input
-                                    id="eventLocation"
-                                    type="text"
-                                    placeholder="Enter event location"
-                                    value={location}
-                                    onChange={(e) => setLocation(e.target.value)}
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="add-event-section">
-                        <h3>Event Documents</h3>
-
-                        <div className="upload-grid">
-                            <div className="upload-group">
-                                <label>
-                                    Letter of Approval <span>*</span>
-                                </label>
-
-                                <label className="pdf-upload-box">
-                                    <input
-                                        type="file"
-                                        accept="application/pdf,.pdf"
-                                        onChange={(e) =>
-                                            handleFileChange(e, setApprovalFile)
-                                        }
-                                    />
-
-                                    <div className="upload-icon">
-                                        <FontAwesomeIcon icon={faFilePdf} />
-                                    </div>
-
-                                    <div className="upload-content">
-                                        <strong>
-                                            {approvalFile
-                                                ? approvalFile.name
-                                                : "Upload Letter of Approval"}
-                                        </strong>
-
-                                        <span>PDF files only</span>
-                                    </div>
-
-                                    <FontAwesomeIcon
-                                        className="upload-arrow"
-                                        icon={faCloudArrowUp}
-                                    />
-                                </label>
-                            </div>
-
-                            <div className="upload-group">
-                                <label>
-                                    Certificate Template <span>*</span>
-                                </label>
-
-                                <label className="pdf-upload-box">
-                                    <input
-                                        type="file"
-                                        accept="application/pdf,.pdf"
-                                        onChange={(e) =>
-                                            handleFileChange(e, setCertificateFile)
-                                        }
-                                    />
-
-                                    <div className="upload-icon">
-                                        <FontAwesomeIcon icon={faCertificate} />
-                                    </div>
-
-                                    <div className="upload-content">
-                                        <strong>
-                                            {certificateFile
-                                                ? certificateFile.name
-                                                : "Upload Certificate Template"}
-                                        </strong>
-
-                                        <span>PDF files only</span>
-                                    </div>
-
-                                    <FontAwesomeIcon
-                                        className="upload-arrow"
-                                        icon={faCloudArrowUp}
-                                    />
-                                </label>
-                            </div>
-                        </div>
-                    </div>
+                    <EventDocumentsSection
+                        approvalFile={approvalFile}
+                        setApprovalFile={setApprovalFile}
+                        certificateFile={certificateFile}
+                        setCertificateFile={setCertificateFile}
+                        onFileChange={handleFileChange}
+                    />
 
                     {error && <div className="add-event-error">{error}</div>}
 
@@ -826,8 +452,17 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
                             Cancel
                         </button>
 
-                        <button type="submit" className="submit-event-btn" disabled={isSubmitting} aria-busy={isSubmitting}>
-                            {isSubmitting ? "Saving Event..." : existingEvent ? "Save Event" : "Create Event"}
+                        <button
+                            type="submit"
+                            className="submit-event-btn"
+                            disabled={isSubmitting}
+                            aria-busy={isSubmitting}
+                        >
+                            {isSubmitting
+                                ? "Saving Event..."
+                                : existingEvent
+                                  ? "Save Event"
+                                  : "Create Event"}
                         </button>
                     </div>
                 </form>

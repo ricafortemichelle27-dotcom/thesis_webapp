@@ -21,8 +21,20 @@ if (-not $compilerPath) {
 
 New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
 $exePath = Join-Path $outputDirectory 'ZK9500Capture.exe'
+$sdkDirectory = Split-Path -Parent $wrapperPath
 $outputWrapper = Join-Path $outputDirectory 'libzkfpcsharp.dll'
 Copy-Item -LiteralPath $wrapperPath -Destination $outputWrapper -Force
+
+# Copy companion native SDK DLLs and ZKFPSensors plugins alongside the helper executable
+Get-ChildItem -LiteralPath $sdkDirectory -Filter '*.dll' -File -ErrorAction SilentlyContinue | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $outputDirectory $_.Name) -Force
+}
+$sensorsSource = Join-Path $sdkDirectory 'ZKFPSensors'
+if (Test-Path -LiteralPath $sensorsSource) {
+    $sensorsDest = Join-Path $outputDirectory 'ZKFPSensors'
+    New-Item -ItemType Directory -Path $sensorsDest -Force | Out-Null
+    Copy-Item -Path (Join-Path $sensorsSource '*') -Destination $sensorsDest -Recurse -Force
+}
 
 & $compilerPath /nologo /target:exe /platform:x86 /optimize+ "/out:$exePath" "/reference:$outputWrapper" $sourceFile
 if ($LASTEXITCODE -ne 0) { throw "ZK9500 capture helper compilation failed with exit code $LASTEXITCODE." }

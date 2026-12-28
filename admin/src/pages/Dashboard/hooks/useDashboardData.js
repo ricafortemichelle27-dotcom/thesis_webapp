@@ -1,0 +1,159 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  faCalendarDays,
+  faUsers,
+  faUserCheck,
+  faUserShield,
+} from "@fortawesome/free-solid-svg-icons";
+import { getCurrentUser } from "../../../utils/cookiesUtils.js";
+import { apiUrl } from "../../../utils/api.js";
+import {
+  createCoalescedTask,
+  subscribeAuthUserUpdated,
+  useLiveUpdates,
+} from "../../../utils/liveUpdates.js";
+import {
+  deriveDashboardSchedule,
+  mapDashboardEvent,
+  mapRecentActivity,
+  resolvePendingActionIcon,
+} from "../utils/dashboardMappers.js";
+
+/**
+ * Fetches dashboard summary metrics, events, pending actions, and live SSE updates.
+ */
+export function useDashboardData() {
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
+  const [events, setEvents] = useState([]);
+  const [eventsError, setEventsError] = useState("");
+  const [dashboardSummary, setDashboardSummary] = useState({
+    pendingRegistrations: 0,
+    studentsRegisteredToday: 0,
+    activeEventAdminsCount: 0,
+  });
+  const [recentActivities, setRecentActivities] = useState([]);
+  const [pendingActions, setPendingActions] = useState([]);
+
+  const isSystemAdmin =
+    currentUser?.role === "system_admin" || currentUser?.role === "System Admin";
+  const isEventAdmin =
+    currentUser?.role === "event_admin" || currentUser?.role === "Event Admin";
+  const displayName = currentUser?.fullname || currentUser?.name || currentUser?.fullName || "";
+
+  const currentUserIdRef = useRef(currentUser?.id);
+  currentUserIdRef.current = currentUser?.id;
+  const isSystemAdminRef = useRef(isSystemAdmin);
+  isSystemAdminRef.current = isSystemAdmin;
+
+  useEffect(() => {
+    return subscribeAuthUserUpdated((nextUser) => {
+      setCurrentUser(nextUser || getCurrentUser());
+    });
+  }, []);
+
+  const loadDashboardData = useMemo(
+    () =>
+      createCoalescedTask(async ({ silent = false } = {}) => {
+        try {
+          if (!silent) {
+            setEventsError("");
+          }
+          const userId = currentUserIdRef.current;
+          const query = userId ? `?requested_by_user_id=${userId}` : "";
+          const [eventsRes, summaryRes] = await Promise.all([
+            fetch(apiUrl("/api/events")),
+            fetch(apiUrl(`/api/events/dashboard-summary${query}`)),
+          ]);
+
+          const eventsData = await eventsRes.json();
+          const summaryData = await summaryRes.json();
+
+          if (!eventsRes.ok) {
+            throw new Error(eventsData.message || "Failed to load events.");
+          }
+
+          setEventsError("");
+          const backendEvents = Array.isArray(eventsData.events) ? eventsData.events : [];
+          setEvents(backendEvents.map(mapDashboardEvent));
+
+          if (summaryRes.ok) {
+            setDashboardSummary({
+              pendingRegistrations: Number(summaryData.summary?.pendingRegistrations || 0),
+              studentsRegisteredToday: Number(summaryData.summary?.studentsRegisteredToday || 0),
+              activeEventAdminsCount: Number(summaryData.summary?.activeEventAdminsCount || 0),
+            });
+
+            const rawActivities = Array.isArray(summaryData.recentActivities)
+              ? summaryData.recentActivities
+              : [];
+            setRecentActivities(rawActivities.map(mapRecentActivity));
+
+            const rawActions = Array.isArray(summaryData.pendingActions)
+              ? summaryData.pendingActions
+              : [];
+            setPendingActions(
+              rawActions
+                .filter((action) => isSystemAdminRef.current || action.id !== "pending-students")
+                .map((action) => ({
+                  ...action,
+                  icon: resolvePendingActionIcon(action.id),
+                }))
+            );
+          }
+        } catch (error) {
+          if (!silent) {
+            setEvents([]);
+            setEventsError(error.message || "Unable to load events right now.");
+          }
+        }
+      }),
+    []
+  );
+
+  useEffect(() => {
+    void loadDashboardData({ silent: false });
+  }, [loadDashboardData, currentUser?.id, isSystemAdmin]);
+
+  const handleDashboardLiveUpdate = useCallback(() => {
+    void loadDashboardData({ silent: true });
+  }, [loadDashboardData]);
+
+  useLiveUpdates(
+    ["events", "students", "attendance", "certificates", "users"],
+    handleDashboardLiveUpdate
+  );
+
+  const today = new Date();
+  const schedule = useMemo(
+    () => deriveDashboardSchedule(events, isEventAdmin, currentUser?.id, today),
+    // Recompute schedule only when loaded events or active user role/id changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [events, isEventAdmin, currentUser?.id]
+  );
+
+  const activeEventAdmins = isSystemAdmin
+    ? dashboardSummary.activeEventAdminsCount
+    : 0;
+
+  const summaryCards = [
+    { label: "Total Events", value: schedule.totalEvents, icon: faCalendarDays },
+    ...(isSystemAdmin ? [{ label: "Total Registrations", value: schedule.totalRegistrations, icon: faUsers }] : []),
+    { label: "Total Attendees", value: schedule.totalAttendees, icon: faUserCheck },
+    ...(isSystemAdmin ? [{ label: "Active Event Admins", value: activeEventAdmins, icon: faUserShield }] : []),
+  ];
+
+  return {
+    today,
+    displayName,
+    isSystemAdmin,
+    eventsError,
+    summaryCards,
+    pendingRegistrations: dashboardSummary.pendingRegistrations,
+    studentsRegisteredToday: dashboardSummary.studentsRegisteredToday,
+    recentActivities,
+    pendingActions,
+    upcomingEvents: schedule.upcomingEvents,
+    eventHistory: schedule.eventHistory,
+    currentEvent: schedule.currentEvent,
+  };
+}

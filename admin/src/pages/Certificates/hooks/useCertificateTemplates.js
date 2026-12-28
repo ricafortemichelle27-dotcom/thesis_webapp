@@ -1,0 +1,218 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { apiBaseUrl, apiUrl } from "../../../utils/api.js";
+import { getCurrentUser } from "../../../utils/cookiesUtils.js";
+import {
+    createCoalescedTask,
+    subscribeAuthUserUpdated,
+    useLiveUpdates,
+} from "../../../utils/liveUpdates.js";
+
+function mapTemplateRow(event) {
+    return {
+        id: event.id,
+        eventName: event.event_name,
+        eventDate: event.event_date,
+        fileName: event.certificate_template
+            ? event.certificate_template.split("/").pop()
+            : "Template unavailable",
+        certificateTemplate: event.certificate_template,
+        certificatesSent: Number(event.certificates_sent || 0),
+        attendeesCount: Number(event.attendees_count || 0),
+        eligibleAttendeesCount: Number(
+            event.eligible_attendees_count ?? event.attendees_count ?? 0
+        ),
+    };
+}
+
+/**
+ * Loads approved event certificate templates, keeps them synced via SSE,
+ * and manages attendee certificate email delivery.
+ */
+export function useCertificateTemplates() {
+    const [user, setUser] = useState(() => getCurrentUser());
+    const userIdRef = useRef(user?.id);
+    userIdRef.current = user?.id;
+
+    const [templates, setTemplates] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const [selectedTemplate, setSelectedTemplate] = useState(null);
+    const selectedTemplateIdRef = useRef(null);
+    selectedTemplateIdRef.current = selectedTemplate?.id || null;
+
+    const [recipientPayload, setRecipientPayload] = useState(null);
+    const [isLoadingRecipients, setIsLoadingRecipients] = useState(false);
+    const [recipientsError, setRecipientsError] = useState("");
+    const [isSending, setIsSending] = useState(false);
+    const [sendOutcome, setSendOutcome] = useState(null);
+
+    useEffect(() => {
+        return subscribeAuthUserUpdated((nextUser) => {
+            setUser(nextUser || getCurrentUser());
+        });
+    }, []);
+
+    const fetchApprovedEvents = useMemo(
+        () =>
+            createCoalescedTask(async ({ silent = false } = {}) => {
+                try {
+                    if (!silent) {
+                        setIsLoading(true);
+                        setError("");
+                    }
+
+                    const response = await fetch(
+                        apiUrl(
+                            `/api/certificates/events?requested_by_user_id=${userIdRef.current || ""}`
+                        )
+                    );
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || "Failed to load approved events.");
+                    }
+
+                    setError("");
+                    setTemplates(
+                        (Array.isArray(data.events) ? data.events : []).map(mapTemplateRow)
+                    );
+                } catch (fetchError) {
+                    if (!silent) {
+                        setTemplates([]);
+                        setError(fetchError.message || "Failed to load approved events.");
+                    }
+                } finally {
+                    if (!silent) {
+                        setIsLoading(false);
+                    }
+                }
+            }),
+        []
+    );
+
+    const loadRecipients = useCallback(async (eventId) => {
+        if (!eventId) return;
+        try {
+            setIsLoadingRecipients(true);
+            setRecipientsError("");
+
+            const response = await fetch(
+                apiUrl(
+                    `/api/certificates/event/${eventId}/recipients?requested_by_user_id=${userIdRef.current || ""}`
+                )
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to load event attendees.");
+            }
+
+            setRecipientPayload(data);
+        } catch (fetchError) {
+            setRecipientsError(fetchError.message || "Failed to load event attendees.");
+        } finally {
+            setIsLoadingRecipients(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        void fetchApprovedEvents({ silent: false });
+    }, [fetchApprovedEvents, user?.id]);
+
+    const handleCertificatesLiveUpdate = useCallback(() => {
+        void fetchApprovedEvents({ silent: true });
+        if (selectedTemplateIdRef.current) {
+            void loadRecipients(selectedTemplateIdRef.current);
+        }
+    }, [fetchApprovedEvents, loadRecipients]);
+
+    useLiveUpdates(["events", "certificates", "attendance", "users"], handleCertificatesLiveUpdate);
+
+    const handleViewTemplate = useCallback((template) => {
+        if (!template.certificateTemplate) {
+            return;
+        }
+
+        const fileUrl = template.certificateTemplate.startsWith("http")
+            ? template.certificateTemplate
+            : `${apiBaseUrl}${template.certificateTemplate}`;
+
+        window.open(fileUrl, "_blank", "noopener,noreferrer");
+    }, []);
+
+    const handleOpenSendModal = useCallback(
+        (template) => {
+            setSelectedTemplate(template);
+            setRecipientPayload(null);
+            setRecipientsError("");
+            setSendOutcome(null);
+            void loadRecipients(template.id);
+        },
+        [loadRecipients]
+    );
+
+    const handleCloseSendModal = useCallback(() => {
+        if (isSending) return;
+        setSelectedTemplate(null);
+        setRecipientPayload(null);
+        setRecipientsError("");
+        setSendOutcome(null);
+    }, [isSending]);
+
+    const handleSendCertificates = useCallback(
+        async ({ resend = false } = {}) => {
+            if (!selectedTemplate?.id || isSending) return;
+
+            try {
+                setIsSending(true);
+                setSendOutcome(null);
+                setRecipientsError("");
+
+                const response = await fetch(
+                    apiUrl(`/api/certificates/event/${selectedTemplate.id}/send`),
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            requested_by_user_id: userIdRef.current,
+                            resend,
+                        }),
+                    }
+                );
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Failed to send certificates.");
+                }
+
+                setSendOutcome(data);
+                await Promise.all([
+                    loadRecipients(selectedTemplate.id),
+                    fetchApprovedEvents({ silent: true }),
+                ]);
+            } catch (sendError) {
+                setRecipientsError(sendError.message || "Failed to send certificates.");
+            } finally {
+                setIsSending(false);
+            }
+        },
+        [fetchApprovedEvents, isSending, loadRecipients, selectedTemplate?.id]
+    );
+
+    return {
+        templates,
+        isLoading,
+        error,
+        handleViewTemplate,
+        selectedTemplate,
+        recipientPayload,
+        isLoadingRecipients,
+        recipientsError,
+        isSending,
+        sendOutcome,
+        handleOpenSendModal,
+        handleCloseSendModal,
+        handleSendCertificates,
+    };
+}

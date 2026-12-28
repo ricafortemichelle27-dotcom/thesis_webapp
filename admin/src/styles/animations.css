@@ -1,0 +1,207 @@
+/* =========================================================
+   ADMIN PORTAL MOTION & ANIMATIONS
+   Uses crisp slide-ins without opacity-zero flashes and sets
+   animation-fill-mode: backwards so fixed modals stay valid.
+========================================================= */
+
+:root {
+    --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --duration-fast: 160ms;
+    --duration-base: 220ms;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* =========================================================
+   KEYFRAMES
+========================================================= */
+
+@keyframes adminPageEnter {
+    from {
+        opacity: 0.92;
+        transform: translate3d(14px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes adminOverlayFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes adminModalPop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes adminDropdownReveal {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes adminToastSlide {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -12px, 0) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* =========================================================
+   PAGE SLIDE ENTRANCE (NO BLANK FLASH)
+========================================================= */
+
+.admin-page-transition {
+    animation: adminPageEnter var(--duration-base) var(--ease-out-expo) backwards;
+}
+
+/* =========================================================
+   CARD HOVER & TABLE ROWS
+========================================================= */
+
+.summary-card,
+.event-stat-card,
+.user-summary-card,
+.registration-info-card,
+.current-event-card {
+    transition:
+        transform var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard);
+}
+
+.summary-card:hover,
+.event-stat-card:hover,
+.user-summary-card:hover,
+.registration-info-card:hover,
+.current-event-card:hover {
+    transform: translateY(-2px);
+}
+
+.dashboard-table tbody tr,
+.event-table tbody tr,
+.users-table tbody tr,
+.attendance-table tbody tr,
+.certificate-table tbody tr {
+    transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+/* =========================================================
+   MODALS, DROPDOWNS & TOASTS
+========================================================= */
+
+.add-admin-overlay,
+.add-event-overlay,
+.history-backdrop,
+.view-event-modal-backdrop,
+.users-modal-overlay,
+.decline-modal-backdrop,
+.certificate-modal-overlay {
+    animation: adminOverlayFade 180ms var(--ease-standard) backwards;
+}
+
+.add-admin-modal,
+.add-event-modal,
+.download-attendance-modal,
+.history-modal,
+.view-event-modal,
+.users-modal,
+.decline-modal,
+.certificate-modal {
+    animation: adminModalPop var(--duration-base) var(--ease-out-expo) backwards;
+}
+
+.notifications-dropdown,
+.header-menu {
+    transform-origin: top right;
+    animation: adminDropdownReveal var(--duration-fast) var(--ease-out-expo) backwards;
+}
+
+.success-notification {
+    animation: adminToastSlide var(--duration-base) var(--ease-out-expo) backwards;
+}
+
+/* =========================================================
+   BUTTONS & NAVIGATION INTERACTIONS
+========================================================= */
+
+.login-button,
+.primary-button,
+.certificate-view-btn,
+.certificate-send-btn,
+.add-event-admin-button,
+.history-btn,
+.download-button,
+.save-admin-button,
+.submit-event-btn,
+.user-action-button,
+.cancel-admin-button,
+.cancel-event-btn,
+.sidebar-nav a {
+    transition:
+        transform var(--duration-fast) var(--ease-standard),
+        background-color var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard),
+        opacity var(--duration-fast) var(--ease-standard);
+}
+
+.login-button:active:not(:disabled),
+.primary-button:active:not(:disabled),
+.certificate-view-btn:active:not(:disabled),
+.certificate-send-btn:active:not(:disabled),
+.add-event-admin-button:active:not(:disabled),
+.history-btn:active:not(:disabled),
+.download-button:active:not(:disabled),
+.save-admin-button:active:not(:disabled),
+.submit-event-btn:active:not(:disabled),
+.user-action-button:active:not(:disabled),
+.cancel-admin-button:active:not(:disabled),
+.cancel-event-btn:active:not(:disabled),
+.sidebar-nav a:active {
+    transform: scale(0.98);
+}
+
+/* =========================================================
+   ACCESSIBILITY: REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}

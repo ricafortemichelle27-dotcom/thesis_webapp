@@ -17,6 +17,8 @@ kiosk-local/native/zk9500/bin/
 # Generated output and logs
 dist/
 build/
+kiosk/src-tauri/target/
+kiosk/src-tauri/gen/
 coverage/
 logs/
 *.log

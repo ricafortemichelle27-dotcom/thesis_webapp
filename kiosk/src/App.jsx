@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
+import KioskRouteTransition from "./components/RouteTransition/KioskRouteTransition.jsx";
+import { useDesktopWindowControls } from "./hooks/useDesktopWindowControls.js";
 
 import Home from "./pages/Home/Home.jsx";
 import Events from "./pages/Events/Events.jsx";
@@ -14,6 +16,7 @@ import "./App.css";
 
 
 function App() {
+    useDesktopWindowControls();
 
     useEffect(() => {
         const updateScale = () => {
@@ -28,78 +31,38 @@ function App() {
     }, []);
 
     return (
+        <KioskRouteTransition
+            renderRoutes={(routeLocation) => (
+                <Routes location={routeLocation}>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/events" element={<Events />} />
+                    <Route path="/registration" element={<Registration />} />
+                    <Route path="/data-privacy" element={<DataPrivacy />} />
+                    <Route path="/about-kiosk" element={<AboutKiosk />} />
 
-        <Routes>
+                    {/* =============================================
+                        EVENT ACCESS
+                    ============================================= */}
+                    <Route path="/events/:eventId/access" element={<EventAccess />} />
 
-            <Route
-                path="/"
-                element={<Home />}
-            />
+                    {/* =============================================
+                        EVENT DETAILS
+                    ============================================= */}
+                    <Route path="/events/:eventId" element={<EventDetails />} />
 
-            <Route
-                path="/events"
-                element={<Events />}
-            />
+                    {/* =============================================
+                        EVENT FINGERPRINT SCAN
+                    ============================================= */}
+                    <Route path="/events/:eventId/scan" element={<FingerprintScan />} />
 
-            <Route
-                path="/registration"
-                element={<Registration />}
-            />
-
-            <Route
-                path="/data-privacy"
-                element={<DataPrivacy />}
-            />
-
-            <Route
-                path="/about-kiosk"
-                element={<AboutKiosk />}
-            />
-
-
-            {/* =============================================
-                EVENT ACCESS
-            ============================================= */}
-
-            <Route
-                path="/events/:eventId/access"
-                element={<EventAccess />}
-            />
-
-
-            {/* =============================================
-                EVENT DETAILS
-            ============================================= */}
-
-            <Route
-                path="/events/:eventId"
-                element={<EventDetails />}
-            />
-
-
-            {/* =============================================
-                EVENT FINGERPRINT SCAN
-            ============================================= */}
-
-            <Route
-                path="/events/:eventId/scan"
-                element={<FingerprintScan />}
-            />
-
-
-            {/* =============================================
-                GENERAL FINGERPRINT SCAN
-            ============================================= */}
-
-            <Route
-                path="/fingerprint-scan"
-                element={<FingerprintScan />}
-            />
-
-        </Routes>
-
+                    {/* =============================================
+                        GENERAL FINGERPRINT SCAN
+                    ============================================= */}
+                    <Route path="/fingerprint-scan" element={<FingerprintScan />} />
+                </Routes>
+            )}
+        />
     );
-
 }
 
 

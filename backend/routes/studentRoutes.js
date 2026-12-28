@@ -3,7 +3,10 @@ import express from "express";
 import {
     createStudentAccount,
     getStudents,
-    getStudent
+    getStudent,
+    updateStudent,
+    updateStudentStatus,
+    deleteStudent
 } from "../controllers/studentController.js";
 
 const router = express.Router();
@@ -14,7 +17,16 @@ router.post("/", createStudentAccount);
 // Get all students
 router.get("/", getStudents);
 
+// Update student status
+router.put("/:id/status", updateStudentStatus);
+
 // Get one student
 router.get("/:id", getStudent);
+
+// Update one student
+router.put("/:id", updateStudent);
+
+// Delete one student
+router.delete("/:id", deleteStudent);
 
 export default router;

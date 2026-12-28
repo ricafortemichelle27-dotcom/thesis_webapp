@@ -10,6 +10,7 @@ import eventRoutes from "./routes/eventRoutes.js";
 import kioskRoutes from "./routes/kioskRoutes.js";
 import kioskSyncRoutes from "./routes/kioskSyncRoutes.js";
 import certificateRoutes from "./routes/certificateRoutes.js";
+import liveRoutes from "./routes/liveRoutes.js";
 
 const envPath = fileURLToPath(new URL("./.env", import.meta.url));
 dotenv.config({ path: envPath });
@@ -21,10 +22,20 @@ const configuredOrigins = (process.env.FRONTEND_URL || "")
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+const DESKTOP_ORIGINS = [
+    "http://tauri.localhost",
+    "https://tauri.localhost",
+    "tauri://localhost",
+];
+
+const allowedOrigins = configuredOrigins.length > 0
+    ? [...new Set([...configuredOrigins, ...DESKTOP_ORIGINS])]
+    : [];
+
 app.use(cors({
-    origin: configuredOrigins.length > 0
+    origin: allowedOrigins.length > 0
         ? (origin, callback) => {
-            if (!origin || configuredOrigins.includes(origin)) {
+            if (!origin || allowedOrigins.includes(origin)) {
                 callback(null, true);
                 return;
             }
@@ -43,6 +54,7 @@ app.use("/api/events", eventRoutes);
 app.use("/api/kiosk", kioskRoutes);
 app.use("/api/kiosk-sync", kioskSyncRoutes);
 app.use("/api/certificates", certificateRoutes);
+app.use("/api/live", liveRoutes);
 app.use("/uploads", express.static("uploads"));
 
 app.use((error, req, res, next) => {

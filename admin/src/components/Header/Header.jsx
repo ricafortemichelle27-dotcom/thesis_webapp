@@ -1,117 +1,79 @@
-import { deleteCookie, getCurrentUser } from '../../utils/cookiesUtils.js';
-
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-import { useState } from 'react';
-
-import {
-    FontAwesomeIcon,
-    faBell,
-    faUser,
-    faBars,
-    faMagnifyingGlass,
-    faChevronDown,
-    faRightFromBracket
-} from '../../utils/icons.js';
-
+import { deleteCookie, getCurrentUser } from '../../utils/cookiesUtils.js';
+import { subscribeAuthUserUpdated } from '../../utils/liveUpdates.js';
+import { FontAwesomeIcon, faBars, faMagnifyingGlass } from '../../utils/icons.js';
+import { useHeaderNotifications } from './hooks/useHeaderNotifications.js';
+import NotificationsMenu from './components/NotificationsMenu.jsx';
+import ProfileMenu from './components/ProfileMenu.jsx';
 import './Header.css';
 
 function Header({ onMenuClick }) {
     const navigate = useNavigate();
-    const user = getCurrentUser();
+    const [user, setUser] = useState(() => getCurrentUser());
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
     const isEventAdmin = user?.role === 'event_admin' || user?.role === 'event-admin';
     const eventAdminName = user?.fullname || user?.name || user?.fullName;
 
-    // Logout
+    useEffect(() => {
+        return subscribeAuthUserUpdated((nextUser) => {
+            setUser(nextUser || getCurrentUser());
+        });
+    }, []);
+
+    const { notifications, pendingCount } = useHeaderNotifications(user);
+
     const handleLogout = () => {
         deleteCookie('user');
         navigate('/');
     };
 
-    const [isProfileOpen, setIsProfileOpen] = useState(false);
-
     return (
-        <>
-            <header className='header'>
+        <header className="header">
+            <div className="header-menu">
+                <button className="open-menu" type="button" onClick={onMenuClick}>
+                    <FontAwesomeIcon icon={faBars} />
+                </button>
 
-                {/* Menu Button + Search Bar */}
-                <div className="header-menu">
-
-                    <button
-                        className="open-menu"
-                        type='button'
-                        onClick={onMenuClick}
-                    >
-                        <FontAwesomeIcon icon={faBars} />
-                    </button>
-
-                    {/* Search Bar */}
-                    <div className="header-search">
-                        <FontAwesomeIcon icon={faMagnifyingGlass} />
-                        <input
-                            type="text"
-                            placeholder="Search..."
-                        />
-                    </div>
-
+                <div className="header-search">
+                    <FontAwesomeIcon icon={faMagnifyingGlass} />
+                    <input type="text" placeholder="Search..." />
                 </div>
+            </div>
 
+            <div className="header-actions">
+                <NotificationsMenu
+                    isOpen={isNotificationsOpen}
+                    onToggle={() => {
+                        setIsNotificationsOpen((prev) => !prev);
+                        setIsProfileOpen(false);
+                    }}
+                    pendingCount={pendingCount}
+                    notifications={notifications}
+                    onSelectNotification={(path) => {
+                        setIsNotificationsOpen(false);
+                        navigate(path);
+                    }}
+                />
 
-                <div className="header-actions">
-
-                    {/* Notification Button */}
-                    <button className="notification-btn">
-                        <FontAwesomeIcon icon={faBell} /> Notifications
-                    </button>
-
-                    <div className="profile-menu">
-
-                        {/* Profile Menu Button */}
-                        <button
-                            className="profile-btn"
-                            onClick={() => setIsProfileOpen(!isProfileOpen)}
-                        >
-                            <FontAwesomeIcon icon={faUser} />
-                            <FontAwesomeIcon icon={faChevronDown} />
-                        </button>
-
-                        {isProfileOpen && (
-                            <div className="profile-dropdown">
-
-                                {/* Profile Button */}
-                                <button
-                                    className='settings-btn'
-                                    type='button'
-                                    onClick={() => navigate('/profile')}
-                                >
-                                    Profile
-                                </button>
-
-                                {isEventAdmin && eventAdminName && (
-                                    <div className="profile-admin-name">
-                                        {eventAdminName}
-                                    </div>
-                                )}
-
-                                {/* Logout Button */}
-                                <button
-                                    className='settings-btn'
-                                    type='button'
-                                    onClick={handleLogout}
-                                >
-                                    <FontAwesomeIcon icon={faRightFromBracket} />
-                                    Logout
-                                </button>
-
-                            </div>
-                        )}
-
-                    </div>
-
-                </div>
-
-            </header>
-        </>
+                <ProfileMenu
+                    isOpen={isProfileOpen}
+                    onToggle={() => {
+                        setIsProfileOpen((prev) => !prev);
+                        setIsNotificationsOpen(false);
+                    }}
+                    isEventAdmin={isEventAdmin}
+                    eventAdminName={eventAdminName}
+                    onOpenSettings={() => {
+                        setIsProfileOpen(false);
+                        navigate('/system-settings');
+                    }}
+                    onLogout={handleLogout}
+                />
+            </div>
+        </header>
     );
 }
 

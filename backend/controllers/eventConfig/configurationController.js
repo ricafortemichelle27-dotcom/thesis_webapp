@@ -1,0 +1,137 @@
+import db from "../../config/db.js";
+import { getEventById } from "../../models/eventModel.js";
+import { deleteCloudinaryAsset, uploadImageToCloudinary } from "../../utils/cloudinary.js";
+import { publishLiveUpdate } from "../../utils/liveEvents.js";
+import { syncEventSpeakers } from "./speakerSync.js";
+import { badRequest, normalizeSpeakersPayload, normalizeTime } from "./validation.js";
+
+/** Save kiosk theme, branding photos, photobooth window, and speakers for an event. */
+export async function saveEventConfiguration(req, res) {
+    const uploaded = [];
+    let connection;
+    let committed = false;
+
+    try {
+        const event = await getEventById(req.params.id);
+        if (!event) return res.status(404).json({ message: "Event not found." });
+
+        const actorId = req.body.requested_by_user_id;
+        const [actors] = await db.query("SELECT id, role FROM users WHERE id = ?", [
+            actorId || null,
+        ]);
+        const actor = actors[0];
+        if (
+            !actor ||
+            !(
+                actor.role === "system_admin" ||
+                (actor.role === "event_admin" &&
+                    Number(actor.id) === Number(event.event_admin_id))
+            )
+        ) {
+            return res.status(403).json({ message: "You can only configure your own events." });
+        }
+
+        const mode = req.body.kiosk_theme_mode;
+        if (!["wis", "custom"].includes(mode)) throw badRequest("Choose WIS or Custom theme.");
+
+        const start = normalizeTime(req.body.photobooth_start);
+        const end = normalizeTime(req.body.photobooth_end);
+        if (Boolean(start) !== Boolean(end) || (start && start >= end)) {
+            throw badRequest(
+                "Provide both photobooth times, with the end later than the start, or leave both empty."
+            );
+        }
+
+        const photos = req.files?.speaker_photos || [];
+        const normalized = normalizeSpeakersPayload(req.body.speakers, event.speakers, photos);
+
+        const description =
+            typeof req.body.event_description === "string"
+                ? req.body.event_description.trim()
+                : "";
+        if (description.length > 10000) {
+            throw badRequest("Event description must be 10,000 characters or fewer.");
+        }
+
+        const upload = async (file, folder) => {
+            const asset = await uploadImageToCloudinary(file, folder);
+            uploaded.push(asset.publicId);
+            return asset.url;
+        };
+
+        const logo = req.files?.event_logo?.[0]
+            ? await upload(req.files.event_logo[0], "thesis-events/logos")
+            : event.event_logo;
+        const background = req.files?.background_display_photo?.[0]
+            ? await upload(req.files.background_display_photo[0], "thesis-events/backgrounds")
+            : event.background_display_photo;
+
+        for (const speaker of normalized) {
+            if (speaker.photoIndex != null) {
+                speaker.photo = await upload(
+                    photos[speaker.photoIndex],
+                    "thesis-events/speakers"
+                );
+            }
+        }
+
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+        const [locked] = await connection.query(
+            "SELECT event_admin_id FROM events WHERE id = ? FOR UPDATE",
+            [event.id]
+        );
+        if (
+            !locked.length ||
+            (actor.role !== "system_admin" &&
+                Number(locked[0].event_admin_id) !== Number(actor.id))
+        ) {
+            throw Object.assign(
+                new Error("Event ownership changed. Reload and try again."),
+                { status: 409 }
+            );
+        }
+
+        await connection.query(
+            `UPDATE events SET event_description = ?, kiosk_theme_mode = ?, event_logo = ?,
+                background_display_photo = ?, photobooth_start = ?, photobooth_end = ? WHERE id = ?`,
+            [description, mode, logo, background, start, end, event.id]
+        );
+
+        await syncEventSpeakers(connection, event.id, normalized);
+
+        await connection.commit();
+        committed = true;
+        connection.release();
+        connection = null;
+
+        publishLiveUpdate("events", { action: "configured", entityId: Number(event.id) });
+        return res.json({
+            message: "Event configuration saved.",
+            event: await getEventById(event.id),
+        });
+    } catch (error) {
+        if (connection && !committed) {
+            await connection
+                .rollback()
+                .catch((rollbackError) =>
+                    console.error("Configuration rollback error:", rollbackError)
+                );
+        }
+        if (!committed) {
+            await Promise.allSettled(uploaded.map((id) => deleteCloudinaryAsset(id, "image")));
+        }
+        if (!error.status || error.status >= 500) {
+            console.error("Event configuration error:", error);
+        }
+        return res.status(error.status || 500).json({
+            message: error.status
+                ? error.message
+                : committed
+                  ? "Configuration saved, but reloading failed. Please refresh."
+                  : "Unable to save event configuration.",
+        });
+    } finally {
+        connection?.release();
+    }
+}

@@ -915,3 +915,245 @@
 .summary-card-icon svg {
   color: #ffffff;
 }
+
+.view-assigned-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #800000;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.view-assigned-link:hover {
+  text-decoration: underline;
+}
+
+.users-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(36, 5, 15, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.users-modal {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+}
+
+.users-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px;
+  background: #650b20;
+  color: #ffffff;
+}
+
+.users-modal-header h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.users-modal-header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.users-modal-close {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.users-modal-body,
+.users-modal-form {
+  padding: 24px;
+}
+
+.users-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.users-detail-grid div {
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.users-detail-grid span {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.users-detail-grid strong {
+  font-size: 14px;
+  color: #111827;
+}
+
+.users-assigned-list {
+  margin-top: 18px;
+}
+
+.users-assigned-list h4 {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 15px;
+}
+
+.users-assigned-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.users-assigned-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.users-assigned-list li span {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.users-empty-note {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.users-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.users-form-grid.single {
+  grid-template-columns: 1fr;
+}
+
+.users-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.users-form-grid input,
+.users-form-grid select {
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.users-modal-error {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.users-assign-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.users-assign-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.users-assign-option div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.users-assign-option strong {
+  font-size: 14px;
+  color: #111827;
+}
+
+.users-assign-option span {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.users-modal-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.users-modal-cancel,
+.users-modal-save {
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.users-modal-cancel {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+}
+
+.users-modal-save {
+  border: none;
+  background: #800000;
+  color: #ffffff;
+}
+
+.users-modal-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

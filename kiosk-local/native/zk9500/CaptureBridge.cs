@@ -331,19 +331,29 @@ namespace ThesisKiosk.ZK9500
             }
         }
 
+        private static void OpenReaderSession(bool emitDeviceCount)
+        {
+            int ret = zkfp2.Init();
+            if (ret == -1)
+                throw new InvalidOperationException("ZKFinger SDK initialization failed (-1). Connect the ZK9500 USB reader and install its Windows USB driver (zkusbdevices.inf) as Administrator.");
+            if (ret != 0 && ret != 1)
+                throw new InvalidOperationException("ZKFinger SDK initialization failed (" + ret + ").");
+            initialized = true;
+            int count = zkfp2.GetDeviceCount();
+            if (emitDeviceCount) Emit("DEVICE_COUNT:" + count);
+            if (count < 1) throw new InvalidOperationException("No ZK9500 reader found. Connect it by USB and retry.");
+            device = zkfp2.OpenDevice(0);
+            if (device == IntPtr.Zero) throw new InvalidOperationException("Cannot open the reader. Close ZK9500 Fingerprint Manager and other scanner applications, then retry.");
+            database = zkfp2.DBInit();
+            if (database == IntPtr.Zero) throw new InvalidOperationException("Cannot start the fingerprint matching engine.");
+        }
+
         private static int Run(bool identifyMode = false)
         {
             Stream input = Console.OpenStandardInput();
             try
             {
-                int ret = zkfp2.Init();
-                if (ret != 0 && ret != 1) throw new InvalidOperationException("ZKFinger SDK initialization failed (" + ret + ").");
-                initialized = true;
-                if (zkfp2.GetDeviceCount() < 1) throw new InvalidOperationException("No ZK9500 reader found. Connect it by USB and retry.");
-                device = zkfp2.OpenDevice(0);
-                if (device == IntPtr.Zero) throw new InvalidOperationException("Cannot open the reader. Close ZK9500 Fingerprint Manager and other scanner applications, then retry.");
-                database = zkfp2.DBInit();
-                if (database == IntPtr.Zero) throw new InvalidOperationException("Cannot start the fingerprint matching engine.");
+                OpenReaderSession(false);
                 Emit("CONNECTED");
 
                 LoadExistingTemplates(input);
@@ -382,16 +392,7 @@ namespace ThesisKiosk.ZK9500
         {
             try
             {
-                int ret = zkfp2.Init();
-                if (ret != 0 && ret != 1) throw new InvalidOperationException("ZKFinger SDK initialization failed (" + ret + ").");
-                initialized = true;
-                int count = zkfp2.GetDeviceCount();
-                Emit("DEVICE_COUNT:" + count);
-                if (count < 1) throw new InvalidOperationException("No ZK9500 reader found. Connect it by USB and retry.");
-                device = zkfp2.OpenDevice(0);
-                if (device == IntPtr.Zero) throw new InvalidOperationException("Cannot open the reader. Close ZK9500 Fingerprint Manager and other scanner applications, then retry.");
-                database = zkfp2.DBInit();
-                if (database == IntPtr.Zero) throw new InvalidOperationException("Cannot start the fingerprint matching engine.");
+                OpenReaderSession(true);
                 int width = ReadParameter(1);
                 int height = ReadParameter(2);
                 if (width < 1 || height < 1 || width > 4096 || height > 4096)
@@ -409,6 +410,7 @@ namespace ThesisKiosk.ZK9500
 
         private static int Main(string[] args)
         {
+            Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
             if (args.Length == 1 && args[0] == "--diagnose") return Diagnose();
             if (args.Length == 1 && args[0] == "--identify") return Run(true);
             return Run(false);

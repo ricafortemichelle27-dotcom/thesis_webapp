@@ -8,6 +8,8 @@ import {
     getEvents,
     getEvent,
     getEligibility,
+    getDashboardSummary,
+    getAttendanceReports,
     approveEvent,
     declineEvent,
     updateEvent,
@@ -17,6 +19,9 @@ import {
 const router = express.Router();
 router.put('/:id/configuration', uploadEventConfiguration, saveEventConfiguration);
 
+// Dashboard & Attendance Reports summaries (registered before /:id)
+router.get("/dashboard-summary", getDashboardSummary);
+router.get("/attendance-reports", getAttendanceReports);
 
 // Create Event
 router.post("/", uploadEventFiles, createEventAccount);

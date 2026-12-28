@@ -23,3 +23,11 @@ CREATE TABLE IF NOT EXISTS kiosk_sync_receipts (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (kiosk_id, operation_id)
 ) ENGINE=InnoDB;
+
+ALTER TABLE students
+    ADD COLUMN email VARCHAR(255) NULL DEFAULT NULL AFTER suffix,
+    MODIFY COLUMN status ENUM('pending','approved','rejected','active','inactive') NOT NULL DEFAULT 'active';
+
+ALTER TABLE users
+    ADD COLUMN auto_logout TINYINT(1) NOT NULL DEFAULT 1 AFTER must_change_password,
+    ADD COLUMN login_alerts TINYINT(1) NOT NULL DEFAULT 1 AFTER auto_logout;

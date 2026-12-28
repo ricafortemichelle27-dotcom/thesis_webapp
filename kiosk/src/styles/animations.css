@@ -1,0 +1,281 @@
+/* =====================================================
+   KIOSK TOUCHSCREEN MOTION & DIRECTIONAL SLIDES
+   Dual-layer GPU translate3d route transitions eliminate
+   blank frames and opacity flicker between screens.
+===================================================== */
+
+:root {
+    --kiosk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --kiosk-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+    --kiosk-fast: 160ms;
+    --kiosk-base: 260ms;
+    --kiosk-slide: 320ms;
+}
+
+/* =====================================================
+   KEYFRAMES
+===================================================== */
+
+@keyframes kioskSlideInRight {
+    from {
+        transform: translate3d(100%, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes kioskSlideOutLeftParallax {
+    from {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+    to {
+        transform: translate3d(-26%, 0, 0);
+        opacity: 0.88;
+    }
+}
+
+@keyframes kioskSlideInLeftParallax {
+    from {
+        transform: translate3d(-26%, 0, 0);
+        opacity: 0.88;
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+@keyframes kioskSlideOutRight {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+@keyframes kioskBackdropFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes kioskModalSpring {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes kioskMenuSlide {
+    from {
+        opacity: 0;
+        transform: translate3d(-22px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes kioskDropdownOpen {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes kioskStateSwap {
+    from {
+        opacity: 0.85;
+        transform: translate3d(12px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* =====================================================
+   PERSISTENT STAGE & SLIDE LAYERS
+===================================================== */
+
+.kiosk-transition-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #f5f8fa;
+}
+
+.kiosk-transition-backdrop {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: 68% center;
+    background-repeat: no-repeat;
+    filter: blur(4px);
+    transform: scale(1.02);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.kiosk-transition-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(245, 248, 250, 0.58);
+}
+
+.kiosk-slide-layer-idle {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.kiosk-slide-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+}
+
+.kiosk-slide-layer.is-entering-forward {
+    z-index: 3;
+    box-shadow: -12px 0 32px rgba(24, 10, 14, 0.22);
+    animation: kioskSlideInRight var(--kiosk-slide) var(--kiosk-ease-out) both;
+}
+
+.kiosk-slide-layer.is-exiting-forward {
+    z-index: 1;
+    pointer-events: none;
+    animation: kioskSlideOutLeftParallax var(--kiosk-slide) var(--kiosk-ease-out) both;
+}
+
+.kiosk-slide-layer.is-entering-backward {
+    z-index: 1;
+    animation: kioskSlideInLeftParallax var(--kiosk-slide) var(--kiosk-ease-out) both;
+}
+
+.kiosk-slide-layer.is-exiting-backward {
+    z-index: 3;
+    pointer-events: none;
+    box-shadow: -12px 0 32px rgba(24, 10, 14, 0.22);
+    animation: kioskSlideOutRight var(--kiosk-slide) var(--kiosk-ease-out) both;
+}
+
+.fingerprint-state-transition {
+    width: 100%;
+    animation: kioskStateSwap 220ms var(--kiosk-ease-out) backwards;
+}
+
+/* =====================================================
+   OVERLAYS, MODALS, DRAWERS & DROPDOWNS
+===================================================== */
+
+.kiosk-menu-overlay,
+.privacy-consent-overlay,
+.event-details-modal-backdrop {
+    animation: kioskBackdropFade 180ms ease-out backwards;
+}
+
+.kiosk-hamburger-menu {
+    animation: kioskMenuSlide var(--kiosk-base) var(--kiosk-ease-out) backwards;
+}
+
+.privacy-consent-modal,
+.event-details-modal {
+    animation: kioskModalSpring 280ms var(--kiosk-ease-spring) backwards;
+}
+
+.custom-dropdown-menu {
+    transform-origin: top center;
+    animation: kioskDropdownOpen var(--kiosk-fast) var(--kiosk-ease-out) backwards;
+}
+
+/* =====================================================
+   TOUCHSCREEN INTERACTIVE FEEDBACK
+===================================================== */
+
+.today-event-card,
+.events-card,
+.event-access-button,
+.kiosk-nav-item,
+.kiosk-menu-option,
+.kiosk-menu-button,
+.registration-back-button,
+.fingerprint-back-button,
+.event-details-back-button,
+.about-back-button,
+.privacy-back-button,
+.registration-enroll-button,
+.registration-privacy-button,
+.fingerprint-start-button,
+.fingerprint-done-button,
+.fingerprint-try-again-button,
+.fingerprint-cancel-button,
+.fingerprint-secondary-button,
+.event-details-primary-button,
+.wis-booth-action {
+    transition:
+        transform var(--kiosk-fast) var(--kiosk-ease-out),
+        background-color var(--kiosk-fast) ease,
+        border-color var(--kiosk-fast) ease,
+        box-shadow var(--kiosk-fast) ease,
+        opacity var(--kiosk-fast) ease;
+}
+
+.today-event-card:active:not(:disabled),
+.events-card:active:not(:disabled),
+.event-access-button:active:not(:disabled),
+.kiosk-nav-item:active:not(:disabled),
+.kiosk-menu-option:active:not(:disabled),
+.kiosk-menu-button:active:not(:disabled),
+.registration-back-button:active:not(:disabled),
+.fingerprint-back-button:active:not(:disabled),
+.event-details-back-button:active:not(:disabled),
+.about-back-button:active:not(:disabled),
+.privacy-back-button:active:not(:disabled),
+.registration-enroll-button:active:not(:disabled),
+.registration-privacy-button:active:not(:disabled),
+.fingerprint-start-button:active:not(:disabled),
+.fingerprint-done-button:active:not(:disabled),
+.fingerprint-try-again-button:active:not(:disabled),
+.fingerprint-cancel-button:active:not(:disabled),
+.fingerprint-secondary-button:active:not(:disabled),
+.event-details-primary-button:active:not(:disabled),
+.wis-booth-action:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* =====================================================
+   ACCESSIBILITY: REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+}
