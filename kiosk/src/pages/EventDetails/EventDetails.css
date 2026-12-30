@@ -242,8 +242,13 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 6px 18px 20px;
-  scrollbar-width: thin;
-  scrollbar-color: #d5d5d5 transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.event-details-slide-page::-webkit-scrollbar {
+  display: none;
 }
 
 .event-details-slide-header {
@@ -642,49 +647,86 @@
    GUEST SPEAKERS
 ========================================== */
 
+.event-details-speakers-section {
+  padding-top: 16px;
+}
+
 .event-details-speaker-list {
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .event-details-speaker {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  text-align: center;
   gap: 12px;
-  padding: 11px;
-  background: #f7f8fa;
-  border-radius: 14px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: #faf6f5;
+  border: 1px solid #f0e4e2;
 }
 
-.event-details-speaker img,
-.event-details-speaker-placeholder {
-  width: 49px;
-  height: 49px;
-  flex-shrink: 0;
-  border-radius: 50%;
+.event-details-speaker-media {
+  width: 100%;
+  max-width: 230px;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f4e6e6;
+  box-shadow: 0 8px 20px rgba(101, 11, 32, 0.12);
+}
+
+.event-details-speaker-media img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.event-details-speaker-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
   background: #f4e6e6;
   color: #b51f24;
+  font-size: 56px;
   display: grid;
   place-items: center;
 }
 
+.event-details-speaker-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
 .event-details-speaker strong {
   display: block;
-  font-size: 12px;
+  font-size: 17px;
+  color: #650b20;
+  line-height: 1.25;
 }
 
 .event-details-speaker small {
   display: block;
-  margin-top: 3px;
-  font-size: 10px;
-  color: #666;
+  font-size: 12px;
+  color: #8c6d73;
+  font-weight: 600;
 }
 
-.event-details-speaker p {
-  margin: 5px 0 0;
-  font-size: 10px;
-  color: #a91d24;
+.event-details-speaker-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #473b3e;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================

@@ -14,7 +14,7 @@ import {
 } from "./components/EventDetailsModals.jsx";
 import "./EventDetails.css";
 
-const SLIDE_LABELS = ["Overview", "Speakers & Schedule", "Pictures"];
+const SLIDE_LABELS = ["Overview", "Speakers", "Pictures"];
 const SWIPE_THRESHOLD_PX = 50;
 
 function getScanCalloutMeta(attendancePhase) {
@@ -390,16 +390,16 @@ export default function EventDetails() {
                   </article>
                 </section>
 
-                {/* SLIDE 1: SPEAKERS & SCHEDULE */}
+                {/* SLIDE 1: GUEST SPEAKERS */}
                 <section
                   className="event-details-slide-page"
-                  aria-label="Speakers and Schedule"
+                  aria-label="Guest Speakers"
                   aria-hidden={activeSlide !== 1}
                 >
                   <article className="event-details-card">
                     <div className="event-details-slide-header">
                       <span className="event-details-slide-kicker">PAGE 2 OF 3</span>
-                      <h1>Speakers & Schedule</h1>
+                      <h1>Guest Speakers</h1>
                     </div>
                     <EventProgramAndSpeakers
                       event={event}

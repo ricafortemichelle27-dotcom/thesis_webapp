@@ -1,91 +1,60 @@
 import { firstAvailable } from "../utils/eventMediaHelpers.js";
 
 /**
- * Renders the Event Schedule summary, Guest Speakers, and Program Flow blocks.
+ * Renders guest speakers stacked vertically with large photos and descriptions underneath,
+ * followed by Program Flow when configured.
  */
-function EventProgramAndSpeakers({ event, speakers, program }) {
-  const timeRange = firstAvailable(
-    event.time,
-    event.startTime && event.endTime ? `${event.startTime} – ${event.endTime}` : event.startTime
-  );
-
+function EventProgramAndSpeakers({ speakers, program }) {
   return (
     <>
-      <section className="event-details-block">
-        <h2><i className="fa-solid fa-calendar-day" /> Event Schedule</h2>
-        <div className="event-details-schedule-grid">
-          {event.date && (
-            <div className="event-details-info-chip">
-              <i className="fa-regular fa-calendar" />
-              <div>
-                <small>Date</small>
-                <strong>{event.date}</strong>
-              </div>
-            </div>
-          )}
-          {timeRange && (
-            <div className="event-details-info-chip">
-              <i className="fa-regular fa-clock" />
-              <div>
-                <small>Time</small>
-                <strong>{timeRange}</strong>
-              </div>
-            </div>
-          )}
-          {event.venue && (
-            <div className="event-details-info-chip is-wide">
-              <i className="fa-solid fa-location-dot" />
-              <div>
-                <small>Venue</small>
-                <strong>{event.venue}</strong>
-              </div>
-            </div>
-          )}
-        </div>
-        <p className="event-details-secondary-copy event-details-checkout-note">
-          <i className="fa-solid fa-fingerprint" /> Time OUT opens 30 mins before scheduled end.
-        </p>
-      </section>
-
-      {speakers.length > 0 && (
-        <section className="event-details-block">
-          <h2><i className="fa-solid fa-microphone" /> Guest Speakers</h2>
+      <section className="event-details-block event-details-speakers-section">
+        {speakers.length > 0 ? (
           <div className="event-details-speaker-list">
             {speakers.map((speaker, index) => {
               const name =
                 typeof speaker === "string"
                   ? speaker
-                  : firstAvailable(speaker?.name, speaker?.fullName) || "Speaker";
+                  : firstAvailable(speaker?.name, speaker?.fullName) || `Speaker ${index + 1}`;
               const photo =
                 typeof speaker === "object"
                   ? firstAvailable(speaker?.photo, speaker?.imageUrl, speaker?.image)
                   : "";
+              const role =
+                typeof speaker === "object"
+                  ? firstAvailable(speaker?.position, speaker?.role, speaker?.organization)
+                  : "";
+              const description =
+                typeof speaker === "object"
+                  ? firstAvailable(speaker?.topic, speaker?.description)
+                  : "";
+
               return (
-                <div className="event-details-speaker" key={`${name}-${index}`}>
-                  {photo ? (
-                    <img src={photo} alt="" />
-                  ) : (
-                    <span className="event-details-speaker-placeholder">
-                      <i className="fa-solid fa-user" />
-                    </span>
-                  )}
-                  <div>
-                    <strong>{name}</strong>
-                    {typeof speaker === "object" && (
-                      <>
-                        <small>
-                          {firstAvailable(speaker?.position, speaker?.role, speaker?.organization)}
-                        </small>
-                        {speaker?.topic && <p>{speaker.topic}</p>}
-                      </>
+                <article className="event-details-speaker" key={`${name}-${index}`}>
+                  <div className="event-details-speaker-media">
+                    {photo ? (
+                      <img src={photo} alt={name} />
+                    ) : (
+                      <span className="event-details-speaker-placeholder" aria-hidden="true">
+                        <i className="fa-solid fa-user" />
+                      </span>
                     )}
                   </div>
-                </div>
+
+                  <div className="event-details-speaker-info">
+                    <strong>{name}</strong>
+                    {role && <small>{role}</small>}
+                    {description && (
+                      <p className="event-details-speaker-desc">{description}</p>
+                    )}
+                  </div>
+                </article>
               );
             })}
           </div>
-        </section>
-      )}
+        ) : (
+          <p className="event-details-muted">No speakers listed for this event.</p>
+        )}
+      </section>
 
       {program.length > 0 && (
         <section className="event-details-block">
