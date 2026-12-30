@@ -95,37 +95,59 @@ function EventsTable({
               </td>
             </tr>
           ) : events.length > 0 ? (
-            events.map((event) => (
-              <tr key={event.id}>
-                <td>
-                  <div className="event-name-cell">
-                    <div className="event-icon">
-                      <FontAwesomeIcon icon={faCalendarDays} />
-                    </div>
+            events.map((event) => {
+              const canViewEvent =
+                (!isEventAdmin && event.status !== "deleted") ||
+                (isEventAdmin && event.status === "approved");
+              const hasSystemAdminReviewActions = isSystemAdmin && event.status === "pending";
+              const hasEventAdminEditActions =
+                isEventAdmin && (event.status === "pending" || event.status === "declined");
+              const hasActions = hasSystemAdminReviewActions || hasEventAdminEditActions;
 
-                    <div>
-                      <strong>{event.name}</strong>
-                      <span>Event #{event.id}</span>
-                      {(activeTab === "all" || event.isSeminar) && (
-                        <div className="event-badges-row">
-                          {activeTab === "all" && (
-                            <span className={`status-badge ${event.status}`}>
-                              {event.status.charAt(0).toUpperCase() + event.status.slice(1)}
-                            </span>
-                          )}
-                          {event.isSeminar && (
-                            <span className="event-type-badge seminar">Seminar</span>
+              return (
+                <tr key={event.id}>
+                  <td>
+                    <div className="event-name-cell">
+                      <div className="event-icon">
+                        <FontAwesomeIcon icon={faCalendarDays} />
+                      </div>
+
+                      <div>
+                        <strong>{event.name}</strong>
+                        <div className="event-meta-row">
+                          <span className="event-id-label">Event #{event.id}</span>
+                          {canViewEvent && (
+                            <button
+                              type="button"
+                              className="event-view-pill"
+                              aria-label={`View ${event.name}`}
+                              title="View Event"
+                              onClick={() => onViewEvent(event)}
+                            >
+                              View
+                            </button>
                           )}
                         </div>
-                      )}
-                      {event.status === "declined" && event.decline_reason && (
-                        <span className="status-detail">
-                          Reason: {event.decline_reason}
-                        </span>
-                      )}
+                        {(activeTab === "all" || event.isSeminar) && (
+                          <div className="event-badges-row">
+                            {activeTab === "all" && (
+                              <span className={`status-badge ${event.status}`}>
+                                {event.status.charAt(0).toUpperCase() + event.status.slice(1)}
+                              </span>
+                            )}
+                            {event.isSeminar && (
+                              <span className="event-type-badge seminar">Seminar</span>
+                            )}
+                          </div>
+                        )}
+                        {event.status === "declined" && event.decline_reason && (
+                          <span className="status-detail">
+                            Reason: {event.decline_reason}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </td>
+                  </td>
 
                 {isSystemAdmin && (
                   <td>
@@ -190,91 +212,68 @@ function EventsTable({
 
                 {(isSystemAdmin || isEventAdmin) && (
                   <td className="cell-center">
-                    <div className="event-actions">
-                      {!isEventAdmin && event.status !== "deleted" && (
-                        <button
-                          type="button"
-                          className="view-btn action-stack-btn"
-                          aria-label="View Event"
-                          title="View Event"
-                          onClick={() => onViewEvent(event)}
-                        >
-                          <span>View</span>
-                        </button>
-                      )}
+                    {hasActions ? (
+                      <div className="event-actions">
+                        {hasSystemAdminReviewActions && (
+                          <>
+                            <button
+                              type="button"
+                              className="approve-btn review-action-btn action-stack-btn"
+                              aria-label="Approve Event"
+                              title="Approve Event"
+                              onClick={() => onApprove(event.id)}
+                            >
+                              <FontAwesomeIcon icon={faCircleCheck} />
+                              <span>Approve</span>
+                            </button>
 
-                      {isSystemAdmin && event.status === "pending" && (
-                        <>
-                          <button
-                            type="button"
-                            className="approve-btn review-action-btn action-stack-btn"
-                            aria-label="Approve Event"
-                            title="Approve Event"
-                            onClick={() => onApprove(event.id)}
-                          >
-                            <FontAwesomeIcon icon={faCircleCheck} />
-                            <span>Approve</span>
-                          </button>
+                            <button
+                              type="button"
+                              className="delete-btn review-action-btn action-stack-btn"
+                              aria-label="Decline Event"
+                              title="Decline Event"
+                              onClick={() => onDeclineClick(event)}
+                            >
+                              <FontAwesomeIcon icon={faXmark} />
+                              <span>Decline</span>
+                            </button>
+                          </>
+                        )}
 
-                          <button
-                            type="button"
-                            className="delete-btn review-action-btn action-stack-btn"
-                            aria-label="Decline Event"
-                            title="Decline Event"
-                            onClick={() => onDeclineClick(event)}
-                          >
-                            <FontAwesomeIcon icon={faXmark} />
-                            <span>Decline</span>
-                          </button>
-                        </>
-                      )}
-
-                      {isEventAdmin && (
-                        <>
-                          {(event.status === "pending" || event.status === "declined") && (
-                            <>
-                              <button
-                                type="button"
-                                className="view-btn action-stack-btn"
-                                aria-label="Edit Event"
-                                title="Edit Event"
-                                onClick={() => onEditEvent(event)}
-                              >
-                                <FontAwesomeIcon icon={faPenToSquare} />
-                                <span>Edit</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                className="delete-btn action-stack-btn"
-                                aria-label="Delete Event"
-                                title="Delete Event"
-                                onClick={() => onDelete(event.id)}
-                              >
-                                <FontAwesomeIcon icon={faTrash} />
-                                <span>Delete</span>
-                              </button>
-                            </>
-                          )}
-
-                          {event.status === "approved" && (
+                        {hasEventAdminEditActions && (
+                          <>
                             <button
                               type="button"
                               className="view-btn action-stack-btn"
-                              aria-label="View Event"
-                              title="View Event"
-                              onClick={() => onViewEvent(event)}
+                              aria-label="Edit Event"
+                              title="Edit Event"
+                              onClick={() => onEditEvent(event)}
                             >
-                              <span>View</span>
+                              <FontAwesomeIcon icon={faPenToSquare} />
+                              <span>Edit</span>
                             </button>
-                          )}
-                        </>
-                      )}
-                    </div>
+
+                            <button
+                              type="button"
+                              className="delete-btn action-stack-btn"
+                              aria-label="Delete Event"
+                              title="Delete Event"
+                              onClick={() => onDelete(event.id)}
+                            >
+                              <FontAwesomeIcon icon={faTrash} />
+                              <span>Delete</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="pdf-empty-dash">—</span>
+                    )}
                   </td>
                 )}
-              </tr>
-            ))
+                </tr>
+              );
+            })
           ) : (
             <tr>
               <td colSpan={colSpan} className="no-events">

@@ -438,22 +438,22 @@
     min-width: 0;
 }
 
-.event-table.is-system-admin col.col-event { width: 15%; }
+.event-table.is-system-admin col.col-event { width: 17%; }
 .event-table.is-system-admin col.col-admin { width: 13%; }
 .event-table.is-system-admin col.col-participants { width: 13%; }
 .event-table.is-system-admin col.col-datetime { width: 12%; }
 .event-table.is-system-admin col.col-location { width: 10%; }
-.event-table.is-system-admin col.col-approval { width: 10%; }
-.event-table.is-system-admin col.col-certificate { width: 10%; }
-.event-table.is-system-admin col.col-actions { width: 17%; }
+.event-table.is-system-admin col.col-approval { width: 10.5%; }
+.event-table.is-system-admin col.col-certificate { width: 10.5%; }
+.event-table.is-system-admin col.col-actions { width: 14%; }
 
-.event-table.is-event-admin col.col-event { width: 18%; }
+.event-table.is-event-admin col.col-event { width: 20%; }
 .event-table.is-event-admin col.col-participants { width: 16%; }
 .event-table.is-event-admin col.col-datetime { width: 15%; }
 .event-table.is-event-admin col.col-location { width: 12%; }
 .event-table.is-event-admin col.col-approval { width: 12%; }
 .event-table.is-event-admin col.col-certificate { width: 12%; }
-.event-table.is-event-admin col.col-actions { width: 15%; }
+.event-table.is-event-admin col.col-actions { width: 13%; }
 
 .event-table th.cell-center,
 .event-table td.cell-center {
@@ -571,6 +571,40 @@
     color: #99868b;
  
     font-size: 10px;
+}
+
+.event-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.event-id-label {
+    color: #99868b;
+    font-size: 10px;
+}
+
+.event-view-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border: 1px solid #e4cfd5;
+    border-radius: 999px;
+    background: #fff7f9;
+    color: var(--event-maroon);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.event-view-pill:hover {
+    background: var(--event-maroon);
+    border-color: var(--event-maroon);
+    color: #ffffff;
 }
  
 /* =========================================================
