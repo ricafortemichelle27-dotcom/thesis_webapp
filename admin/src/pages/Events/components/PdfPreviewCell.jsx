@@ -18,18 +18,6 @@ function resolvePdfUrl(eventId, docType, fileName) {
   return `${apiBaseUrl}${value.startsWith("/") ? "" : "/uploads/"}${value}`;
 }
 
-function getDisplayFileName(fileName, fallback) {
-  if (!fileName || fileName === "—") {
-    return fallback;
-  }
-  const raw = String(fileName).split("/").pop() || fallback;
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return raw;
-  }
-}
-
 /**
  * Interactive View PDF cell with native pdf.js canvas rendering:
  * - Hover opens a slow, smooth inline PDF page preview and closes on mouse leave
@@ -51,7 +39,6 @@ function PdfPreviewCell({
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const fileUrl = resolvePdfUrl(eventId, docType, fileName);
-  const displayName = getDisplayFileName(fileName, label);
   const isOpen = isHovered || isPinned;
 
   useEffect(() => {
@@ -63,8 +50,6 @@ function PdfPreviewCell({
   if (!fileUrl) {
     return <span className="pdf-empty-dash">—</span>;
   }
-
-  const pageMeta = pageCount ? ` • ${pageCount} page${pageCount === 1 ? "" : "s"}` : "";
 
   return (
     <div
@@ -94,10 +79,11 @@ function PdfPreviewCell({
         <div className="pdf-popover-header">
           <div className="pdf-popover-title">
             <strong>{label}</strong>
-            <span className="pdf-popover-filename" title={displayName}>
-              {displayName}
-              {pageMeta}
-            </span>
+            {pageCount && (
+              <span className="pdf-popover-filename">
+                {pageCount} {pageCount === 1 ? "page" : "pages"}
+              </span>
+            )}
           </div>
 
           <div className="pdf-popover-actions">
@@ -138,7 +124,6 @@ function PdfPreviewCell({
       <PdfLightboxModal
         isOpen={isLightboxOpen}
         title={label}
-        fileName={displayName}
         url={fileUrl}
         onClose={() => setIsLightboxOpen(false)}
       />

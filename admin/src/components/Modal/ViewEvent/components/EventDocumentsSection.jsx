@@ -27,16 +27,12 @@ function EventDocumentsSection({ event }) {
         {
             label: "Letter of Approval",
             title: "Letter of Approval Preview",
-            fileName: event.letterOfApproval || event.letter_of_approval,
             url: letterOfApprovalUrl,
             emptyText: "No Letter of Approval available.",
         },
         {
             label: "Certificate Template",
             title: "Certificate Template Preview",
-            fileName: isSeminar
-                ? event.certificateTemplate || event.certificate_template
-                : "Not required (Non-seminar event)",
             url: certificateTemplateUrl,
             emptyText: isSeminar
                 ? "No Certificate Template available."
@@ -55,10 +51,7 @@ function EventDocumentsSection({ event }) {
                 {cards.map((doc) => (
                     <div className="view-event-document-card" key={doc.label}>
                         <div className="view-event-document-header">
-                            <div>
-                                <span>{doc.label}</span>
-                                <strong>{doc.fileName || "No file uploaded"}</strong>
-                            </div>
+                            <strong>{doc.label}</strong>
                         </div>
 
                         {doc.url ? (

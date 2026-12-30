@@ -7,7 +7,7 @@ import "./PdfCanvasViewer.css";
  * Full-screen native PDF lightbox viewer rendered directly into document.body
  * so users see only the crisp PDF document with minimal zoom/close controls.
  */
-function PdfLightboxModal({ isOpen, title, fileName, url, onClose }) {
+function PdfLightboxModal({ isOpen, title, url, onClose }) {
   const [zoom, setZoom] = useState(1);
   const [pageCount, setPageCount] = useState(null);
 
@@ -37,8 +37,6 @@ function PdfLightboxModal({ isOpen, title, fileName, url, onClose }) {
     return null;
   }
 
-  const pageLabel = pageCount ? ` • ${pageCount} page${pageCount === 1 ? "" : "s"}` : "";
-
   return createPortal(
     <div
       className="pdf-lightbox-overlay"
@@ -55,10 +53,11 @@ function PdfLightboxModal({ isOpen, title, fileName, url, onClose }) {
         <div className="pdf-lightbox-header">
           <div className="pdf-lightbox-title">
             <strong>{title || "PDF Document"}</strong>
-            <span title={fileName}>
-              {fileName || "Document"}
-              {pageLabel}
-            </span>
+            {pageCount && (
+              <span>
+                {pageCount} {pageCount === 1 ? "page" : "pages"}
+              </span>
+            )}
           </div>
 
           <div className="pdf-lightbox-controls">

@@ -242,10 +242,10 @@
 }
 
 .view-event-document-header {
-    min-height: 82px;
+    min-height: 52px;
     display: flex;
     align-items: center;
-    padding: 15px 18px;
+    padding: 14px 18px;
     border-bottom: 1px solid #e4dfe0;
 }
 
@@ -263,7 +263,7 @@
     display: block;
     overflow: hidden;
     color: #650b20;
-    font-size: 13px;
+    font-size: 14px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
