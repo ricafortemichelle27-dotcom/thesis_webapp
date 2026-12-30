@@ -1,11 +1,32 @@
-use tauri::WebviewWindow;
+use tauri::{LogicalSize, WebviewWindow};
 
-/// Enforces borderless kiosk fullscreen without blocking Alt+Tab switching or hiding from the taskbar.
+fn should_start_fullscreen() -> bool {
+    if std::env::args().any(|arg| arg == "--fullscreen") {
+        return true;
+    }
+    matches!(
+        std::env::var("WIS_KIOSK_FULLSCREEN").as_deref(),
+        Ok("1") | Ok("true") | Ok("TRUE") | Ok("yes") | Ok("YES")
+    )
+}
+
+/// Applies portrait preview window mode by default on laptops, or borderless fullscreen
+/// when launched with `--fullscreen` or `WIS_KIOSK_FULLSCREEN=1`.
 pub fn apply_kiosk_fullscreen(window: &WebviewWindow) {
-    let _ = window.set_decorations(false);
     let _ = window.set_always_on_top(false);
     let _ = window.set_skip_taskbar(false);
-    let _ = window.set_fullscreen(true);
+
+    if should_start_fullscreen() {
+        let _ = window.set_decorations(false);
+        let _ = window.set_fullscreen(true);
+    } else {
+        let _ = window.set_fullscreen(false);
+        let _ = window.set_decorations(true);
+        let _ = window.set_resizable(true);
+        let _ = window.set_size(LogicalSize::new(480.0, 850.0));
+        let _ = window.center();
+    }
+
     let _ = window.set_focus();
 }
 

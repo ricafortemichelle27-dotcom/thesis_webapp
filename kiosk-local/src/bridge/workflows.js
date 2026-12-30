@@ -6,6 +6,7 @@ import { executeNativeScanner } from './nativeScanner.js';
 export function createScanWorkflows({
     getDatabase,
     helperPath,
+    scannerMode = 'zk9500',
     sessionManager,
     triggerBackgroundSync,
 }) {
@@ -29,8 +30,9 @@ export function createScanWorkflows({
             try {
                 await database.registerStudentWithFingerprint(session.profile, {
                     fingerPosition: session.fingerPosition,
-                    templateFormat: 'ZKFingerSDK-template',
-                    sdkVersion: '5.3.0.33',
+                    templateFormat:
+                        scannerMode === 'winbio' ? 'WinBio-temp-test' : 'ZKFingerSDK-template',
+                    sdkVersion: scannerMode === 'winbio' ? 'winbio-1.0' : '5.3.0.33',
                     template,
                 });
             } catch (error) {

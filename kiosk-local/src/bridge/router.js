@@ -37,7 +37,12 @@ export function createRequestHandler({ config, sessionManager, workflows }) {
 
         const path = new URL(request.url, `http://127.0.0.1:${port}`).pathname;
         if (request.method === 'GET' && path === '/api/health') {
-            sendJson(response, 200, { ok: true, scannerHelperBuilt: existsSync(helperPath) }, origin);
+            sendJson(
+                response,
+                200,
+                { ok: true, scannerHelperBuilt: existsSync(helperPath), scannerMode: config.scannerMode },
+                origin,
+            );
             return;
         }
 

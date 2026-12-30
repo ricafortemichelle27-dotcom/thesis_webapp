@@ -43,13 +43,26 @@ export function loadBridgeConfig() {
         throw new Error('KIOSK_UI_ORIGINS must contain exact localhost origins');
     }
 
+    const rawScannerMode = String(process.env.KIOSK_SCANNER_MODE || 'zk9500')
+        .trim()
+        .toLowerCase();
+    if (!['zk9500', 'winbio'].includes(rawScannerMode)) {
+        throw new Error('KIOSK_SCANNER_MODE must be "zk9500" or "winbio"');
+    }
+
     const helperPath = fileURLToPath(
-        new URL('../../native/zk9500/bin/ZK9500Capture.exe', import.meta.url),
+        new URL(
+            rawScannerMode === 'winbio'
+                ? '../../native/winbio/bin/WinBioCapture.exe'
+                : '../../native/zk9500/bin/ZK9500Capture.exe',
+            import.meta.url,
+        ),
     );
 
     return {
         port,
         allowedOrigins,
         helperPath,
+        scannerMode: rawScannerMode,
     };
 }

@@ -29,6 +29,7 @@ async function main() {
     const workflows = createScanWorkflows({
         getDatabase: () => database,
         helperPath: config.helperPath,
+        scannerMode: config.scannerMode,
         sessionManager,
         triggerBackgroundSync: syncCoordinator.triggerBackgroundSync,
     });
@@ -49,7 +50,9 @@ async function main() {
     server.headersTimeout = 10_000;
     server.keepAliveTimeout = 5_000;
     server.listen(config.port, '127.0.0.1', () => {
-        process.stdout.write(`Kiosk fingerprint bridge listening on http://127.0.0.1:${config.port}\n`);
+        process.stdout.write(
+            `Kiosk fingerprint bridge listening on http://127.0.0.1:${config.port} (scanner: ${config.scannerMode})\n`,
+        );
     });
 
     syncCoordinator.triggerBackgroundSync();

@@ -8,6 +8,7 @@
     "init": "node src/cli.js init",
     "sync": "node src/cli.js sync",
     "build:scanner": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File native/zk9500/build.ps1",
+    "build:winbio": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File native/winbio/build.ps1",
     "bridge": "node src/bridge.js",
     "test": "node --test tests/*.test.js"
   },
