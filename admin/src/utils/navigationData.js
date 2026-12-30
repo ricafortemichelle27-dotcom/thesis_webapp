@@ -1,5 +1,5 @@
 import {
-    faGaugeHigh,
+    faHouse,
     faCertificates,
     faUserCheck,
     faGear,
@@ -10,7 +10,7 @@ import {
 export const navigationData = [
     {
         path: "/dashboard",
-        iconName: faGaugeHigh,
+        iconName: faHouse,
         label: "DASHBOARD",
         roles: ["all"]
     },
