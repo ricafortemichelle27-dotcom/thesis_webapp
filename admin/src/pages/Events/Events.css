@@ -589,10 +589,10 @@
     display: inline-flex;
     align-items: center;
     padding: 2px 9px;
-    border: 1px solid #b7dfca;
+    border: 1px solid #bfd5fb;
     border-radius: 999px;
-    background: #e7f5ec;
-    color: #2d7b4f;
+    background: #eaf2ff;
+    color: #1d5bbf;
     font-family: inherit;
     font-size: 10.5px;
     font-weight: 600;
@@ -602,8 +602,8 @@
 }
 
 .event-view-pill:hover {
-    background: #2d7b4f;
-    border-color: #2d7b4f;
+    background: #1d5bbf;
+    border-color: #1d5bbf;
     color: #ffffff;
 }
  
