@@ -6,8 +6,11 @@ backend/uploads/
 *.sqlite-wal
 *.sqlite-shm
 *.dpapi
+*.pem
 mysql.env
+backend/backups/
 kiosk-local/native/zk9500/bin/
+kiosk-local/native/winbio/bin/
 
 # Environment files may contain credentials; keep only the safe templates.
 .env.*
