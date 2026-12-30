@@ -32,11 +32,12 @@ internal static class WinBioCapture
     private const uint WINBIO_E_UNKNOWN_ID = 0x8009800A;
 
     private const int SW_RESTORE = 9;
+    private const int WS_EX_TOOLWINDOW = 0x00000080;
 
     private static readonly byte[] MagicPrefix = Encoding.ASCII.GetBytes("WINBIO-TEMP-v1:");
     private static volatile bool CancelRequested;
     private static uint ActiveSessionHandle;
-    private static volatile SensorPromptForm ActiveForm;
+    private static volatile HiddenFocusForm ActiveForm;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct WINBIO_IDENTITY
@@ -155,169 +156,49 @@ internal static class WinBioCapture
         }
     }
 
-    private sealed class SensorPromptForm : Form
+    private sealed class HiddenFocusForm : Form
     {
-        private readonly Label statusLabel;
-        private readonly Label instructionLabel;
-        private readonly Label hintLabel;
-        private readonly System.Windows.Forms.Timer focusTimer;
+        private readonly System.Windows.Forms.Timer focusRetryTimer;
         private readonly Action startWorker;
+        private int focusAttempts;
         private bool workerStarted;
         private bool allowClose;
-        private string currentInstruction;
-        private string currentHint;
 
-        public SensorPromptForm(bool identify, Action startWorker)
+        public HiddenFocusForm(Action startWorker)
         {
             this.startWorker = startWorker;
-            currentInstruction = identify
-                ? "Place your finger on the laptop sensor"
-                : "Place your finger on the laptop sensor (1 of 3)";
-            currentHint = identify
-                ? "Touch your Windows Hello fingerprint reader to verify attendance."
-                : "Scan the same Windows Hello finger three times to enroll.";
 
-            Text = "WIS Kiosk — Built-in Fingerprint Sensor";
-            ClientSize = new Size(360, 175);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.Manual;
+            Location = new Point(0, 0);
+            Size = new Size(1, 1);
+            MinimumSize = new Size(1, 1);
+            MaximumSize = new Size(1, 1);
+            Opacity = 0.01;
             TopMost = true;
-            StartPosition = FormStartPosition.CenterScreen;
-            ShowInTaskbar = true;
-            BackColor = Color.White;
-            Font = new Font("Segoe UI", 9F, FontStyle.Regular);
 
-            var headerPanel = new Panel
+            focusRetryTimer = new System.Windows.Forms.Timer { Interval = 150 };
+            focusRetryTimer.Tick += (s, e) =>
             {
-                Dock = DockStyle.Top,
-                Height = 40,
-                BackColor = Color.FromArgb(0x65, 0x0b, 0x20),
-            };
-            var accentBar = new Panel
-            {
-                Dock = DockStyle.Bottom,
-                Height = 3,
-                BackColor = Color.FromArgb(0xf4, 0xc4, 0x30),
-            };
-            var headerLabel = new Label
-            {
-                Text = "WIS Kiosk — Built-in Fingerprint Sensor",
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                AutoSize = false,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(14, 0, 14, 0),
-            };
-            headerPanel.Controls.Add(headerLabel);
-            headerPanel.Controls.Add(accentBar);
-
-            statusLabel = new Label
-            {
-                Text = "Activating sensor…",
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(0x16, 0x65, 0x34),
-                BackColor = Color.FromArgb(0xdc, 0xfc, 0xe7),
-                AutoSize = true,
-                Padding = new Padding(8, 3, 8, 3),
-                Location = new Point(16, 52),
-            };
-
-            instructionLabel = new Label
-            {
-                Text = currentInstruction,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(0x2e, 0x22, 0x25),
-                AutoSize = false,
-                Size = new Size(328, 26),
-                Location = new Point(16, 84),
-            };
-
-            hintLabel = new Label
-            {
-                Text = currentHint,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(0x6b, 0x60, 0x63),
-                AutoSize = false,
-                Size = new Size(328, 30),
-                Location = new Point(16, 110),
-            };
-
-            var cancelBtn = new Button
-            {
-                Text = "Cancel",
-                Size = new Size(82, 28),
-                Location = new Point(262, 138),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(0xf3, 0xef, 0xee),
-                ForeColor = Color.FromArgb(0x65, 0x0b, 0x20),
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand,
-            };
-            cancelBtn.FlatAppearance.BorderColor = Color.FromArgb(0xd6, 0xca, 0xc8);
-            cancelBtn.Click += (s, e) => RequestUserCancel();
-
-            EventHandler clickToFocus = (s, e) =>
-            {
+                focusAttempts++;
+                if (IsDisposed || !IsHandleCreated || GetForegroundWindow() == Handle || focusAttempts >= 3)
+                {
+                    focusRetryTimer.Stop();
+                    return;
+                }
                 ForceForeground(Handle);
                 Activate();
-                UpdateFocusBadge();
             };
-            Click += clickToFocus;
-            headerPanel.Click += clickToFocus;
-            headerLabel.Click += clickToFocus;
-            statusLabel.Click += clickToFocus;
-            instructionLabel.Click += clickToFocus;
-            hintLabel.Click += clickToFocus;
-
-            Controls.Add(cancelBtn);
-            Controls.Add(hintLabel);
-            Controls.Add(instructionLabel);
-            Controls.Add(statusLabel);
-            Controls.Add(headerPanel);
-
-            focusTimer = new System.Windows.Forms.Timer { Interval = 250 };
-            focusTimer.Tick += (s, e) => UpdateFocusBadge();
         }
 
-        private void UpdateFocusBadge()
+        protected override CreateParams CreateParams
         {
-            if (IsDisposed || !IsHandleCreated) return;
-            bool hasFocus = GetForegroundWindow() == Handle;
-            if (hasFocus)
+            get
             {
-                statusLabel.Text = "Sensor Active";
-                statusLabel.ForeColor = Color.FromArgb(0x16, 0x65, 0x34);
-                statusLabel.BackColor = Color.FromArgb(0xdc, 0xfc, 0xe7);
-                instructionLabel.Text = currentInstruction;
-                hintLabel.Text = currentHint;
-            }
-            else
-            {
-                statusLabel.Text = "Focus Needed";
-                statusLabel.ForeColor = Color.FromArgb(0x92, 0x40, 0x0e);
-                statusLabel.BackColor = Color.FromArgb(0xfe, 0xf3, 0xc7);
-                instructionLabel.Text = "Click this window once to activate the sensor";
-                hintLabel.Text = "Windows requires foreground focus for fingerprint scans.";
-            }
-        }
-
-        public void SetPromptState(string instruction, string hint)
-        {
-            if (IsDisposed || !IsHandleCreated) return;
-            try
-            {
-                BeginInvoke(new Action(() =>
-                {
-                    currentInstruction = instruction;
-                    currentHint = hint;
-                    UpdateFocusBadge();
-                }));
-            }
-            catch
-            {
-                // Form may already be closing.
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= WS_EX_TOOLWINDOW;
+                return cp;
             }
         }
 
@@ -329,7 +210,7 @@ internal static class WinBioCapture
                 BeginInvoke(new Action(() =>
                 {
                     allowClose = true;
-                    focusTimer.Stop();
+                    focusRetryTimer.Stop();
                     Close();
                 }));
             }
@@ -339,26 +220,15 @@ internal static class WinBioCapture
             }
         }
 
-        private void RequestUserCancel()
-        {
-            CancelRequested = true;
-            uint h = ActiveSessionHandle;
-            if (h != 0)
-            {
-                try { WinBioCancel(h); } catch { }
-            }
-            allowClose = true;
-            focusTimer.Stop();
-            Close();
-        }
-
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
             ForceForeground(Handle);
             Activate();
-            UpdateFocusBadge();
-            focusTimer.Start();
+            if (GetForegroundWindow() != Handle)
+            {
+                focusRetryTimer.Start();
+            }
             if (!workerStarted)
             {
                 workerStarted = true;
@@ -368,7 +238,7 @@ internal static class WinBioCapture
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            focusTimer.Stop();
+            focusRetryTimer.Stop();
             if (!allowClose && !CancelRequested)
             {
                 CancelRequested = true;
@@ -385,7 +255,7 @@ internal static class WinBioCapture
         {
             if (disposing)
             {
-                focusTimer.Dispose();
+                focusRetryTimer.Dispose();
             }
             base.Dispose(disposing);
         }
@@ -601,8 +471,7 @@ internal static class WinBioCapture
         uint session,
         WINBIO_IDENTITY identity,
         bool identify,
-        int targetFid,
-        SensorPromptForm form)
+        int targetFid)
     {
         EmitLine("READY");
 
@@ -622,9 +491,6 @@ internal static class WinBioCapture
 
                 if (hr == WINBIO_E_BAD_CAPTURE)
                 {
-                    form.SetPromptState(
-                        "Try again — scan was unclear",
-                        "Place your finger flat on the laptop sensor.");
                     continue;
                 }
 
@@ -668,14 +534,8 @@ internal static class WinBioCapture
                 if (hr == WINBIO_E_BAD_CAPTURE)
                 {
                     EmitLine("MISMATCH:" + captured);
-                    form.SetPromptState(
-                        "Scan unclear — lift and try again",
-                        "Place the same Windows Hello finger flat on the sensor.");
                     if (SleepWithCancel(900)) return 2;
                     EmitLine("RELEASED:" + captured);
-                    form.SetPromptState(
-                        "Place your finger on the laptop sensor (" + (captured + 1) + " of 3)",
-                        "Scan the same Windows Hello finger three times to enroll.");
                     continue;
                 }
 
@@ -685,14 +545,8 @@ internal static class WinBioCapture
                     EmitLine("CAPTURED:" + captured);
                     if (captured < 3)
                     {
-                        form.SetPromptState(
-                            "Scan " + captured + " of 3 accepted — lift your finger",
-                            "Preparing for next scan…");
                         if (SleepWithCancel(1000)) return 2;
                         EmitLine("RELEASED:" + captured);
-                        form.SetPromptState(
-                            "Place your finger on the laptop sensor (" + (captured + 1) + " of 3)",
-                            "Scan the same Windows Hello finger again.");
                     }
                     continue;
                 }
@@ -700,14 +554,8 @@ internal static class WinBioCapture
                 if (hr == WINBIO_E_NO_MATCH || hr == WINBIO_E_UNKNOWN_ID || !match)
                 {
                     EmitLine("MISMATCH:" + captured);
-                    form.SetPromptState(
-                        "Fingerprint not recognized — try again",
-                        "Use the finger enrolled in Windows Hello.");
                     if (SleepWithCancel(900)) return 2;
                     EmitLine("RELEASED:" + captured);
-                    form.SetPromptState(
-                        "Place your finger on the laptop sensor (" + (captured + 1) + " of 3)",
-                        "Use your Windows Hello finger.");
                     continue;
                 }
 
@@ -718,9 +566,6 @@ internal static class WinBioCapture
             if (CancelRequested) return 2;
 
             EmitLine("MERGING");
-            form.SetPromptState(
-                "Completing enrollment…",
-                "Encrypting and saving your fingerprint template.");
             byte[] template = new byte[MagicPrefix.Length + 32];
             try
             {
@@ -766,6 +611,7 @@ internal static class WinBioCapture
 
         uint session = 0;
         int exitCode = 1;
+        IntPtr previousForeground = IntPtr.Zero;
         try
         {
             IntPtr unitPtr;
@@ -820,17 +666,19 @@ internal static class WinBioCapture
 
             if (CancelRequested) return 2;
 
+            previousForeground = GetForegroundWindow();
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            SensorPromptForm form = null;
-            form = new SensorPromptForm(identify, () =>
+            HiddenFocusForm form = null;
+            form = new HiddenFocusForm(() =>
             {
                 var worker = new Thread(() =>
                 {
                     try
                     {
-                        exitCode = RunCaptureLoop(session, identity, identify, targetFid, form);
+                        exitCode = RunCaptureLoop(session, identity, identify, targetFid);
                     }
                     catch (Exception ex)
                     {
@@ -873,6 +721,10 @@ internal static class WinBioCapture
             if (session != 0)
             {
                 try { WinBioCloseSession(session); } catch { }
+            }
+            if (previousForeground != IntPtr.Zero)
+            {
+                ForceForeground(previousForeground);
             }
         }
     }
