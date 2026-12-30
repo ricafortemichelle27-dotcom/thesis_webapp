@@ -17,7 +17,7 @@ if (-not $compilerPath) {
 New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
 $exePath = Join-Path $outputDirectory 'WinBioCapture.exe'
 
-& $compilerPath /nologo /target:exe /platform:x64 /optimize+ "/out:$exePath" $sourceFile
+& $compilerPath /nologo /target:exe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$exePath" $sourceFile
 if ($LASTEXITCODE -ne 0) { throw "WinBio capture helper compilation failed with exit code $LASTEXITCODE." }
 
 Write-Output "Built $exePath"
