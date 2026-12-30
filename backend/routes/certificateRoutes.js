@@ -1,4 +1,5 @@
 import express from "express";
+import { cacheJsonResponse } from "../utils/responseCache.js";
 
 import {
     getApprovedEventList,
@@ -12,15 +13,43 @@ import {
 const router = express.Router();
 
 
-router.get("/", getCertificates);
+router.get(
+    "/",
+    cacheJsonResponse({
+        ttlMs: 60_000,
+        topics: ["events", "certificates", "attendance", "users"],
+    }),
+    getCertificates
+);
 
-router.get("/events", getApprovedEventList);
+router.get(
+    "/events",
+    cacheJsonResponse({
+        ttlMs: 60_000,
+        topics: ["events", "certificates", "attendance", "users"],
+    }),
+    getApprovedEventList
+);
 
-router.get("/event/:eventId/recipients", getEventCertificateRecipientsHandler);
+router.get(
+    "/event/:eventId/recipients",
+    cacheJsonResponse({
+        ttlMs: 30_000,
+        topics: ["events", "certificates", "attendance", "students"],
+    }),
+    getEventCertificateRecipientsHandler
+);
 
 router.post("/event/:eventId/send", sendEventCertificatesHandler);
 
-router.get("/event/:eventId", getEventCertificates);
+router.get(
+    "/event/:eventId",
+    cacheJsonResponse({
+        ttlMs: 60_000,
+        topics: ["events", "certificates", "attendance", "users"],
+    }),
+    getEventCertificates
+);
 
 router.post("/", generateCertificateRecord);
 

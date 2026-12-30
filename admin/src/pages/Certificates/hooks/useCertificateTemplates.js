@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiBaseUrl, apiUrl } from "../../../utils/api.js";
+import {
+    fetchCachedJson,
+    getCachedJson,
+    invalidateCacheTopics,
+} from "../../../utils/apiCache.js";
 import { getCurrentUser } from "../../../utils/cookiesUtils.js";
 import {
     createCoalescedTask,
@@ -33,8 +38,17 @@ export function useCertificateTemplates() {
     const userIdRef = useRef(user?.id);
     userIdRef.current = user?.id;
 
-    const [templates, setTemplates] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const initialEventsUrl = apiUrl(
+        `/api/certificates/events?requested_by_user_id=${user?.id || ""}`
+    );
+    const initialCachedEvents = getCachedJson(initialEventsUrl);
+
+    const [templates, setTemplates] = useState(() =>
+        Array.isArray(initialCachedEvents?.events)
+            ? initialCachedEvents.events.map(mapTemplateRow)
+            : []
+    );
+    const [isLoading, setIsLoading] = useState(() => initialCachedEvents === null);
     const [error, setError] = useState("");
 
     const [selectedTemplate, setSelectedTemplate] = useState(null);
@@ -56,22 +70,19 @@ export function useCertificateTemplates() {
     const fetchApprovedEvents = useMemo(
         () =>
             createCoalescedTask(async ({ silent = false } = {}) => {
+                const targetUrl = apiUrl(
+                    `/api/certificates/events?requested_by_user_id=${userIdRef.current || ""}`
+                );
                 try {
-                    if (!silent) {
+                    if (!silent && getCachedJson(targetUrl) === null) {
                         setIsLoading(true);
                         setError("");
                     }
 
-                    const response = await fetch(
-                        apiUrl(
-                            `/api/certificates/events?requested_by_user_id=${userIdRef.current || ""}`
-                        )
-                    );
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(data.message || "Failed to load approved events.");
-                    }
+                    const data = await fetchCachedJson(targetUrl, {
+                        topics: ["events", "certificates", "attendance", "users"],
+                        force: silent,
+                    });
 
                     setError("");
                     setTemplates(
@@ -91,22 +102,22 @@ export function useCertificateTemplates() {
         []
     );
 
-    const loadRecipients = useCallback(async (eventId) => {
+    const loadRecipients = useCallback(async (eventId, { force = false } = {}) => {
         if (!eventId) return;
+        const targetUrl = apiUrl(
+            `/api/certificates/event/${eventId}/recipients?requested_by_user_id=${userIdRef.current || ""}`
+        );
         try {
-            setIsLoadingRecipients(true);
+            if (getCachedJson(targetUrl) === null) {
+                setIsLoadingRecipients(true);
+            }
             setRecipientsError("");
 
-            const response = await fetch(
-                apiUrl(
-                    `/api/certificates/event/${eventId}/recipients?requested_by_user_id=${userIdRef.current || ""}`
-                )
-            );
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Failed to load event attendees.");
-            }
+            const data = await fetchCachedJson(targetUrl, {
+                topics: ["events", "certificates", "attendance", "students"],
+                ttlMs: 30_000,
+                force,
+            });
 
             setRecipientPayload(data);
         } catch (fetchError) {
@@ -123,7 +134,7 @@ export function useCertificateTemplates() {
     const handleCertificatesLiveUpdate = useCallback(() => {
         void fetchApprovedEvents({ silent: true });
         if (selectedTemplateIdRef.current) {
-            void loadRecipients(selectedTemplateIdRef.current);
+            void loadRecipients(selectedTemplateIdRef.current, { force: true });
         }
     }, [fetchApprovedEvents, loadRecipients]);
 
@@ -134,9 +145,11 @@ export function useCertificateTemplates() {
             return;
         }
 
-        const fileUrl = template.certificateTemplate.startsWith("http")
-            ? template.certificateTemplate
-            : `${apiBaseUrl}${template.certificateTemplate}`;
+        const fileUrl = template.id
+            ? apiUrl(`/api/events/${template.id}/document/certificate_template`)
+            : template.certificateTemplate.startsWith("http")
+              ? template.certificateTemplate
+              : `${apiBaseUrl}${template.certificateTemplate}`;
 
         window.open(fileUrl, "_blank", "noopener,noreferrer");
     }, []);
@@ -187,8 +200,9 @@ export function useCertificateTemplates() {
                 }
 
                 setSendOutcome(data);
+                invalidateCacheTopics(["certificates", "events"]);
                 await Promise.all([
-                    loadRecipients(selectedTemplate.id),
+                    loadRecipients(selectedTemplate.id, { force: true }),
                     fetchApprovedEvents({ silent: true }),
                 ]);
             } catch (sendError) {

@@ -2,6 +2,7 @@ import express from 'express';
 import db from '../config/db.js';
 import { getEventById } from '../models/eventModel.js';
 import { isAlwaysOpenTestEvent } from '../utils/testingEvent.js';
+import { cacheJsonResponse } from '../utils/responseCache.js';
 
 const router = express.Router();
 router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -18,7 +19,7 @@ function getCurrentCalendarDate() {
     return new Intl.DateTimeFormat('en-CA', options).format(new Date());
 }
 
-router.get('/events', async (req, res) => {
+router.get('/events', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] }), async (req, res) => {
     try {
         const today = getCurrentCalendarDate();
         const [events] = await db.query(`SELECT id, event_name, DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date,
@@ -34,7 +35,7 @@ router.get('/events', async (req, res) => {
     }
 });
 
-router.get('/events/:id', async (req, res) => {
+router.get('/events/:id', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] }), async (req, res) => {
     if (!/^[1-9]\d*$/.test(req.params.id)) return res.status(400).json({ message: 'Invalid event ID.' });
     try {
         const event = await getEventById(req.params.id);

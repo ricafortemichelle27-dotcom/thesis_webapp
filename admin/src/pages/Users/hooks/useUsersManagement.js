@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiUrl } from "../../../utils/api.js";
+import {
+  fetchCachedJson,
+  getCachedJson,
+  invalidateCacheTopics,
+} from "../../../utils/apiCache.js";
 import { createCoalescedTask, useLiveUpdates } from "../../../utils/liveUpdates.js";
 import {
   filterEventAdmins,
@@ -18,8 +23,14 @@ export function useUsersManagement() {
   const [successMessage, setSuccessMessage] = useState("");
   const [showAddAdmin, setShowAddAdmin] = useState(false);
 
-  const [students, setStudents] = useState([]);
-  const [isLoadingStudents, setIsLoadingStudents] = useState(true);
+  const [students, setStudents] = useState(() => {
+    const cached = getCachedJson(apiUrl("/api/students"));
+    const rawStudents = Array.isArray(cached?.students) ? cached.students : [];
+    return rawStudents.map(normalizeStudentRow);
+  });
+  const [isLoadingStudents, setIsLoadingStudents] = useState(
+    () => getCachedJson(apiUrl("/api/students")) === null
+  );
   const [studentsError, setStudentsError] = useState("");
   const [viewingStudent, setViewingStudent] = useState(null);
   const [editingStudent, setEditingStudent] = useState(null);
@@ -36,7 +47,10 @@ export function useUsersManagement() {
     status: "pending",
   });
 
-  const [eventAdmins, setEventAdmins] = useState([]);
+  const [eventAdmins, setEventAdmins] = useState(() => {
+    const cached = getCachedJson(apiUrl("/api/users/event-admins"));
+    return Array.isArray(cached?.eventAdmins) ? cached.eventAdmins : [];
+  });
   const [isLoadingEventAdmins, setIsLoadingEventAdmins] = useState(false);
   const [eventAdminError, setEventAdminError] = useState("");
   const [viewingAdmin, setViewingAdmin] = useState(null);
@@ -61,18 +75,16 @@ export function useUsersManagement() {
   const fetchStudents = useMemo(
     () =>
       createCoalescedTask(async ({ silent = false } = {}) => {
-        if (!silent) {
+        if (!silent && getCachedJson(apiUrl("/api/students")) === null) {
           setIsLoadingStudents(true);
           setStudentsError("");
         }
 
         try {
-          const response = await fetch(apiUrl("/api/students"));
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.message || "Failed to retrieve students.");
-          }
+          const data = await fetchCachedJson(apiUrl("/api/students"), {
+            topics: ["students"],
+            force: silent,
+          });
 
           const rawStudents = Array.isArray(data.students) ? data.students : [];
           const normalized = rawStudents.map(normalizeStudentRow);
@@ -103,18 +115,16 @@ export function useUsersManagement() {
   const fetchEventAdmins = useMemo(
     () =>
       createCoalescedTask(async ({ silent = false } = {}) => {
-        if (!silent) {
+        if (!silent && getCachedJson(apiUrl("/api/users/event-admins")) === null) {
           setIsLoadingEventAdmins(true);
           setEventAdminError("");
         }
 
         try {
-          const response = await fetch(apiUrl("/api/users/event-admins"));
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.message || "Failed to retrieve Event Admins.");
-          }
+          const data = await fetchCachedJson(apiUrl("/api/users/event-admins"), {
+            topics: ["users", "events"],
+            force: silent,
+          });
 
           const admins = Array.isArray(data.eventAdmins) ? data.eventAdmins : [];
           setEventAdminError("");
@@ -218,6 +228,7 @@ export function useUsersManagement() {
       }
 
       const updatedStudent = normalizeStudentRow(data.student);
+      invalidateCacheTopics(["students"]);
       setStudents((prev) =>
         prev.map((student) => (student.id === id ? updatedStudent : student))
       );
@@ -255,6 +266,7 @@ export function useUsersManagement() {
         throw new Error(data.message || "Failed to delete student.");
       }
 
+      invalidateCacheTopics(["students"]);
       setStudents((prev) => prev.filter((student) => student.id !== id));
       setSuccessMessage("Student deleted successfully.");
     } catch (error) {
@@ -312,6 +324,7 @@ export function useUsersManagement() {
       }
 
       const updatedStudent = normalizeStudentRow(data.student);
+      invalidateCacheTopics(["students"]);
       setStudents((prev) =>
         prev.map((item) => (item.id === updatedStudent.id ? updatedStudent : item))
       );
@@ -340,6 +353,7 @@ export function useUsersManagement() {
         throw new Error(data.message || "Failed to update Event Admin status.");
       }
 
+      invalidateCacheTopics(["users"]);
       setEventAdmins((prev) =>
         prev.map((item) => (item.id === admin.id ? { ...item, ...data.eventAdmin } : item))
       );
@@ -369,6 +383,7 @@ export function useUsersManagement() {
       }
 
       setShowAddAdmin(false);
+      invalidateCacheTopics(["users"]);
       setEventAdmins((currentAdmins) => [data.eventAdmin, ...currentAdmins]);
       setSuccessMessage("Event Admin added Successfully");
     } catch (error) {
@@ -420,6 +435,7 @@ export function useUsersManagement() {
         throw new Error(data.message || "Failed to update Event Admin.");
       }
 
+      invalidateCacheTopics(["users"]);
       setEventAdmins((prev) =>
         prev.map((item) => (item.id === editingAdmin.id ? { ...item, ...data.eventAdmin } : item))
       );
@@ -475,7 +491,8 @@ export function useUsersManagement() {
 
       setAssigningAdmin(null);
       setSuccessMessage("Events assigned successfully.");
-      await fetchEventAdmins();
+      invalidateCacheTopics(["users", "events"]);
+      await fetchEventAdmins({ silent: true });
     } catch (error) {
       setModalError(error.message || "Unable to assign events.");
     }
@@ -497,6 +514,7 @@ export function useUsersManagement() {
         throw new Error(data.message || "Failed to delete Event Admin.");
       }
 
+      invalidateCacheTopics(["users"]);
       setEventAdmins((currentAdmins) =>
         currentAdmins.filter((admin) => admin.id !== id)
       );

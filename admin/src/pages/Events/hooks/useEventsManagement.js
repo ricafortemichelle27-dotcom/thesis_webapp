@@ -2,6 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentUser } from "../../../utils/cookiesUtils.js";
 import { apiBaseUrl, apiUrl } from "../../../utils/api.js";
 import {
+  fetchCachedJson,
+  getCachedJson,
+  invalidateCacheTopics,
+} from "../../../utils/apiCache.js";
+import {
   createCoalescedTask,
   subscribeAuthUserUpdated,
   useLiveUpdates,
@@ -48,8 +53,43 @@ export function useEventsManagement() {
   const [isAddEventOpen, setIsAddEventOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [viewEvent, setViewEvent] = useState(null);
-  const [events, setEvents] = useState([]);
-  const [isLoadingEvents, setIsLoadingEvents] = useState(true);
+  const [events, setEvents] = useState(() => {
+    const cached = getCachedJson(apiUrl("/api/events"));
+    const rawEvents = Array.isArray(cached?.events) ? cached.events : [];
+    return rawEvents.map((event) => {
+      const eligibility = Array.isArray(event.eligibility) ? event.eligibility : [];
+      const eligibilitySummary = summarizeEligibility(eligibility);
+      return {
+        ...event,
+        id: event.id,
+        eventAdminId: event.event_admin_id,
+        name: event.event_name || event.name || "Untitled Event",
+        isSeminar: Boolean(Number(event.is_seminar ?? event.isSeminar ?? 0)),
+        admin: event.event_admin_name || event.admin || "Unknown Admin",
+        department: eligibilitySummary.department,
+        departmentAcronyms: eligibilitySummary.departmentAcronyms,
+        majorProgram: eligibilitySummary.majorProgram,
+        majorProgramList: eligibilitySummary.majorProgramList,
+        yearLevel: eligibilitySummary.yearLevel,
+        yearLevelList: eligibilitySummary.yearLevelList,
+        eventDate: event.event_date || event.date || "",
+        date: formatDisplayDate(event.event_date || event.date),
+        location: event.location || event.event_location || "—",
+        timeStart: event.time_start || event.timeIn || "",
+        timeIn: formatDisplayTime(event.time_start || event.timeIn),
+        timeEnd: event.time_end || event.timeOut || "",
+        timeOut: formatDisplayTime(event.time_end || event.timeOut),
+        letterOfApproval: event.letter_of_approval || event.letterOfApproval || "—",
+        certificateTemplate: event.certificate_template || event.certificateTemplate || "—",
+        status: event.status || event.event_status || "pending",
+        decline_reason: event.decline_reason || null,
+        eligibility,
+      };
+    });
+  });
+  const [isLoadingEvents, setIsLoadingEvents] = useState(
+    () => getCachedJson(apiUrl("/api/events")) === null
+  );
   const [eventsError, setEventsError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [editingEvent, setEditingEvent] = useState(null);
@@ -72,7 +112,7 @@ export function useEventsManagement() {
     user?.fullname ||
     user?.name ||
     user?.fullName ||
-    "Maria Santos";
+    "";
 
   const viewEventRef = useRef(viewEvent);
   viewEventRef.current = viewEvent;
@@ -102,32 +142,33 @@ export function useEventsManagement() {
 
   const fetchEvents = useMemo(
     () =>
-      createCoalescedTask(async ({ silent = false } = {}) => {
+      createCoalescedTask(async ({ silent = false, force = false } = {}) => {
         try {
-          if (!silent) {
+          if (!silent && getCachedJson(apiUrl("/api/events")) === null) {
             setIsLoadingEvents(true);
             setEventsError("");
           }
 
-          const response = await fetch(apiUrl("/api/events"));
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.message || "Failed to load events.");
-          }
+          const data = await fetchCachedJson(apiUrl("/api/events"), {
+            topics: ["events", "students", "attendance", "certificates", "users"],
+            force: silent || force,
+          });
 
           const rawEvents = Array.isArray(data.events) ? data.events : [];
 
           const normalizedEvents = await Promise.all(
             rawEvents.map(async (event) => {
-              const eligibilityResponse = await fetch(
-                apiUrl(`/api/events/${event.id}/eligibility`)
-              );
-              const eligibilityData = await eligibilityResponse.json();
-              if (!eligibilityResponse.ok || !Array.isArray(eligibilityData.eligibility)) {
-                throw new Error(eligibilityData.message || "Unable to load event eligibility.");
+              let eligibility = Array.isArray(event.eligibility) ? event.eligibility : null;
+              if (eligibility === null) {
+                const eligibilityData = await fetchCachedJson(
+                  apiUrl(`/api/events/${event.id}/eligibility`),
+                  { topics: ["events"], force: silent || force }
+                );
+                if (!Array.isArray(eligibilityData.eligibility)) {
+                  throw new Error(eligibilityData.message || "Unable to load event eligibility.");
+                }
+                eligibility = eligibilityData.eligibility;
               }
-              const eligibility = eligibilityData.eligibility;
               const eligibilitySummary = summarizeEligibility(eligibility);
 
               return {
@@ -135,10 +176,14 @@ export function useEventsManagement() {
                 id: event.id,
                 eventAdminId: event.event_admin_id,
                 name: event.event_name || event.name || "Untitled Event",
+                isSeminar: Boolean(Number(event.is_seminar ?? event.isSeminar ?? 0)),
                 admin: event.event_admin_name || event.admin || "Unknown Admin",
                 department: eligibilitySummary.department,
+                departmentAcronyms: eligibilitySummary.departmentAcronyms,
                 majorProgram: eligibilitySummary.majorProgram,
+                majorProgramList: eligibilitySummary.majorProgramList,
                 yearLevel: eligibilitySummary.yearLevel,
+                yearLevelList: eligibilitySummary.yearLevelList,
                 eventDate: event.event_date || event.date || "",
                 date: formatDisplayDate(event.event_date || event.date),
                 location: event.location || event.event_location || "—",
@@ -218,7 +263,8 @@ export function useEventsManagement() {
         throw new Error(data.message || "Failed to approve event.");
       }
 
-      await fetchEvents();
+      invalidateCacheTopics(["events"]);
+      await fetchEvents({ force: true });
     } catch (error) {
       console.error(error);
       setEventsError(error.message || "Failed to approve event.");
@@ -266,7 +312,8 @@ export function useEventsManagement() {
 
       closeDeclineModal();
       setEventsError("");
-      await fetchEvents();
+      invalidateCacheTopics(["events"]);
+      await fetchEvents({ force: true });
     } catch (error) {
       console.error(error);
       setDeclineError(error.message || "Failed to decline event.");
@@ -286,7 +333,8 @@ export function useEventsManagement() {
         throw new Error(data.message || "Failed to delete event.");
       }
 
-      await fetchEvents();
+      invalidateCacheTopics(["events"]);
+      await fetchEvents({ force: true });
     } catch (error) {
       console.error(error);
       setEventsError(error.message || "Failed to delete event.");
@@ -311,6 +359,7 @@ export function useEventsManagement() {
 
     const formData = new FormData();
     formData.append("event_name", eventData.eventName.trim());
+    formData.append("is_seminar", eventData.isSeminar ? "1" : "0");
     formData.append("event_admin_id", String(userId));
     formData.append("requested_by_user_id", String(userId));
     formData.append("event_date", eventData.date);
@@ -330,10 +379,14 @@ export function useEventsManagement() {
       formData.append("letter_of_approval", existingEvent.letterOfApproval);
     }
 
-    if (eventData.certificateTemplate instanceof File) {
-      formData.append("certificate_template", eventData.certificateTemplate);
-    } else if (existingEvent?.certificateTemplate) {
-      formData.append("certificate_template", existingEvent.certificateTemplate);
+    if (eventData.isSeminar) {
+      if (eventData.certificateTemplate instanceof File) {
+        formData.append("certificate_template", eventData.certificateTemplate);
+      } else if (existingEvent?.certificateTemplate && existingEvent.certificateTemplate !== "—") {
+        formData.append("certificate_template", existingEvent.certificateTemplate);
+      }
+    } else {
+      formData.append("certificate_template", "");
     }
 
     const requestUrl = existingEvent
@@ -353,7 +406,8 @@ export function useEventsManagement() {
     setEditingEvent(null);
     setIsAddEventOpen(false);
     setSuccessMessage(existingEvent ? "Event updated Successfully" : "Event Added Successfully");
-    void fetchEvents();
+    invalidateCacheTopics(["events"]);
+    void fetchEvents({ force: true });
     setActiveTab(isSystemAdmin ? "pending" : "all");
 
     return data;
@@ -396,7 +450,8 @@ export function useEventsManagement() {
     if (!response.ok) throw new Error(data.message || "Unable to save event configuration.");
     setViewEvent(null);
     setSuccessMessage("Kiosk Settings is saved Successfully");
-    await fetchEvents();
+    invalidateCacheTopics(["events"]);
+    await fetchEvents({ force: true });
     return data.event;
   };
 

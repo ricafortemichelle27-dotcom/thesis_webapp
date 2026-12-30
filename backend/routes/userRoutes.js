@@ -1,4 +1,5 @@
 import express from "express";
+import { cacheJsonResponse } from "../utils/responseCache.js";
 
 import {
     getEventAdmins,
@@ -13,7 +14,11 @@ import {
 const router = express.Router();
 
 // Get all Event Admins
-router.get("/event-admins", getEventAdmins);
+router.get(
+    "/event-admins",
+    cacheJsonResponse({ ttlMs: 60_000, topics: ["users", "events"] }),
+    getEventAdmins
+);
 
 // Create an Event Admin
 router.post("/event-admins", createEventAdminAccount);
@@ -31,6 +36,10 @@ router.put("/event-admins/:id/assign-events", assignEventsToAdmin);
 router.delete("/event-admins/:id", deactivateEventAdminAccount);
 
 // Get one Event Admin
-router.get("/event-admins/:id", getEventAdmin);
+router.get(
+    "/event-admins/:id",
+    cacheJsonResponse({ ttlMs: 60_000, topics: ["users", "events"] }),
+    getEventAdmin
+);
 
 export default router;

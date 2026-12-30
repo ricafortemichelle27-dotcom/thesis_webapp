@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentUser } from "../../../utils/cookiesUtils.js";
 import { apiUrl } from "../../../utils/api.js";
+import { fetchCachedJson, getCachedJson } from "../../../utils/apiCache.js";
 import {
   createCoalescedTask,
   subscribeAuthUserUpdated,
@@ -12,11 +13,15 @@ import { computeAttendanceSummary } from "../utils/attendanceFormatters.js";
  * Loads event attendance reports with role checks, modal selection preservation, and SSE sync.
  */
 export function useAttendanceReports() {
-  const [selectedReport, setSelectedReport] = useState(null);
-  const [attendanceRecords, setAttendanceRecords] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
   const [user, setUser] = useState(() => getCurrentUser());
+  const initialQuery = user?.id ? `?requested_by_user_id=${user.id}` : "";
+  const initialCached = getCachedJson(apiUrl(`/api/events/attendance-reports${initialQuery}`));
+  const [selectedReport, setSelectedReport] = useState(null);
+  const [attendanceRecords, setAttendanceRecords] = useState(() =>
+    Array.isArray(initialCached?.reports) ? initialCached.reports : []
+  );
+  const [isLoading, setIsLoading] = useState(() => initialCached === null);
+  const [loadError, setLoadError] = useState("");
   const userRole = user?.role;
 
   const isSystemAdmin =
@@ -48,20 +53,20 @@ export function useAttendanceReports() {
           return;
         }
 
+        const activeUserId = userIdRef.current;
+        const query = activeUserId ? `?requested_by_user_id=${activeUserId}` : "";
+        const targetUrl = apiUrl(`/api/events/attendance-reports${query}`);
+
         try {
-          if (!silent) {
+          if (!silent && getCachedJson(targetUrl) === null) {
             setIsLoading(true);
             setLoadError("");
           }
 
-          const activeUserId = userIdRef.current;
-          const query = activeUserId ? `?requested_by_user_id=${activeUserId}` : "";
-          const response = await fetch(apiUrl(`/api/events/attendance-reports${query}`));
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.message || "Failed to load attendance reports.");
-          }
+          const data = await fetchCachedJson(targetUrl, {
+            topics: ["events", "students", "attendance", "users"],
+            force: silent,
+          });
 
           const nextReports = Array.isArray(data.reports) ? data.reports : [];
           setLoadError("");

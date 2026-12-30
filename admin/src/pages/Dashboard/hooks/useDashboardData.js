@@ -7,6 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { getCurrentUser } from "../../../utils/cookiesUtils.js";
 import { apiUrl } from "../../../utils/api.js";
+import { fetchCachedJson, getCachedJson } from "../../../utils/apiCache.js";
 import {
   createCoalescedTask,
   subscribeAuthUserUpdated,
@@ -24,15 +25,38 @@ import {
  */
 export function useDashboardData() {
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
-  const [events, setEvents] = useState([]);
-  const [eventsError, setEventsError] = useState("");
-  const [dashboardSummary, setDashboardSummary] = useState({
-    pendingRegistrations: 0,
-    studentsRegisteredToday: 0,
-    activeEventAdminsCount: 0,
+  const initialUserId = currentUser?.id;
+  const initialQuery = initialUserId ? `?requested_by_user_id=${initialUserId}` : "";
+  const initialSummary = getCachedJson(apiUrl(`/api/events/dashboard-summary${initialQuery}`));
+  const initialIsSystemAdmin =
+    currentUser?.role === "system_admin" || currentUser?.role === "System Admin";
+
+  const [events, setEvents] = useState(() => {
+    const cached = getCachedJson(apiUrl("/api/events"));
+    const backendEvents = Array.isArray(cached?.events) ? cached.events : [];
+    return backendEvents.map(mapDashboardEvent);
   });
-  const [recentActivities, setRecentActivities] = useState([]);
-  const [pendingActions, setPendingActions] = useState([]);
+  const [eventsError, setEventsError] = useState("");
+  const [dashboardSummary, setDashboardSummary] = useState(() => ({
+    pendingRegistrations: Number(initialSummary?.summary?.pendingRegistrations || 0),
+    studentsRegisteredToday: Number(initialSummary?.summary?.studentsRegisteredToday || 0),
+    activeEventAdminsCount: Number(initialSummary?.summary?.activeEventAdminsCount || 0),
+  }));
+  const [recentActivities, setRecentActivities] = useState(() =>
+    Array.isArray(initialSummary?.recentActivities)
+      ? initialSummary.recentActivities.map(mapRecentActivity)
+      : []
+  );
+  const [pendingActions, setPendingActions] = useState(() =>
+    Array.isArray(initialSummary?.pendingActions)
+      ? initialSummary.pendingActions
+          .filter((action) => initialIsSystemAdmin || action.id !== "pending-students")
+          .map((action) => ({
+            ...action,
+            icon: resolvePendingActionIcon(action.id),
+          }))
+      : []
+  );
 
   const isSystemAdmin =
     currentUser?.role === "system_admin" || currentUser?.role === "System Admin";
@@ -60,36 +84,35 @@ export function useDashboardData() {
           }
           const userId = currentUserIdRef.current;
           const query = userId ? `?requested_by_user_id=${userId}` : "";
-          const [eventsRes, summaryRes] = await Promise.all([
-            fetch(apiUrl("/api/events")),
-            fetch(apiUrl(`/api/events/dashboard-summary${query}`)),
+          const [eventsData, summaryResult] = await Promise.all([
+            fetchCachedJson(apiUrl("/api/events"), {
+              topics: ["events", "students", "attendance", "certificates", "users"],
+              force: silent,
+            }),
+            fetchCachedJson(apiUrl(`/api/events/dashboard-summary${query}`), {
+              topics: ["events", "students", "attendance", "certificates", "users"],
+              force: silent,
+            }).catch(() => null),
           ]);
-
-          const eventsData = await eventsRes.json();
-          const summaryData = await summaryRes.json();
-
-          if (!eventsRes.ok) {
-            throw new Error(eventsData.message || "Failed to load events.");
-          }
 
           setEventsError("");
           const backendEvents = Array.isArray(eventsData.events) ? eventsData.events : [];
           setEvents(backendEvents.map(mapDashboardEvent));
 
-          if (summaryRes.ok) {
+          if (summaryResult) {
             setDashboardSummary({
-              pendingRegistrations: Number(summaryData.summary?.pendingRegistrations || 0),
-              studentsRegisteredToday: Number(summaryData.summary?.studentsRegisteredToday || 0),
-              activeEventAdminsCount: Number(summaryData.summary?.activeEventAdminsCount || 0),
+              pendingRegistrations: Number(summaryResult.summary?.pendingRegistrations || 0),
+              studentsRegisteredToday: Number(summaryResult.summary?.studentsRegisteredToday || 0),
+              activeEventAdminsCount: Number(summaryResult.summary?.activeEventAdminsCount || 0),
             });
 
-            const rawActivities = Array.isArray(summaryData.recentActivities)
-              ? summaryData.recentActivities
+            const rawActivities = Array.isArray(summaryResult.recentActivities)
+              ? summaryResult.recentActivities
               : [];
             setRecentActivities(rawActivities.map(mapRecentActivity));
 
-            const rawActions = Array.isArray(summaryData.pendingActions)
-              ? summaryData.pendingActions
+            const rawActions = Array.isArray(summaryResult.pendingActions)
+              ? summaryResult.pendingActions
               : [];
             setPendingActions(
               rawActions

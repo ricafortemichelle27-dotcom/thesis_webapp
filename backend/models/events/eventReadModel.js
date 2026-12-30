@@ -65,6 +65,7 @@ export const getAllEvents = async () => {
 
         return {
             ...event,
+            eligibility: rules,
             registrations: expectedCount,
             expected_attendees: expectedCount,
             attendees: eventAttendance.length,

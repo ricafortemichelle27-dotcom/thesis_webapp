@@ -1,4 +1,5 @@
 import { apiUrl } from "../api.js";
+import { invalidateCacheTopics } from "../apiCache.js";
 
 let sharedEventSource = null;
 let hasOpenedOnce = false;
@@ -15,6 +16,9 @@ function parseEventData(rawData) {
 }
 
 function notifySubscribers(payload) {
+  if (payload?.topic) {
+    invalidateCacheTopics([payload.topic]);
+  }
   for (const subscriber of Array.from(subscribers)) {
     const topicSet = subscriber.topics;
     if (

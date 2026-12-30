@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteCookie, getCurrentUser } from '../../utils/cookiesUtils.js';
+import { clearApiCache } from '../../utils/apiCache.js';
 import { subscribeAuthUserUpdated } from '../../utils/liveUpdates.js';
 import { FontAwesomeIcon, faBars, faMagnifyingGlass } from '../../utils/icons.js';
 import { useHeaderNotifications } from './hooks/useHeaderNotifications.js';
@@ -26,6 +27,7 @@ function Header({ onMenuClick }) {
     const { notifications, pendingCount } = useHeaderNotifications(user);
 
     const handleLogout = () => {
+        clearApiCache();
         deleteCookie('user');
         navigate('/');
     };

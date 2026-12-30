@@ -2,6 +2,7 @@ import express from "express";
 import uploadEventFiles from "../middleware/eventUpload.js";
 import uploadEventConfiguration from "../middleware/eventConfigurationUpload.js";
 import { saveEventConfiguration } from "../controllers/eventConfigurationController.js";
+import { cacheJsonResponse } from "../utils/responseCache.js";
 
 import {
     createEventAccount,
@@ -10,6 +11,7 @@ import {
     getEligibility,
     getDashboardSummary,
     getAttendanceReports,
+    getEventDocument,
     approveEvent,
     declineEvent,
     updateEvent,
@@ -20,20 +22,52 @@ const router = express.Router();
 router.put('/:id/configuration', uploadEventConfiguration, saveEventConfiguration);
 
 // Dashboard & Attendance Reports summaries (registered before /:id)
-router.get("/dashboard-summary", getDashboardSummary);
-router.get("/attendance-reports", getAttendanceReports);
+router.get(
+    "/dashboard-summary",
+    cacheJsonResponse({
+        ttlMs: 60_000,
+        topics: ["events", "students", "attendance", "certificates", "users"],
+    }),
+    getDashboardSummary
+);
+router.get(
+    "/attendance-reports",
+    cacheJsonResponse({
+        ttlMs: 60_000,
+        topics: ["events", "students", "attendance", "users"],
+    }),
+    getAttendanceReports
+);
 
 // Create Event
 router.post("/", uploadEventFiles, createEventAccount);
 
 // Get all Events
-router.get("/", getEvents);
+router.get(
+    "/",
+    cacheJsonResponse({
+        ttlMs: 60_000,
+        topics: ["events", "students", "attendance", "certificates", "users"],
+    }),
+    getEvents
+);
 
 // Get one Event
-router.get("/:id", getEvent);
+router.get(
+    "/:id",
+    cacheJsonResponse({ ttlMs: 60_000, topics: ["events", "users"] }),
+    getEvent
+);
 
 // Get Event Eligibility
-router.get("/:id/eligibility", getEligibility);
+router.get(
+    "/:id/eligibility",
+    cacheJsonResponse({ ttlMs: 60_000, topics: ["events"] }),
+    getEligibility
+);
+
+// Stream Event Document PDF inline
+router.get("/:id/document/:docType", getEventDocument);
 
 // Approve event
 router.put("/:id/approve", approveEvent);

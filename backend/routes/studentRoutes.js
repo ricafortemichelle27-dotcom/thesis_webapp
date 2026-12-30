@@ -1,4 +1,5 @@
 import express from "express";
+import { cacheJsonResponse } from "../utils/responseCache.js";
 
 import {
     createStudentAccount,
@@ -15,13 +16,13 @@ const router = express.Router();
 router.post("/", createStudentAccount);
 
 // Get all students
-router.get("/", getStudents);
+router.get("/", cacheJsonResponse({ ttlMs: 60_000, topics: ["students"] }), getStudents);
 
 // Update student status
 router.put("/:id/status", updateStudentStatus);
 
 // Get one student
-router.get("/:id", getStudent);
+router.get("/:id", cacheJsonResponse({ ttlMs: 60_000, topics: ["students"] }), getStudent);
 
 // Update one student
 router.put("/:id", updateStudent);

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./Sidebar.css";
 import schoolLogo from "../../assets/images/school_logo.png";
 import sidebarPhoto from "../../assets/images/sidebarphoto.jpeg";
@@ -48,9 +49,9 @@ function Sidebar({ isOpen }) {
 
                 {visibleNavigation.map((item) => (
 
-                    <a
+                    <Link
                         key={item.path}
-                        href={item.path}
+                        to={item.path}
                         className="side-item"
                     >
 
@@ -68,7 +69,7 @@ function Sidebar({ isOpen }) {
 
                         </div>
 
-                    </a>
+                    </Link>
 
                 ))}
 

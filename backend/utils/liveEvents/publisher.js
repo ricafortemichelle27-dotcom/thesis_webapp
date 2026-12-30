@@ -3,6 +3,7 @@ import {
     getRegisteredClients,
     writeFrame,
 } from "./clientRegistry.js";
+import { invalidateCacheByTopic } from "../responseCache.js";
 
 /**
  * Broadcasts a database/state mutation notice to subscribed SSE clients.
@@ -10,6 +11,8 @@ import {
  * through their existing role-authorized endpoints.
  */
 export function publishLiveUpdate(topic, payload = {}) {
+    invalidateCacheByTopic(topic);
+
     const clients = getRegisteredClients();
     if (!topic || clients.size === 0) {
         return;
