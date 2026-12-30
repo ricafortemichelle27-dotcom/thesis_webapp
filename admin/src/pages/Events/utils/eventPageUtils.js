@@ -68,21 +68,60 @@ export function belongsToEventAdmin(event, userId, currentAdminName) {
   );
 }
 
+const DEPARTMENT_ACRONYMS = {
+  "college of engineering": "COE",
+  "college of arts and sciences": "CAS",
+  "school of criminology": "SOC",
+  "college of tourism and hospitality management": "CTHM",
+  "college of teacher education": "CTE",
+  "school of economics, business, and accountancy": "SEBA",
+  "school of economics, business and accountancy": "SEBA",
+  "college of information technology and computer studies": "CITCS",
+};
+
+const ACRONYM_SKIP_WORDS = new Set(["of", "and", "the", "in", "for"]);
+
+export function toDepartmentAcronym(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  const lower = raw.toLowerCase();
+  if (lower === "all" || lower === "all department" || lower === "all departments") {
+    return "ALL";
+  }
+  if (DEPARTMENT_ACRONYMS[lower]) {
+    return DEPARTMENT_ACRONYMS[lower];
+  }
+  if (!raw.includes(" ") && raw.length <= 6) {
+    return raw.toUpperCase();
+  }
+  return raw
+    .split(/[\s,/-]+/)
+    .filter((word) => word && !ACRONYM_SKIP_WORDS.has(word.toLowerCase()))
+    .map((word) => word[0].toUpperCase())
+    .join("");
+}
+
 export function summarizeEligibility(eligibility = []) {
   const departments = [
     ...new Set(eligibility.map((item) => item.department).filter(Boolean)),
   ];
-  const majorPrograms = [
+  const departmentAcronyms = [
+    ...new Set(eligibility.map((item) => toDepartmentAcronym(item.department)).filter(Boolean)),
+  ];
+  const majorProgramList = [
     ...new Set(eligibility.map((item) => item.major_program).filter(Boolean)),
   ];
-  const yearLevels = [
+  const yearLevelList = [
     ...new Set(eligibility.map((item) => item.year_level).filter(Boolean)),
   ];
 
   return {
-    department: departments.length > 0 ? departments.join(", ") : "Multiple",
-    majorProgram: majorPrograms.length > 0 ? majorPrograms.join(", ") : "Multiple",
-    yearLevel: yearLevels.length > 0 ? yearLevels.join(", ") : "Multiple",
+    department: departments.length > 0 ? departments.join(", ") : "",
+    departmentAcronyms,
+    majorProgram: majorProgramList.length > 0 ? majorProgramList.join(", ") : "",
+    majorProgramList,
+    yearLevel: yearLevelList.length > 0 ? yearLevelList.join(", ") : "",
+    yearLevelList,
   };
 }
 

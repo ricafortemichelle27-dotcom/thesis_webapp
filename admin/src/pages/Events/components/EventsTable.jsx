@@ -1,19 +1,21 @@
+import { useEffect, useState } from "react";
 import {
   FontAwesomeIcon,
   faCircleCheck,
   faXmark,
   faTrash,
   faPenToSquare,
-  faEye,
-  faFilePdf,
   faCalendarDays,
   faUserShield,
 } from "../../../utils/icons.js";
+import EligibleParticipantsCell from "./EligibleParticipantsCell.jsx";
+import PdfPreviewCell from "./PdfPreviewCell.jsx";
 
 /**
  * Renders the main events management table and row-level actions.
  */
 function EventsTable({
+  activeTab,
   events,
   isLoadingEvents,
   isSystemAdmin,
@@ -26,20 +28,56 @@ function EventsTable({
   onDelete,
 }) {
   const colSpan = isSystemAdmin ? 8 : 7;
+  const [pinnedPopoverKey, setPinnedPopoverKey] = useState(null);
+
+  const togglePin = (key) => {
+    setPinnedPopoverKey((prev) => (prev === key ? null : key));
+  };
+  const closePin = () => setPinnedPopoverKey(null);
+
+  useEffect(() => {
+    if (pinnedPopoverKey === null) {
+      return undefined;
+    }
+
+    const handleDocumentClick = () => setPinnedPopoverKey(null);
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setPinnedPopoverKey(null);
+      }
+    };
+
+    document.addEventListener("click", handleDocumentClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("click", handleDocumentClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [pinnedPopoverKey]);
 
   return (
     <div className="event-table-wrapper">
-      <table className="event-table">
+      <table className={`event-table ${isSystemAdmin ? "is-system-admin" : "is-event-admin"}`}>
+        <colgroup>
+          <col className="col-event" />
+          {isSystemAdmin && <col className="col-admin" />}
+          <col className="col-participants" />
+          <col className="col-datetime" />
+          <col className="col-location" />
+          <col className="col-approval" />
+          <col className="col-certificate" />
+          {(isSystemAdmin || isEventAdmin) && <col className="col-actions" />}
+        </colgroup>
         <thead>
           <tr>
             <th>Event</th>
             {isSystemAdmin && <th>Event Admin</th>}
-            <th>Eligible Participants</th>
-            <th>Time Start-End</th>
-            <th>Location</th>
-            <th>Letter of Approval</th>
-            <th>Certificate Template</th>
-            {(isSystemAdmin || isEventAdmin) && <th>Actions</th>}
+            <th className="cell-center">Eligible Participants</th>
+            <th className="cell-center">Time Start-End</th>
+            <th className="cell-center">Location</th>
+            <th className="cell-center">Letter of Approval</th>
+            <th className="cell-center">Certificate Template</th>
+            {(isSystemAdmin || isEventAdmin) && <th className="cell-center">Actions</th>}
           </tr>
         </thead>
 
@@ -68,9 +106,18 @@ function EventsTable({
                     <div>
                       <strong>{event.name}</strong>
                       <span>Event #{event.id}</span>
-                      <span className={`status-badge ${event.status}`}>
-                        {event.status.charAt(0).toUpperCase() + event.status.slice(1)}
-                      </span>
+                      {(activeTab === "all" || event.isSeminar) && (
+                        <div className="event-badges-row">
+                          {activeTab === "all" && (
+                            <span className={`status-badge ${event.status}`}>
+                              {event.status.charAt(0).toUpperCase() + event.status.slice(1)}
+                            </span>
+                          )}
+                          {event.isSeminar && (
+                            <span className="event-type-badge seminar">Seminar</span>
+                          )}
+                        </div>
+                      )}
                       {event.status === "declined" && event.decline_reason && (
                         <span className="status-detail">
                           Reason: {event.decline_reason}
@@ -91,20 +138,16 @@ function EventsTable({
                   </td>
                 )}
 
-                <td>
-                  <div className="participant-details">
-                    <strong>Department</strong>
-                    <span>{event.department}</span>
-
-                    <strong>Major/Program</strong>
-                    <span>{event.majorProgram}</span>
-
-                    <strong>Year Level</strong>
-                    <span>{event.yearLevel}</span>
-                  </div>
+                <td className="cell-center">
+                  <EligibleParticipantsCell
+                    event={event}
+                    isPinned={pinnedPopoverKey === `programs-${event.id}`}
+                    onTogglePin={() => togglePin(`programs-${event.id}`)}
+                    onClosePin={closePin}
+                  />
                 </td>
 
-                <td>
+                <td className="cell-center">
                   <div className="date-time">
                     <strong>{event.date}</strong>
                     <span>
@@ -115,42 +158,48 @@ function EventsTable({
                   </div>
                 </td>
 
-                <td>{event.location}</td>
+                <td className="cell-center">{event.location}</td>
 
-                <td>
-                  <button
-                    type="button"
-                    className="pdf-btn"
-                    onClick={() => onViewPDF(event.letterOfApproval)}
-                  >
-                    <FontAwesomeIcon icon={faFilePdf} />
-                    <span>View PDF</span>
-                  </button>
+                <td className="cell-center">
+                  <PdfPreviewCell
+                    eventId={event.id}
+                    docType="letter_of_approval"
+                    label="Letter of Approval"
+                    fileName={event.letterOfApproval}
+                    isPinned={pinnedPopoverKey === `approval-${event.id}`}
+                    onTogglePin={() => togglePin(`approval-${event.id}`)}
+                    onClosePin={closePin}
+                  />
                 </td>
 
-                <td>
-                  <button
-                    type="button"
-                    className="pdf-btn"
-                    onClick={() => onViewPDF(event.certificateTemplate)}
-                  >
-                    <FontAwesomeIcon icon={faFilePdf} />
-                    <span>View PDF</span>
-                  </button>
+                <td className="cell-center">
+                  {event.isSeminar ? (
+                    <PdfPreviewCell
+                      eventId={event.id}
+                      docType="certificate_template"
+                      label="Certificate Template"
+                      fileName={event.certificateTemplate}
+                      isPinned={pinnedPopoverKey === `certificate-${event.id}`}
+                      onTogglePin={() => togglePin(`certificate-${event.id}`)}
+                      onClosePin={closePin}
+                    />
+                  ) : (
+                    <span className="pdf-no-certificate">No certificate</span>
+                  )}
                 </td>
 
                 {(isSystemAdmin || isEventAdmin) && (
-                  <td>
+                  <td className="cell-center">
                     <div className="event-actions">
                       {!isEventAdmin && event.status !== "deleted" && (
                         <button
                           type="button"
-                          className="view-btn"
+                          className="view-btn action-stack-btn"
                           aria-label="View Event"
                           title="View Event"
                           onClick={() => onViewEvent(event)}
                         >
-                          <FontAwesomeIcon icon={faEye} />
+                          <span>View</span>
                         </button>
                       )}
 
@@ -158,7 +207,7 @@ function EventsTable({
                         <>
                           <button
                             type="button"
-                            className="approve-btn review-action-btn"
+                            className="approve-btn review-action-btn action-stack-btn"
                             aria-label="Approve Event"
                             title="Approve Event"
                             onClick={() => onApprove(event.id)}
@@ -169,7 +218,7 @@ function EventsTable({
 
                           <button
                             type="button"
-                            className="delete-btn review-action-btn"
+                            className="delete-btn review-action-btn action-stack-btn"
                             aria-label="Decline Event"
                             title="Decline Event"
                             onClick={() => onDeclineClick(event)}
@@ -186,22 +235,24 @@ function EventsTable({
                             <>
                               <button
                                 type="button"
-                                className="view-btn"
+                                className="view-btn action-stack-btn"
                                 aria-label="Edit Event"
                                 title="Edit Event"
                                 onClick={() => onEditEvent(event)}
                               >
                                 <FontAwesomeIcon icon={faPenToSquare} />
+                                <span>Edit</span>
                               </button>
 
                               <button
                                 type="button"
-                                className="delete-btn"
+                                className="delete-btn action-stack-btn"
                                 aria-label="Delete Event"
                                 title="Delete Event"
                                 onClick={() => onDelete(event.id)}
                               >
                                 <FontAwesomeIcon icon={faTrash} />
+                                <span>Delete</span>
                               </button>
                             </>
                           )}
@@ -209,12 +260,12 @@ function EventsTable({
                           {event.status === "approved" && (
                             <button
                               type="button"
-                              className="view-btn"
+                              className="view-btn action-stack-btn"
                               aria-label="View Event"
                               title="View Event"
                               onClick={() => onViewEvent(event)}
                             >
-                              <FontAwesomeIcon icon={faEye} />
+                              <span>View</span>
                             </button>
                           )}
                         </>

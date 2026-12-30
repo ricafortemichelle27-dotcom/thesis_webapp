@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PDFDocument, PDFTextField, StandardFonts, rgb } from "pdf-lib";
+import { downloadCloudinaryRawPdf } from "../../utils/cloudinary.js";
 
 const BACKEND_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UPLOADS_ROOT = path.resolve(BACKEND_ROOT, "uploads");
@@ -36,6 +37,12 @@ export async function loadCertificateTemplateBytes(certificateTemplate) {
     if (/^https?:\/\//i.test(rawTemplate)) {
         const response = await fetch(rawTemplate);
         if (!response.ok) {
+            if (
+                (response.status === 401 || response.status === 403) &&
+                /^https?:\/\/res\.cloudinary\.com\//i.test(rawTemplate)
+            ) {
+                return downloadCloudinaryRawPdf(rawTemplate);
+            }
             throw new Error(`Unable to download certificate template (${response.status}).`);
         }
         const buffer = Buffer.from(await response.arrayBuffer());

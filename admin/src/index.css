@@ -18,6 +18,10 @@
     --shadow-card: 0 8px 24px rgba(64, 20, 31, 0.06);
 }
 
+html {
+    scrollbar-gutter: stable;
+}
+
 html,
 body,
 #root {

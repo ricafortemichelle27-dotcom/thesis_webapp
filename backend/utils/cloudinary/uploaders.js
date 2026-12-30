@@ -72,6 +72,45 @@ export const deleteCloudinaryAsset = async (publicId, resourceType = "raw") => {
     }
 };
 
+/** Download a Cloudinary raw PDF using a short-lived signed URL when public delivery returns 401/403. */
+export const downloadCloudinaryRawPdf = async (fileUrl) => {
+    if (!hasCloudinaryCredentials()) {
+        throw new Error("Cloudinary credentials are missing.");
+    }
+
+    configureCloudinary();
+
+    const parsed = new URL(fileUrl);
+    if (parsed.hostname !== "res.cloudinary.com") {
+        throw new Error("URL is not a Cloudinary asset.");
+    }
+
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const escapedCloud = String(cloudName).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = parsed.pathname.match(new RegExp(`^/${escapedCloud}/raw/upload/(?:v\\d+/)?(.+)$`));
+    if (!match) {
+        throw new Error("Unsupported Cloudinary raw PDF URL format.");
+    }
+
+    const publicId = decodeURIComponent(match[1]);
+    const signedUrl = cloudinary.utils.private_download_url(publicId, "", {
+        resource_type: "raw",
+        type: "upload",
+        expires_at: Math.floor(Date.now() / 1000) + 120,
+    });
+
+    const response = await fetch(signedUrl);
+    if (!response.ok) {
+        throw new Error(`Unable to download Cloudinary PDF (${response.status}).`);
+    }
+
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (buffer.length === 0) {
+        throw new Error("Downloaded Cloudinary PDF is empty.");
+    }
+    return buffer;
+};
+
 /** Upload an image buffer to Cloudinary, falling back to local storage on failure. */
 export const uploadImageToCloudinary = async (file, folder) => {
     try {
