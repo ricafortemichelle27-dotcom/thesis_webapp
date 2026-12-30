@@ -1,10 +1,10 @@
 import {
-    faCertificate,
     faCircleCheck,
     faCloudArrowUp,
     faFilePdf,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCertificate } from "../../../../utils/icons.js";
 import {
     formatUploadedSubtext,
     getUploadedDisplayName,
