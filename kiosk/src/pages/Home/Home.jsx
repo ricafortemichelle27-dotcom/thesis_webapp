@@ -3,13 +3,12 @@ import { useNavigate } from "react-router-dom";
 
 import Header from "../../components/Header/Header.jsx";
 import HamburgerMenu from "../../components/HamburgerMenu/HamburgerMenu.jsx";
-import BottomNavigation from "../../components/BottomNavigation/BottomNavigation.jsx";
 import backgroundImage from "../../assets/images/background_all.jpg";
 import { isPublished } from "./utils/homeMappers.js";
 import { useKioskHomeData } from "./hooks/useKioskHomeData.js";
 import TodaysEventsSection from "./components/TodaysEventsSection.jsx";
-import CampusHighlightsSection from "./components/CampusHighlightsSection.jsx";
-import SchoolUpdatesSection from "./components/SchoolUpdatesSection.jsx";
+import EventsShelfSection from "./components/EventsShelfSection.jsx";
+import MissionVisionSection from "./components/MissionVisionSection.jsx";
 
 import "./Home.css";
 
@@ -17,22 +16,12 @@ function Home() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const {
-    todaysEvents,
-    visibleHighlights,
-    visibleUpdates,
-    safeHighlightIndex,
-    currentHighlight,
-    videoRef,
-    setActiveHighlight,
-    showPreviousHighlight,
-    showNextHighlight,
-  } = useKioskHomeData();
+  const { happeningNowEvent, slidableEvents, todayDate } = useKioskHomeData();
 
   const toggleMenu = () => setMenuOpen((previous) => !previous);
   const closeMenu = () => setMenuOpen(false);
 
-  const openEventAccess = (event) => {
+  const openEventDetails = (event) => {
     if (!event?.id || event.temporary === true || !isPublished(event)) {
       return;
     }
@@ -64,26 +53,20 @@ function Home() {
           </section>
 
           <TodaysEventsSection
-            todaysEvents={todaysEvents}
-            onOpenEventAccess={openEventAccess}
+            happeningNowEvent={happeningNowEvent}
+            onOpenEvent={openEventDetails}
           />
 
-          <CampusHighlightsSection
-            visibleHighlights={visibleHighlights}
-            safeHighlightIndex={safeHighlightIndex}
-            currentHighlight={currentHighlight}
-            videoRef={videoRef}
-            onPrevious={showPreviousHighlight}
-            onNext={showNextHighlight}
-            onSelectIndex={setActiveHighlight}
+          <EventsShelfSection
+            events={slidableEvents}
+            todayDate={todayDate}
+            onOpenEvent={openEventDetails}
           />
 
-          <SchoolUpdatesSection visibleUpdates={visibleUpdates} />
+          <MissionVisionSection />
 
           <div className="home-bottom-space" />
         </main>
-
-        <BottomNavigation activePage="home" />
       </div>
 
       <HamburgerMenu isOpen={menuOpen} onClose={closeMenu} />

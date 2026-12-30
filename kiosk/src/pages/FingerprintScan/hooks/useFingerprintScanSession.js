@@ -77,7 +77,7 @@ export function useFingerprintScanSession() {
         } catch (error) {
             if (error?.name === "AbortError") return;
             if (error?.status === 404 && scanStateRef.current === "ready") {
-                navigate("/events", { replace: true });
+                navigate("/", { replace: true });
             }
         }
     });

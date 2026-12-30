@@ -203,8 +203,8 @@ export default function EventDetails() {
           <button
             type="button"
             className="event-details-back-button"
-            aria-label="Back to events"
-            onClick={() => navigate("/events")}
+            aria-label="Back to home"
+            onClick={() => navigate("/")}
           >
             <i className="fa-solid fa-arrow-left" />
           </button>
@@ -229,13 +229,13 @@ export default function EventDetails() {
             <section className="event-details-card event-details-empty">
               <i className="fa-regular fa-calendar-xmark" />
               <h1>Event information unavailable</h1>
-              <p>Please select an event from the Events page.</p>
+              <p>Please select an event from the Home page.</p>
               <button
                 type="button"
                 className="event-details-primary-button"
-                onClick={() => navigate("/events")}
+                onClick={() => navigate("/")}
               >
-                Browse Events
+                Back to Home
               </button>
             </section>
           </main>

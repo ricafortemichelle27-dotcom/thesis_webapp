@@ -32,7 +32,7 @@ export function useEventDetailsData() {
     } catch (error) {
       if (error?.name === "AbortError") return;
       if (error?.status === 404) {
-        navigate("/events", { replace: true });
+        navigate("/", { replace: true });
       }
     }
   });

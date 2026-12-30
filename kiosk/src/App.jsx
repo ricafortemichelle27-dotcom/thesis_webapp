@@ -1,11 +1,10 @@
 import { useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import KioskRouteTransition from "./components/RouteTransition/KioskRouteTransition.jsx";
 import BackgroundAttendanceOverlay from "./components/BackgroundAttendance/BackgroundAttendanceOverlay.jsx";
 import { useDesktopWindowControls } from "./hooks/useDesktopWindowControls.js";
 
 import Home from "./pages/Home/Home.jsx";
-import Events from "./pages/Events/Events.jsx";
 import Registration from "./pages/Registration/Registration.jsx";
 import AboutKiosk from "./pages/AboutKiosk/AboutKiosk.jsx";
 import EventDetails from "./pages/EventDetails/EventDetails.jsx";
@@ -38,7 +37,7 @@ function App() {
                 renderRoutes={(routeLocation) => (
                     <Routes location={routeLocation}>
                         <Route path="/" element={<Home />} />
-                        <Route path="/events" element={<Events />} />
+                        <Route path="/events" element={<Navigate to="/" replace />} />
                         <Route path="/registration" element={<Registration />} />
                         <Route path="/data-privacy" element={<DataPrivacy />} />
                         <Route path="/about-kiosk" element={<AboutKiosk />} />

@@ -1,75 +1,68 @@
 import { getHomeEventImage, getHomeEventTime } from "../utils/homeMappers.js";
 
 /**
- * Displays today's approved events on the kiosk home screen.
+ * Displays the currently live "Happening Now" event at the top of the kiosk Home screen.
  */
-function TodaysEventsSection({ todaysEvents, onOpenEventAccess }) {
+function TodaysEventsSection({ happeningNowEvent, onOpenEvent }) {
+  const image = happeningNowEvent ? getHomeEventImage(happeningNowEvent) : "";
+  const time = happeningNowEvent ? getHomeEventTime(happeningNowEvent) : "";
+
   return (
     <section className="home-section today-section">
       <div className="home-section-heading">
         <span className="section-accent" />
-        <h2>TODAY'S EVENT</h2>
+        <h2>HAPPENING NOW</h2>
       </div>
 
-      {todaysEvents.length > 0 ? (
-        <div className="today-events-list">
-          {todaysEvents.map((event) => {
-            const image = getHomeEventImage(event);
-            const time = getHomeEventTime(event);
+      {happeningNowEvent ? (
+        <button
+          type="button"
+          className="today-event-card"
+          onClick={() => onOpenEvent(happeningNowEvent)}
+        >
+          {image ? (
+            <img
+              className="today-event-background-image"
+              src={image}
+              alt={happeningNowEvent.name || happeningNowEvent.title || "Happening Now Event"}
+            />
+          ) : (
+            <div className="today-event-image-placeholder">
+              <i className="fa-regular fa-calendar-check" />
+            </div>
+          )}
 
-            return (
-              <button
-                key={event.id}
-                type="button"
-                className="today-event-card"
-                onClick={() => onOpenEventAccess(event)}
-              >
-                {image ? (
-                  <img
-                    className="today-event-background-image"
-                    src={image}
-                    alt=""
-                  />
-                ) : (
-                  <div className="today-event-image-placeholder">
-                    <i className="fa-regular fa-calendar-check" />
-                  </div>
-                )}
+          <div className="today-event-gradient" />
 
-                <div className="today-event-gradient" />
+          <div className="today-event-badge is-live">
+            <span className="happening-now-dot" aria-hidden="true" />
+            <span>Happening Now</span>
+          </div>
 
-                <div className="today-event-badge">
-                  <i className="fa-regular fa-calendar-check" />
-                  <span>Today's Event</span>
+          <div className="today-event-arrow">
+            <i className="fa-solid fa-chevron-right" />
+          </div>
+
+          <div className="today-event-overlay-information">
+            <h3>{happeningNowEvent.name || happeningNowEvent.title || "School Event"}</h3>
+
+            <div className="today-event-overlay-meta">
+              {(happeningNowEvent.venue || happeningNowEvent.location) && (
+                <div>
+                  <i className="fa-solid fa-location-dot" />
+                  <span>{happeningNowEvent.venue || happeningNowEvent.location}</span>
                 </div>
+              )}
 
-                <div className="today-event-arrow">
-                  <i className="fa-solid fa-chevron-right" />
+              {time && (
+                <div>
+                  <i className="fa-regular fa-clock" />
+                  <span>{time}</span>
                 </div>
-
-                <div className="today-event-overlay-information">
-                  <h3>{event.name || event.title || "School Event"}</h3>
-
-                  <div className="today-event-overlay-meta">
-                    {(event.venue || event.location) && (
-                      <div>
-                        <i className="fa-solid fa-location-dot" />
-                        <span>{event.venue || event.location}</span>
-                      </div>
-                    )}
-
-                    {time && (
-                      <div>
-                        <i className="fa-regular fa-clock" />
-                        <span>{time}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+              )}
+            </div>
+          </div>
+        </button>
       ) : (
         <div className="today-event-empty" role="status">
           <div className="today-empty-icon">
@@ -77,12 +70,8 @@ function TodaysEventsSection({ todaysEvents, onOpenEventAccess }) {
           </div>
 
           <div className="today-empty-information">
-            <h3>No Event Available Today</h3>
-            <p>
-              Today's scheduled school event will
-              appear here once published by the
-              Event Admin.
-            </p>
+            <h3>No Event Happening Right Now</h3>
+            <p>Browse the events below to explore upcoming campus activities.</p>
           </div>
         </div>
       )}

@@ -28,7 +28,7 @@ export function useEventAccess() {
     } catch (error) {
       if (error?.name === "AbortError") return;
       if (error?.status === 404) {
-        navigate("/events", { replace: true });
+        navigate("/", { replace: true });
       }
     }
   });
@@ -88,7 +88,7 @@ export function useEventAccess() {
       ? "Late check-in: scan your fingerprint"
       : "Attendance is currently unavailable";
 
-  const goBack = () => navigate("/events");
+  const goBack = () => navigate("/");
 
   const handleAttendanceIn = () => {
     if (!schedule.attendanceOpen || !event || !eventId) return;
