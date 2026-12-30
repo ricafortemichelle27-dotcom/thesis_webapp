@@ -1114,17 +1114,11 @@
 }
 
 .pdf-popover-body {
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.pdf-popover-frame {
-    width: 100%;
-    height: 265px;
+    height: 290px;
     border: 1px solid #efe5e8;
     border-radius: 8px;
-    background: #faf6f7;
-    display: block;
+    background: #f5f2f3;
+    overflow: hidden;
 }
  
 /* =========================================================

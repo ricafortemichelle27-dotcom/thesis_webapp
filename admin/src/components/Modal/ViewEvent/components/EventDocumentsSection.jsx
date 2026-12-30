@@ -1,4 +1,5 @@
 import { apiUrl } from "../../../../utils/api.js";
+import PdfCanvasViewer from "../../../PdfViewer/PdfCanvasViewer.jsx";
 import { getFileUrl } from "../utils/eventViewFormatters.js";
 
 /** Preview uploaded Letter of Approval and Certificate Template PDFs side by side. */
@@ -61,11 +62,9 @@ function EventDocumentsSection({ event }) {
                         </div>
 
                         {doc.url ? (
-                            <iframe
-                                title={doc.title}
-                                src={doc.url}
-                                className="view-event-pdf-preview"
-                            />
+                            <div className="view-event-pdf-preview">
+                                <PdfCanvasViewer url={doc.url} />
+                            </div>
                         ) : (
                             <div className="view-event-pdf-empty">{doc.emptyText}</div>
                         )}

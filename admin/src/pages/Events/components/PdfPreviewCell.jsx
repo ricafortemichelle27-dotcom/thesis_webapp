@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { FontAwesomeIcon, faFilePdf } from "../../../utils/icons.js";
 import { apiBaseUrl, apiUrl } from "../../../utils/api.js";
+import PdfCanvasViewer from "../../../components/PdfViewer/PdfCanvasViewer.jsx";
+import PdfLightboxModal from "../../../components/PdfViewer/PdfLightboxModal.jsx";
 
 function resolvePdfUrl(eventId, docType, fileName) {
   if (!fileName || fileName === "—") {
@@ -29,9 +31,10 @@ function getDisplayFileName(fileName, fallback) {
 }
 
 /**
- * Interactive View PDF cell matching EligibleParticipantsCell:
- * - Hover opens a slow, smooth inline PDF preview and closes on mouse leave
- * - Click opens/pins the preview until dismissed (click again, ×, outside click, or Esc)
+ * Interactive View PDF cell with native pdf.js canvas rendering:
+ * - Hover opens a slow, smooth inline PDF page preview and closes on mouse leave
+ * - Click pins the preview until dismissed (click again, ×, outside click, or Esc)
+ * - Expand opens a full-screen native lightbox viewer (no browser iframe chrome)
  */
 function PdfPreviewCell({
   eventId,
@@ -44,9 +47,10 @@ function PdfPreviewCell({
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
+  const [pageCount, setPageCount] = useState(null);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const fileUrl = resolvePdfUrl(eventId, docType, fileName);
-  const previewUrl = fileUrl ? `${fileUrl}#toolbar=0&navpanes=0&view=FitH` : "";
   const displayName = getDisplayFileName(fileName, label);
   const isOpen = isHovered || isPinned;
 
@@ -59,6 +63,8 @@ function PdfPreviewCell({
   if (!fileUrl) {
     return <span className="pdf-empty-dash">—</span>;
   }
+
+  const pageMeta = pageCount ? ` • ${pageCount} page${pageCount === 1 ? "" : "s"}` : "";
 
   return (
     <div
@@ -90,6 +96,7 @@ function PdfPreviewCell({
             <strong>{label}</strong>
             <span className="pdf-popover-filename" title={displayName}>
               {displayName}
+              {pageMeta}
             </span>
           </div>
 
@@ -97,9 +104,13 @@ function PdfPreviewCell({
             <button
               type="button"
               className="pdf-popover-open-btn"
-              onClick={() => window.open(fileUrl, "_blank", "noopener,noreferrer")}
+              onClick={() => {
+                setIsHovered(false);
+                onClosePin();
+                setIsLightboxOpen(true);
+              }}
             >
-              Open
+              Expand
             </button>
             {isPinned && (
               <button
@@ -116,14 +127,21 @@ function PdfPreviewCell({
 
         <div className="pdf-popover-body">
           {hasOpened && (
-            <iframe
-              title={`${label} preview`}
-              src={previewUrl}
-              className="pdf-popover-frame"
+            <PdfCanvasViewer
+              url={fileUrl}
+              onDocumentInfo={({ numPages }) => setPageCount(numPages)}
             />
           )}
         </div>
       </div>
+
+      <PdfLightboxModal
+        isOpen={isLightboxOpen}
+        title={label}
+        fileName={displayName}
+        url={fileUrl}
+        onClose={() => setIsLightboxOpen(false)}
+      />
     </div>
   );
 }
