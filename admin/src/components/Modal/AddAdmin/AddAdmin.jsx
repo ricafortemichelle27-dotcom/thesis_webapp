@@ -38,7 +38,7 @@ function AddAdmin({ onClose, onSubmit }) {
   };
 
   return (
-    <div className="add-admin-overlay">
+    <div className="add-admin-overlay" role="dialog" aria-modal="true">
       <div className="add-admin-modal">
         <div className="add-admin-header">
           <div>

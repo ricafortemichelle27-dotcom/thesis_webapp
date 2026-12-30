@@ -3,7 +3,12 @@
  */
 function UsersModalShell({ title, subtitle, onClose, children }) {
   return (
-    <div className="users-modal-overlay" onClick={onClose}>
+    <div
+      className="users-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
       <div className="users-modal" onClick={(e) => e.stopPropagation()}>
         <div className="users-modal-header">
           <div>

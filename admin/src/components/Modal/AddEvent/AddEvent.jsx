@@ -360,6 +360,8 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
     return (
         <div
             className="add-event-overlay"
+            role="dialog"
+            aria-modal="true"
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) {
                     handleClose();

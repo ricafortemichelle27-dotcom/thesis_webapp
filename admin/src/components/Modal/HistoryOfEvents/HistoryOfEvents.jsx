@@ -35,7 +35,12 @@ function History({ isOpen, onClose, events = [], isSystemAdmin = false }) {
     }
 
     return (
-        <div className="history-backdrop" onClick={onClose}>
+        <div
+            className="history-backdrop"
+            role="dialog"
+            aria-modal="true"
+            onClick={onClose}
+        >
             <div className="history-modal" onClick={(event) => event.stopPropagation()}>
                 <div className="history-header">
                     <div className="history-header-left">
