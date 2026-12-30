@@ -24,13 +24,9 @@ function ViewEventModal({
     const [photoboothEnd, setPhotoboothEnd] = useState(
         (event?.photobooth_end || "").slice(0, 5)
     );
-    const [kioskThemeMode, setKioskThemeMode] = useState(
-        event?.kiosk_theme_mode || "wis"
-    );
     const [backgroundDisplayPhoto, setBackgroundDisplayPhoto] = useState(
         event?.background_display_photo || null
     );
-    const [eventLogo, setEventLogo] = useState(event?.event_logo || null);
     const [eventDescription, setEventDescription] = useState(
         event?.event_description || ""
     );
@@ -64,10 +60,12 @@ function ViewEventModal({
             if (!onSaveKioskSettings) throw new Error("Event saving is unavailable.");
             const form = new FormData();
             form.append("event_description", eventDescription);
-            form.append("kiosk_theme_mode", kioskThemeMode);
+            form.append(
+                "kiosk_theme_mode",
+                event?.kiosk_theme_mode === "custom" ? "custom" : "wis"
+            );
             form.append("photobooth_start", photoboothAvailable ? photoboothStart : "");
             form.append("photobooth_end", photoboothAvailable ? photoboothEnd : "");
-            if (eventLogo instanceof File) form.append("event_logo", eventLogo);
             if (backgroundDisplayPhoto instanceof File) {
                 form.append("background_display_photo", backgroundDisplayPhoto);
             }
@@ -194,10 +192,6 @@ function ViewEventModal({
                     {isEventAdmin && isApproved && (
                         <KioskSettingsSection
                             isSaving={isSaving}
-                            kioskThemeMode={kioskThemeMode}
-                            setKioskThemeMode={setKioskThemeMode}
-                            eventLogo={eventLogo}
-                            setEventLogo={setEventLogo}
                             backgroundDisplayPhoto={backgroundDisplayPhoto}
                             setBackgroundDisplayPhoto={setBackgroundDisplayPhoto}
                             eventDescription={eventDescription}

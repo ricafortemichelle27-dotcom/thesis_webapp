@@ -1,13 +1,9 @@
 import ImagePreview from "./ImagePreview.jsx";
 import SpeakerModal from "./SpeakerModal.jsx";
 
-/** Kiosk showcase content editor: event info, event picture, speakers, theme, and photobooth schedule. */
+/** Kiosk showcase content editor: event info, event picture, speakers, and photobooth schedule. */
 function KioskSettingsSection({
     isSaving,
-    kioskThemeMode,
-    setKioskThemeMode,
-    eventLogo,
-    setEventLogo,
     backgroundDisplayPhoto,
     setBackgroundDisplayPhoto,
     eventDescription,
@@ -58,65 +54,41 @@ function KioskSettingsSection({
 
                 <div className="kiosk-settings-group">
                     <div className="kiosk-settings-title">
-                        <span>Event Picture & Logo</span>
+                        <span>Event Picture</span>
                         <small>
-                            Upload the main picture for the event showcase and an optional
-                            event logo.
+                            Upload the main picture displayed on the kiosk event showcase
+                            and pictures pages.
                         </small>
                     </div>
 
                     <div className="kiosk-logo-upload">
-                        <div className="kiosk-upload-grid">
-                            <label className="kiosk-upload-field">
-                                <span>Event Picture (Cover / Banner Photo)</span>
-                                <small>
-                                    Main picture displayed on the kiosk event showcase and
-                                    pictures pages.
+                        <label className="kiosk-upload-field">
+                            <span>Event Picture (Cover / Banner Photo)</span>
+                            <small>
+                                Main picture displayed on the kiosk event showcase and
+                                pictures pages.
+                            </small>
+
+                            <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(e) =>
+                                    setBackgroundDisplayPhoto(
+                                        e.target.files?.[0] || null
+                                    )
+                                }
+                            />
+
+                            <ImagePreview
+                                value={backgroundDisplayPhoto}
+                                label="Event picture preview"
+                            />
+                            {backgroundDisplayPhoto && (
+                                <small className="kiosk-file-name">
+                                    {backgroundDisplayPhoto.name || "Saved event picture"}
                                 </small>
-
-                                <input
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) =>
-                                        setBackgroundDisplayPhoto(
-                                            e.target.files?.[0] || null
-                                        )
-                                    }
-                                />
-
-                                <ImagePreview
-                                    value={backgroundDisplayPhoto}
-                                    label="Event picture preview"
-                                />
-                                {backgroundDisplayPhoto && (
-                                    <small className="kiosk-file-name">
-                                        {backgroundDisplayPhoto.name || "Saved event picture"}
-                                    </small>
-                                )}
-                            </label>
-
-                            <label className="kiosk-upload-field">
-                                <span>Event Logo (Optional)</span>
-                                <small>
-                                    Optional logo shown alongside the event picture.
-                                </small>
-
-                                <input
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) =>
-                                        setEventLogo(e.target.files?.[0] || null)
-                                    }
-                                />
-
-                                <ImagePreview value={eventLogo} label="Event logo preview" />
-                                {eventLogo && (
-                                    <small className="kiosk-file-name">
-                                        {eventLogo.name || "Saved event logo"}
-                                    </small>
-                                )}
-                            </label>
-                        </div>
+                            )}
+                        </label>
                     </div>
                 </div>
 
@@ -202,48 +174,6 @@ function KioskSettingsSection({
                     >
                         + Add Event Speaker
                     </button>
-                </div>
-
-                <div className="kiosk-settings-group">
-                    <div className="kiosk-settings-title">
-                        <span>Event Page Theme</span>
-                        <small>
-                            Choose whether the event page will retain the WIS theme or use a
-                            customized event theme.
-                        </small>
-                    </div>
-
-                    <div className="kiosk-theme-options">
-                        <label className="kiosk-theme-option">
-                            <input
-                                type="radio"
-                                name="kioskThemeMode"
-                                value="wis"
-                                checked={kioskThemeMode === "wis"}
-                                onChange={() => setKioskThemeMode("wis")}
-                            />
-                            <span>
-                                <strong>Retain WIS Theme</strong>
-                                <small>Use the existing WIS theme for this event.</small>
-                            </span>
-                        </label>
-
-                        <label className="kiosk-theme-option">
-                            <input
-                                type="radio"
-                                name="kioskThemeMode"
-                                value="custom"
-                                checked={kioskThemeMode === "custom"}
-                                onChange={() => setKioskThemeMode("custom")}
-                            />
-                            <span>
-                                <strong>Customize Event Theme</strong>
-                                <small>
-                                    Highlight your uploaded event picture as the theme.
-                                </small>
-                            </span>
-                        </label>
-                    </div>
                 </div>
 
                 <div className="kiosk-settings-group">
