@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -122,6 +123,51 @@ internal static class WinBioCapture
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LASTINPUTINFO
+    {
+        public uint cbSize;
+        public uint dwTime;
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+
+    private static bool IsKioskProcessWindow(IntPtr hWnd)
+    {
+        if (hWnd == IntPtr.Zero) return false;
+        try
+        {
+            uint pid;
+            GetWindowThreadProcessId(hWnd, out pid);
+            if (pid == 0) return false;
+            using (var proc = Process.GetProcessById((int)pid))
+            {
+                string name = proc.ProcessName;
+                return name.Equals("wis-kiosk", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("WinBioCapture", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("msedge", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("chrome", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static long GetIdleMilliseconds()
+    {
+        var lii = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO)) };
+        if (!GetLastInputInfo(ref lii)) return 0;
+        unchecked
+        {
+            uint elapsed = (uint)Environment.TickCount - lii.dwTime;
+            return elapsed;
+        }
+    }
+
     private static void ForceForeground(IntPtr hWnd)
     {
         if (hWnd == IntPtr.Zero) return;
@@ -159,13 +205,15 @@ internal static class WinBioCapture
     private sealed class HiddenFocusForm : Form
     {
         private readonly System.Windows.Forms.Timer focusRetryTimer;
+        private readonly bool identify;
         private readonly Action startWorker;
         private int focusAttempts;
         private bool workerStarted;
         private bool allowClose;
 
-        public HiddenFocusForm(Action startWorker)
+        public HiddenFocusForm(bool identify, Action startWorker)
         {
+            this.identify = identify;
             this.startWorker = startWorker;
 
             FormBorderStyle = FormBorderStyle.None;
@@ -178,11 +226,26 @@ internal static class WinBioCapture
             Opacity = 0.01;
             TopMost = true;
 
-            focusRetryTimer = new System.Windows.Forms.Timer { Interval = 150 };
+            focusRetryTimer = new System.Windows.Forms.Timer { Interval = identify ? 500 : 150 };
             focusRetryTimer.Tick += (s, e) =>
             {
+                if (IsDisposed || !IsHandleCreated)
+                {
+                    focusRetryTimer.Stop();
+                    return;
+                }
+                if (identify)
+                {
+                    IntPtr fg = GetForegroundWindow();
+                    if (fg != Handle && IsKioskProcessWindow(fg) && GetIdleMilliseconds() >= 800)
+                    {
+                        ForceForeground(Handle);
+                        Activate();
+                    }
+                    return;
+                }
                 focusAttempts++;
-                if (IsDisposed || !IsHandleCreated || GetForegroundWindow() == Handle || focusAttempts >= 3)
+                if (GetForegroundWindow() == Handle || focusAttempts >= 3)
                 {
                     focusRetryTimer.Stop();
                     return;
@@ -223,9 +286,12 @@ internal static class WinBioCapture
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            ForceForeground(Handle);
-            Activate();
-            if (GetForegroundWindow() != Handle)
+            if (!identify || IsKioskProcessWindow(GetForegroundWindow()))
+            {
+                ForceForeground(Handle);
+                Activate();
+            }
+            if (identify || GetForegroundWindow() != Handle)
             {
                 focusRetryTimer.Start();
             }
@@ -667,12 +733,13 @@ internal static class WinBioCapture
             if (CancelRequested) return 2;
 
             previousForeground = GetForegroundWindow();
+            bool shouldRestoreFocus = false;
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
             HiddenFocusForm form = null;
-            form = new HiddenFocusForm(() =>
+            form = new HiddenFocusForm(identify, () =>
             {
                 var worker = new Thread(() =>
                 {
@@ -695,6 +762,8 @@ internal static class WinBioCapture
                     finally
                     {
                         try { Console.OpenStandardError().Flush(); } catch { }
+                        shouldRestoreFocus = form != null && !form.IsDisposed && form.IsHandleCreated
+                            && GetForegroundWindow() == form.Handle;
                         form.CloseFromWorker();
                     }
                 });
@@ -705,6 +774,12 @@ internal static class WinBioCapture
             ActiveForm = form;
             Application.Run(form);
             ActiveForm = null;
+
+            if (previousForeground != IntPtr.Zero && (shouldRestoreFocus || GetForegroundWindow() == IntPtr.Zero))
+            {
+                ForceForeground(previousForeground);
+                previousForeground = IntPtr.Zero;
+            }
 
             return CancelRequested && exitCode == 1 ? 2 : exitCode;
         }
@@ -722,7 +797,7 @@ internal static class WinBioCapture
             {
                 try { WinBioCloseSession(session); } catch { }
             }
-            if (previousForeground != IntPtr.Zero)
+            if (previousForeground != IntPtr.Zero && GetForegroundWindow() == IntPtr.Zero)
             {
                 ForceForeground(previousForeground);
             }

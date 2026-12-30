@@ -37,10 +37,14 @@ export function cancelKioskEnrollment(sessionId) {
   });
 }
 
-export function startKioskAttendanceScan(eventId, attendanceMode) {
+export function startKioskAttendanceScan(eventId, attendanceMode, options = {}) {
+  const payload = { eventId: Number(eventId), attendanceMode };
+  if (options.background === true) {
+    payload.background = true;
+  }
   return requestBridge("/api/attendance-scans", {
     method: "POST",
-    body: JSON.stringify({ eventId: Number(eventId), attendanceMode }),
+    body: JSON.stringify(payload),
   });
 }
 

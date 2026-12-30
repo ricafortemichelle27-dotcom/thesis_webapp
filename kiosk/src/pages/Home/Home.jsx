@@ -38,7 +38,7 @@ function Home() {
     }
 
     closeMenu();
-    navigate(`/events/${event.id}/access`, {
+    navigate(`/events/${event.id}`, {
       state: { event },
     });
   };

@@ -8,6 +8,15 @@ import { nowISO } from './constants.js';
 import { getEvent } from './eventRepository.js';
 import { getStudent } from './studentRepository.js';
 
+/** Fetch the local attendance record for a student and event, if any. */
+export async function getAttendance(ctx, localStudentId, eventId) {
+    centralId(eventId);
+    return ctx.get(
+        'SELECT * FROM attendance WHERE local_student_id=? AND central_event_id=?',
+        [localStudentId, eventId],
+    );
+}
+
 /** Record local check-in or check-out attendance after checking cached student & event eligibility. */
 export async function recordAttendance(ctx, enqueue, localStudentId, eventId, direction, occurredAt = nowISO()) {
     centralId(eventId);

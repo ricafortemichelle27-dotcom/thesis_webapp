@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { fetchKioskEventById, normalizeKioskEvent } from "../../../utils/api.js";
+import { resolveBackgroundAttendanceMode } from "../../../utils/eventSchedule.js";
 import { useCoalescedTask, useLiveUpdates } from "../../../utils/liveUpdates.js";
 import {
   asArray,
@@ -78,6 +79,7 @@ export function useEventDetailsData() {
   );
 
   const { lateAttendanceOpen, attendanceOutOpen } = computeAttendanceWindows(event, now);
+  const attendancePhase = resolveBackgroundAttendanceMode(event, now);
 
   return {
     eventId,
@@ -89,5 +91,6 @@ export function useEventDetailsData() {
     gallery,
     lateAttendanceOpen,
     attendanceOutOpen,
+    attendancePhase,
   };
 }

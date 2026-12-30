@@ -53,7 +53,7 @@ function EventSideActionsPanel({
         className="event-details-side-attendance out"
         disabled={!attendanceOutOpen}
         aria-label="Attendance OUT"
-        title={attendanceOutOpen ? "Scan fingerprint for Attendance OUT" : "Available when the event ends"}
+        title={attendanceOutOpen ? "Scan fingerprint for Attendance OUT" : "Available 30 mins before the event ends"}
         onClick={() => onSideAttendance("out")}
       >
         <i className="fa-solid fa-right-from-bracket" />

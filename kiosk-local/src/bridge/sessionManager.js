@@ -100,6 +100,12 @@ export function createSessionManager() {
             if (session.subscribers.size > 0) {
                 session.lastPollAt = Date.now();
             }
+            if (session.background === true) {
+                if (session.subscribers.size === 0 && Date.now() - session.lastPollAt > 15 * 1000) {
+                    requestCancel(session);
+                }
+                return;
+            }
             if (Date.now() - session.updatedAt > 2 * 60 * 1000) requestCancel(session);
             else if (session.child && Date.now() - session.lastPollAt > 30 * 1000) requestCancel(session);
         }, 2000);
@@ -155,11 +161,25 @@ export function createSessionManager() {
         response.once('close', () => subscriber.cleanup());
     };
 
+    const preemptBackgroundSession = async () => {
+        const session = activeSessionId ? sessions.get(activeSessionId) : null;
+        if (!session || session.background !== true) return;
+        requestCancel(session);
+        const deadline = Date.now() + 3000;
+        while (Date.now() < deadline) {
+            if (activeSessionId !== session.id || TERMINAL_STATUSES.has(session.status)) {
+                return;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+    };
+
     return {
         hasActiveSession: () => Boolean(activeSessionId),
         clearActiveSession: (sessionId) => {
             if (activeSessionId === sessionId) activeSessionId = null;
         },
+        preemptBackgroundSession,
         getSession: (id) => sessions.get(id),
         cancelAllSessions: () => {
             for (const session of sessions.values()) {

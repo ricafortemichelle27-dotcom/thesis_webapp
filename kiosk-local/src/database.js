@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { studentProfile } from '../../shared/kiosk-sync-contract.mjs';
 import { validateLocalConfig } from './config.js';
 import { verifySchema, verifyServer } from './migrations.js';
-import { recordAttendance } from './database/attendanceRepository.js';
+import { getAttendance, recordAttendance } from './database/attendanceRepository.js';
 import { applySnapshot, acknowledge, bindBackend, cacheSelection, claimNext, enqueueOutbox, fail, retryConflict, syncStatus } from './database/syncRepository.js';
 import { getEvent } from './database/eventRepository.js';
 import {
@@ -193,6 +193,10 @@ export class KioskDatabase {
 
     async deleteFingerprint(templateId) {
         return deleteFingerprint(this.#ctx, templateId);
+    }
+
+    async getAttendance(localStudentId, eventId) {
+        return getAttendance(this.#ctx, localStudentId, eventId);
     }
 
     async recordAttendance(localStudentId, eventId, direction, occurredAt) {

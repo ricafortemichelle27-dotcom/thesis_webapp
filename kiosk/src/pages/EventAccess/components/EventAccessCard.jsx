@@ -179,7 +179,7 @@ function EventAccessCard({
               <small>
                 {checkoutOpen
                   ? "Scan your fingerprint to check out"
-                  : "Available automatically when the event ends"}
+                  : "Available 30 mins before the event ends"}
               </small>
             </span>
 

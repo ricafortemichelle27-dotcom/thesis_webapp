@@ -84,11 +84,98 @@
   transform: translateX(-3px);
 }
 
+.event-details-header-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
 .event-details-school-brand {
   display: flex;
   align-items: center;
   gap: 9px;
   margin-left: 12px;
+}
+
+.event-details-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(101, 11, 32, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #4f4346;
+}
+
+.event-details-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.event-details-live-pill.phase-in {
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.25);
+}
+
+.event-details-live-pill.phase-in .event-details-live-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6);
+  animation: kioskLivePulse 1.8s infinite;
+}
+
+.event-details-live-pill.phase-late {
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.25);
+}
+
+.event-details-live-pill.phase-late .event-details-live-dot {
+  background: #d97706;
+  box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.6);
+  animation: kioskLivePulse 1.8s infinite;
+}
+
+.event-details-live-pill.phase-out {
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+.event-details-live-pill.phase-out .event-details-live-dot {
+  background: #2563eb;
+  box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6);
+  animation: kioskLivePulse 1.8s infinite;
+}
+
+.event-details-live-pill.phase-mid {
+  color: #650b20;
+  border-color: rgba(101, 11, 32, 0.2);
+}
+
+.event-details-live-pill.phase-mid .event-details-live-dot {
+  background: #650b20;
+  animation: kioskLivePulse 2.2s infinite;
+}
+
+@keyframes kioskLivePulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
 }
 
 .event-details-school-logo {

@@ -47,6 +47,7 @@ export function createRequestHandler({ config, sessionManager, workflows }) {
         }
 
         if (request.method === 'POST' && path === '/api/enrollments') {
+            await sessionManager.preemptBackgroundSession();
             if (sessionManager.hasActiveSession()) {
                 sendJson(response, 409, { message: 'A fingerprint scan is already in progress on this kiosk.' }, origin);
                 return;
@@ -91,10 +92,6 @@ export function createRequestHandler({ config, sessionManager, workflows }) {
         }
 
         if (request.method === 'POST' && path === '/api/attendance-scans') {
-            if (sessionManager.hasActiveSession()) {
-                sendJson(response, 409, { message: 'A fingerprint scan is already in progress on this kiosk.' }, origin);
-                return;
-            }
             let body;
             try {
                 body = await readJson(request);
@@ -102,17 +99,23 @@ export function createRequestHandler({ config, sessionManager, workflows }) {
                 sendJson(response, error.statusCode || 400, { message: errorText(error) }, origin);
                 return;
             }
+            const allowedKeys = new Set(['attendanceMode', 'eventId', 'background']);
+            const bodyKeys = body && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body) : [];
+            const hasOnlyAllowedKeys = bodyKeys.every((key) => allowedKeys.has(key));
+            const validBackground = body?.background === undefined || typeof body.background === 'boolean';
             if (
                 !body ||
                 typeof body !== 'object' ||
                 Array.isArray(body) ||
-                Object.keys(body).sort().join(',') !== 'attendanceMode,eventId' ||
-                !['in', 'late-in', 'out'].includes(body.attendanceMode)
+                !hasOnlyAllowedKeys ||
+                !validBackground ||
+                body.eventId === undefined ||
+                !['in', 'late-in', 'out', 'mid-event'].includes(body.attendanceMode)
             ) {
                 sendJson(
                     response,
                     400,
-                    { message: 'Provide a valid eventId and attendanceMode (in, late-in, or out).' },
+                    { message: 'Provide a valid eventId and attendanceMode (in, late-in, out, or mid-event).' },
                     origin,
                 );
                 return;
@@ -124,11 +127,20 @@ export function createRequestHandler({ config, sessionManager, workflows }) {
                 sendJson(response, 400, { message: 'Provide a valid central event ID.' }, origin);
                 return;
             }
+            const isBackground = Boolean(body.background);
+            if (!isBackground) {
+                await sessionManager.preemptBackgroundSession();
+            }
+            if (sessionManager.hasActiveSession()) {
+                sendJson(response, 409, { message: 'A fingerprint scan is already in progress on this kiosk.' }, origin);
+                return;
+            }
             const session = sessionManager.startManagedSession(
                 {
                     kind: 'attendance',
                     eventId: validEventId,
                     attendanceMode: body.attendanceMode,
+                    background: isBackground,
                     totalScans: 1,
                 },
                 workflows.runAttendanceScan,

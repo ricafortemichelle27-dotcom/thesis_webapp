@@ -29,7 +29,19 @@ export default function EventDetails() {
     gallery,
     lateAttendanceOpen,
     attendanceOutOpen,
+    attendancePhase,
   } = useEventDetailsData();
+
+  const statusPillMeta =
+    attendancePhase === "in"
+      ? { className: "phase-in", label: "Attendance IN Active" }
+      : attendancePhase === "late-in"
+        ? { className: "phase-late", label: "Late IN Active" }
+        : attendancePhase === "out"
+          ? { className: "phase-out", label: "Attendance OUT Active" }
+          : attendancePhase === "mid-event"
+            ? { className: "phase-mid", label: "Scanner Active • Event Showcase" }
+            : { className: "phase-idle", label: "Event Showcase" };
 
   const {
     cameraOpen,
@@ -76,26 +88,31 @@ export default function EventDetails() {
             <button
               type="button"
               className="event-details-back-button"
-              aria-label="Back to event access"
-              onClick={() =>
-                navigate(eventId ? `/events/${eventId}/access` : "/events", {
-                  state: { event },
-                })
-              }
+              aria-label="Back to events"
+              onClick={() => navigate("/events")}
             >
               <i className="fa-solid fa-arrow-left" />
             </button>
 
-            <div className="event-details-school-brand">
-              <img
-                src={wisLogo}
-                alt="Westmead International School"
-                className="event-details-school-logo"
-              />
-              <div className="event-details-school-text">
-                <span className="event-details-westmead">WESTMEAD</span>
-                <span className="event-details-international">INTERNATIONAL SCHOOL</span>
+            <div className="event-details-header-center">
+              <div className="event-details-school-brand">
+                <img
+                  src={wisLogo}
+                  alt="Westmead International School"
+                  className="event-details-school-logo"
+                />
+                <div className="event-details-school-text">
+                  <span className="event-details-westmead">WESTMEAD</span>
+                  <span className="event-details-international">INTERNATIONAL SCHOOL</span>
+                </div>
               </div>
+
+              {event && (
+                <div className={`event-details-live-pill ${statusPillMeta.className}`} role="status">
+                  <span className="event-details-live-dot" aria-hidden="true" />
+                  <span>{statusPillMeta.label}</span>
+                </div>
+              )}
             </div>
           </header>
 

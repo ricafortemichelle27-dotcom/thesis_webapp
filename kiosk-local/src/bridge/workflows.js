@@ -102,6 +102,34 @@ export function createScanWorkflows({
                 throw new Error('Matched student profile is missing from the local kiosk database.');
             }
 
+            const studentName = `${student.firstname} ${student.lastname}`.trim();
+
+            if (session.attendanceMode === 'mid-event') {
+                const existingRow = await database.getAttendance(localStudentId, session.eventId);
+                if (existingRow?.time_in) {
+                    session.attendance = {
+                        eventId: String(session.eventId),
+                        participantId: student.student_id,
+                        studentName,
+                        checkInAt: existingRow.time_in,
+                        checkOutAt: existingRow.time_out,
+                        attendanceStatus: 'On Time',
+                        direction: 'in',
+                        alreadyCompleted: true,
+                    };
+                    sessionManager.setSession(
+                        session,
+                        'complete',
+                        `${studentName} has already logged in. Time out opens 30 minutes before the event ends.`,
+                    );
+                    return;
+                }
+                session.errorCode = 'NOT_ELIGIBLE';
+                throw new Error(
+                    'Attendance IN window is closed. Time out opens 30 minutes before the event ends.',
+                );
+            }
+
             const direction = session.attendanceMode === 'out' ? 'out' : 'in';
             const occurredAt = new Date().toISOString();
             let row;
@@ -125,23 +153,28 @@ export function createScanWorkflows({
             }
 
             const alreadyCompleted = row[`time_${direction}`] !== occurredAt;
+            const attendanceStatus = session.attendanceMode === 'late-in' ? 'Late' : 'On Time';
             session.attendance = {
                 eventId: String(session.eventId),
                 participantId: student.student_id,
-                studentName: `${student.firstname} ${student.lastname}`.trim(),
+                studentName,
                 checkInAt: row.time_in,
                 checkOutAt: row.time_out,
-                attendanceStatus: session.attendanceMode === 'late-in' ? 'Late' : 'On Time',
+                attendanceStatus,
                 direction,
                 alreadyCompleted,
             };
-            sessionManager.setSession(
-                session,
-                'complete',
-                alreadyCompleted
-                    ? `Attendance ${direction.toUpperCase()} has already been recorded for this event.`
-                    : `Attendance ${direction.toUpperCase()} recorded successfully.`,
-            );
+            let statusMessage;
+            if (alreadyCompleted && direction === 'in') {
+                statusMessage = `${studentName} has already logged in.`;
+            } else if (alreadyCompleted && direction === 'out') {
+                statusMessage = `${studentName} has already timed out.`;
+            } else if (direction === 'in') {
+                statusMessage = `${studentName} checked in (${attendanceStatus}).`;
+            } else {
+                statusMessage = `${studentName} checked out.`;
+            }
+            sessionManager.setSession(session, 'complete', statusMessage);
             triggerBackgroundSync();
         } catch (error) {
             if (session.cancelRequested) {

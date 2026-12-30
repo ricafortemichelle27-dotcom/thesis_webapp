@@ -44,23 +44,13 @@ export function toDateTime(date, time) {
   return result.getTime();
 }
 
+export const CHECKOUT_LEAD_MINUTES = 30;
+export const CHECKOUT_LEAD_MS = CHECKOUT_LEAD_MINUTES * 60 * 1000;
+
 /**
  * Evaluates all attendance and kiosk detail windows against the current timestamp.
  */
-export function computeEventScheduleState(event, now, { enablePreview = false } = {}) {
-  if (isAlwaysOpenTestEvent(event)) {
-    return {
-      validSchedule: true,
-      regularOpen: true,
-      lateOpen: false,
-      lateAttendanceOpen: false,
-      attendanceOpen: true,
-      checkoutOpen: true,
-      attendanceOutOpen: true,
-      viewOpen: true,
-    };
-  }
-
+export function computeEventScheduleState(event, now) {
   const date = event?.date || event?.eventDate || "";
   const attendanceStart = toDateTime(date, event?.attendanceStartTime);
   const attendanceEnd = toDateTime(date, event?.attendanceEndTime);
@@ -78,12 +68,38 @@ export function computeEventScheduleState(event, now, { enablePreview = false } 
     eventStart < lateCutoff &&
     lateCutoff <= eventEnd;
 
+  const checkoutStart = validSchedule
+    ? Math.max(eventStart, eventEnd - CHECKOUT_LEAD_MS)
+    : null;
+
+  if (isAlwaysOpenTestEvent(event)) {
+    const testCheckoutStart =
+      eventStart !== null && eventEnd !== null && eventStart < eventEnd
+        ? Math.max(eventStart, eventEnd - CHECKOUT_LEAD_MS)
+        : null;
+    return {
+      validSchedule: true,
+      regularOpen: true,
+      lateOpen: false,
+      lateAttendanceOpen: false,
+      attendanceOpen: true,
+      checkoutOpen: true,
+      attendanceOutOpen: true,
+      viewOpen: true,
+      attendanceStart,
+      attendanceEnd,
+      eventStart,
+      eventEnd,
+      lateCutoff,
+      checkoutStart: testCheckoutStart,
+    };
+  }
+
   const regularOpen = validSchedule && now >= attendanceStart && now < attendanceEnd;
-  const lateOpen = validSchedule && now >= eventStart && now < lateCutoff;
+  const checkoutOpen = validSchedule && now >= checkoutStart;
+  const lateOpen = validSchedule && now >= eventStart && now < lateCutoff && !checkoutOpen;
   const attendanceOpen = regularOpen || lateOpen;
-  const checkoutOpen = validSchedule && now >= eventEnd;
-  const scheduledViewOpen = validSchedule && now >= eventStart && now < eventEnd;
-  const viewOpen = Boolean(event) && (enablePreview || scheduledViewOpen);
+  const viewOpen = Boolean(event);
 
   return {
     validSchedule,
@@ -94,5 +110,44 @@ export function computeEventScheduleState(event, now, { enablePreview = false } 
     checkoutOpen,
     attendanceOutOpen: checkoutOpen,
     viewOpen,
+    attendanceStart,
+    attendanceEnd,
+    eventStart,
+    eventEnd,
+    lateCutoff,
+    checkoutStart,
   };
+}
+
+/**
+ * Resolves the active attendance scan mode for the background fingerprint listener.
+ * Returns null when the event is not currently within any attendance window.
+ */
+export function resolveBackgroundAttendanceMode(event, now = Date.now()) {
+  if (!event?.id) return null;
+
+  if (isAlwaysOpenTestEvent(event)) {
+    const date = event?.date || event?.eventDate || "";
+    const eventStart = toDateTime(date, event?.startTime);
+    const eventEnd = toDateTime(date, event?.endTime);
+    if (
+      eventStart !== null &&
+      eventEnd !== null &&
+      eventStart < eventEnd &&
+      now >= Math.max(eventStart, eventEnd - CHECKOUT_LEAD_MS)
+    ) {
+      return "out";
+    }
+    return "in";
+  }
+
+  const state = computeEventScheduleState(event, now);
+  if (!state.validSchedule) return null;
+  if (state.checkoutOpen) return "out";
+  if (state.regularOpen) return "in";
+  if (state.lateOpen) return "late-in";
+  if (now >= state.attendanceStart && now < state.checkoutStart) {
+    return "mid-event";
+  }
+  return null;
 }

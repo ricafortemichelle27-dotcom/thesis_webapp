@@ -27,7 +27,7 @@ function Events() {
     if (!event?.id) return;
 
     setMenuOpen(false);
-    navigate(`/events/${event.id}/access`, {
+    navigate(`/events/${event.id}`, {
       state: { event },
     });
   };
