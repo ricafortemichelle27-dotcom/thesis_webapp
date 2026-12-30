@@ -1176,27 +1176,33 @@
     font-weight: 600;
 }
  
-.approve-btn {
-    color: #000000;
+.event-actions .approve-btn {
+    background: #e7f5ec;
+    border-color: #b7dfca;
+    color: #2d7b4f;
 }
- 
-.delete-btn {
-    color: #000000;
+
+.event-actions .delete-btn {
+    background: #fdecec;
+    border-color: #f3c2c2;
+    color: #b91c1c;
 }
- 
+
 .view-btn:hover {
     background: var(--event-maroon-soft);
     border-color: #c99ba6;
 }
- 
-.approve-btn:hover {
-    background: #e7f5ec;
-    border-color: #a9d6ba;
+
+.event-actions .approve-btn:hover {
+    background: #2d7b4f;
+    border-color: #2d7b4f;
+    color: #ffffff;
 }
- 
-.delete-btn:hover {
-    background: #fbe8ed;
-    border-color: #d8a6b1;
+
+.event-actions .delete-btn:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
 }
  
 /* =========================================================
