@@ -1,13 +1,10 @@
 /**
- * Expandable floating side rail offering photobooth, late attendance, checkout, and home actions.
+ * Expandable floating side rail offering photobooth and home actions.
  */
 function EventSideActionsPanel({
   panelOpen,
   onTogglePanel,
   onOpenCamera,
-  lateAttendanceOpen,
-  attendanceOutOpen,
-  onSideAttendance,
   onRequestHome,
 }) {
   return (
@@ -34,30 +31,6 @@ function EventSideActionsPanel({
       >
         <i className="fa-solid fa-camera" />
         {panelOpen && <span>Camera</span>}
-      </button>
-
-      <button
-        type="button"
-        className="event-details-side-attendance late"
-        disabled={!lateAttendanceOpen}
-        aria-label="Late Attendance IN"
-        title={lateAttendanceOpen ? "Scan fingerprint for Late Attendance IN" : "Late attendance is currently unavailable"}
-        onClick={() => onSideAttendance("late-in")}
-      >
-        <i className="fa-solid fa-fingerprint" />
-        {panelOpen && <span>Late IN</span>}
-      </button>
-
-      <button
-        type="button"
-        className="event-details-side-attendance out"
-        disabled={!attendanceOutOpen}
-        aria-label="Attendance OUT"
-        title={attendanceOutOpen ? "Scan fingerprint for Attendance OUT" : "Available 30 mins before the event ends"}
-        onClick={() => onSideAttendance("out")}
-      >
-        <i className="fa-solid fa-right-from-bracket" />
-        {panelOpen && <span>Attendance OUT</span>}
       </button>
 
       <button

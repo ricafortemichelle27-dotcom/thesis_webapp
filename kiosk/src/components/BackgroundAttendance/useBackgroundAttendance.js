@@ -77,18 +77,18 @@ function mapAttendanceToast(session) {
   if (direction === "out") {
     return {
       variant: "check-out",
-      title: "Attendance OUT",
+      title: "Time OUT Approved",
       studentName,
-      subtitle: participantId ? `${participantId} • Checked Out` : "Checked out successfully",
+      subtitle: participantId ? `${participantId} • Time OUT Recorded` : "Time OUT Recorded",
       durationMs: TOAST_DURATION_MS,
     };
   }
 
   return {
     variant: "check-in",
-    title: attendanceStatus === "Late" ? "Late Attendance IN" : "Attendance IN",
+    title: attendanceStatus === "Late" ? "Attendance Approved (Late)" : "Attendance Approved",
     studentName,
-    subtitle: participantId ? `${participantId} • ${attendanceStatus}` : attendanceStatus,
+    subtitle: participantId ? `${participantId} • Time IN Recorded` : "Time IN Recorded",
     durationMs: TOAST_DURATION_MS,
   };
 }
@@ -295,9 +295,9 @@ export function useBackgroundAttendance() {
           if (session.errorCode === "NOT_RECOGNIZED") {
             pushToast({
               variant: "error",
-              title: "Fingerprint Not Recognized",
+              title: "Attendance Declined",
               studentName: "",
-              subtitle: "Please register your fingerprint first.",
+              subtitle: "Fingerprint not recognized. Please register first.",
               durationMs: TOAST_DURATION_MS,
             });
             scheduleRestart(RESTART_COOLDOWN_MS);
@@ -306,7 +306,7 @@ export function useBackgroundAttendance() {
           if (session.errorCode === "NOT_ELIGIBLE") {
             pushToast({
               variant: "error",
-              title: "Attendance Notice",
+              title: "Attendance Declined",
               studentName: "",
               subtitle: session.error || session.message || "Student is not eligible for this event.",
               durationMs: TOAST_DURATION_MS,

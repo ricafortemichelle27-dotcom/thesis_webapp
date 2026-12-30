@@ -46,6 +46,7 @@ export function toDateTime(date, time) {
 
 export const CHECKOUT_LEAD_MINUTES = 30;
 export const CHECKOUT_LEAD_MS = CHECKOUT_LEAD_MINUTES * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Evaluates all attendance and kiosk detail windows against the current timestamp.
@@ -55,8 +56,16 @@ export function computeEventScheduleState(event, now) {
   const attendanceStart = toDateTime(date, event?.attendanceStartTime);
   const attendanceEnd = toDateTime(date, event?.attendanceEndTime);
   const eventStart = toDateTime(date, event?.startTime);
-  const eventEnd = toDateTime(date, event?.endTime);
-  const lateCutoff = toDateTime(date, event?.lateCutoffTime);
+  const rawEventEnd = toDateTime(date, event?.endTime);
+  const rawLateCutoff = toDateTime(date, event?.lateCutoffTime);
+  const eventEnd =
+    rawEventEnd !== null && eventStart !== null && rawEventEnd <= eventStart
+      ? rawEventEnd + DAY_MS
+      : rawEventEnd;
+  const lateCutoff =
+    rawLateCutoff !== null && eventStart !== null && rawLateCutoff <= eventStart
+      ? rawLateCutoff + DAY_MS
+      : rawLateCutoff;
 
   const validSchedule =
     [attendanceStart, attendanceEnd, eventStart, eventEnd, lateCutoff].every(
@@ -129,7 +138,11 @@ export function resolveBackgroundAttendanceMode(event, now = Date.now()) {
   if (isAlwaysOpenTestEvent(event)) {
     const date = event?.date || event?.eventDate || "";
     const eventStart = toDateTime(date, event?.startTime);
-    const eventEnd = toDateTime(date, event?.endTime);
+    const rawEventEnd = toDateTime(date, event?.endTime);
+    const eventEnd =
+      rawEventEnd !== null && eventStart !== null && rawEventEnd <= eventStart
+        ? rawEventEnd + DAY_MS
+        : rawEventEnd;
     if (
       eventStart !== null &&
       eventEnd !== null &&

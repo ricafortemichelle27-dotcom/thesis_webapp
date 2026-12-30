@@ -26,7 +26,7 @@ function fromMinutes(total) {
 function deriveScheduleWindow(startTime, endTime) {
   const startMinutes = toMinutes(startTime);
   const endMinutes = toMinutes(endTime);
-  if (startMinutes === null || endMinutes === null || startMinutes >= endMinutes) {
+  if (startMinutes === null || endMinutes === null) {
     return {
       attendanceStartTime: "",
       attendanceEndTime: "",
@@ -34,9 +34,10 @@ function deriveScheduleWindow(startTime, endTime) {
     };
   }
 
+  const effectiveEnd = endMinutes <= startMinutes ? endMinutes + 24 * 60 : endMinutes;
   const attendanceStartMinutes = Math.max(0, startMinutes - 60);
-  const lateOffset = Math.max(1, Math.min(30, Math.floor((endMinutes - startMinutes) / 2)));
-  const lateCutoffMinutes = Math.min(endMinutes, startMinutes + lateOffset);
+  const lateOffset = Math.max(1, Math.min(30, Math.floor((effectiveEnd - startMinutes) / 2)));
+  const lateCutoffMinutes = Math.min(effectiveEnd, startMinutes + lateOffset) % (24 * 60);
 
   return {
     attendanceStartTime: fromMinutes(attendanceStartMinutes),

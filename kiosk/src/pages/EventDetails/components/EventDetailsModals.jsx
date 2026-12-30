@@ -156,7 +156,7 @@ export function PhotoboothModal({
         )}
 
         <p className="wis-booth-privacy">
-          <i className="fa-solid fa-shield-halved" /> Preview only. Nothing is uploaded or published until backend submission and admin approval are connected.
+          <i className="fa-solid fa-camera-retro" /> Capture and preview your event moments right on the kiosk.
         </p>
       </section>
     </div>

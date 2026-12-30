@@ -1,22 +1,50 @@
 import { firstAvailable } from "../utils/eventMediaHelpers.js";
 
 /**
- * Renders the About, Guest Speakers, and Program Flow informational blocks.
+ * Renders the Event Schedule summary, Guest Speakers, and Program Flow blocks.
  */
 function EventProgramAndSpeakers({ event, speakers, program }) {
+  const timeRange = firstAvailable(
+    event.time,
+    event.startTime && event.endTime ? `${event.startTime} – ${event.endTime}` : event.startTime
+  );
+
   return (
     <>
       <section className="event-details-block">
-        <h2><i className="fa-solid fa-circle-info" /> About the Event</h2>
-        <p>
-          {firstAvailable(event.description, event.about, event.overview) ||
-            "Event description will appear once provided by the Event Admin."}
+        <h2><i className="fa-solid fa-calendar-day" /> Event Schedule</h2>
+        <div className="event-details-schedule-grid">
+          {event.date && (
+            <div className="event-details-info-chip">
+              <i className="fa-regular fa-calendar" />
+              <div>
+                <small>Date</small>
+                <strong>{event.date}</strong>
+              </div>
+            </div>
+          )}
+          {timeRange && (
+            <div className="event-details-info-chip">
+              <i className="fa-regular fa-clock" />
+              <div>
+                <small>Time</small>
+                <strong>{timeRange}</strong>
+              </div>
+            </div>
+          )}
+          {event.venue && (
+            <div className="event-details-info-chip is-wide">
+              <i className="fa-solid fa-location-dot" />
+              <div>
+                <small>Venue</small>
+                <strong>{event.venue}</strong>
+              </div>
+            </div>
+          )}
+        </div>
+        <p className="event-details-secondary-copy event-details-checkout-note">
+          <i className="fa-solid fa-fingerprint" /> Time OUT opens 30 mins before scheduled end.
         </p>
-        {event.eligibility && (
-          <p className="event-details-secondary-copy">
-            <strong>Eligibility:</strong> {event.eligibility}
-          </p>
-        )}
       </section>
 
       {speakers.length > 0 && (
@@ -59,9 +87,9 @@ function EventProgramAndSpeakers({ event, speakers, program }) {
         </section>
       )}
 
-      <section className="event-details-block">
-        <h2><i className="fa-solid fa-list-ol" /> Program Flow</h2>
-        {program.length ? (
+      {program.length > 0 && (
+        <section className="event-details-block">
+          <h2><i className="fa-solid fa-list-ol" /> Program Flow</h2>
           <ol className="event-details-program">
             {program.map((entry, index) => {
               const label =
@@ -85,12 +113,8 @@ function EventProgramAndSpeakers({ event, speakers, program }) {
               );
             })}
           </ol>
-        ) : (
-          <p className="event-details-muted">
-            The program flow will appear once the Event Admin adds the activities.
-          </p>
-        )}
-      </section>
+        </section>
+      )}
     </>
   );
 }

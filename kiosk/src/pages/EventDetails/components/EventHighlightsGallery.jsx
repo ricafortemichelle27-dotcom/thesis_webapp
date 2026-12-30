@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 
 /**
- * Slideshow gallery displaying Event Admin-approved event photos and highlight videos.
+ * Slideshow gallery displaying event photos and highlight videos.
  */
-function EventHighlightsGallery({ eventId, gallery }) {
+function EventHighlightsGallery({ eventId, gallery, fallbackMedia = [] }) {
+  const mediaItems = gallery.length > 0 ? gallery : fallbackMedia;
   const [slideState, setSlideState] = useState(() => ({
     eventId,
     index: 0,
@@ -12,26 +13,26 @@ function EventHighlightsGallery({ eventId, gallery }) {
 
   const activeIndex = slideState.eventId === eventId ? slideState.index : 0;
   const rawPlaying = slideState.eventId === eventId ? slideState.playing : true;
-  const current = gallery.length ? gallery[activeIndex % gallery.length] : null;
+  const current = mediaItems.length ? mediaItems[activeIndex % mediaItems.length] : null;
   const playing = rawPlaying && current?.type !== "video";
 
   useEffect(() => {
-    if (!playing || gallery.length < 2 || !current) return;
+    if (!playing || mediaItems.length < 2 || !current) return;
     const id = setTimeout(() => {
       setSlideState((prev) => ({
         eventId,
-        index: ((prev.eventId === eventId ? prev.index : 0) + 1) % gallery.length,
+        index: ((prev.eventId === eventId ? prev.index : 0) + 1) % mediaItems.length,
         playing: prev.eventId === eventId ? prev.playing : true,
       }));
     }, 4500);
     return () => clearTimeout(id);
-  }, [playing, gallery.length, activeIndex, current, eventId]);
+  }, [playing, mediaItems.length, activeIndex, current, eventId]);
 
   const goToSlide = (step) => {
-    if (gallery.length) {
+    if (mediaItems.length) {
       setSlideState({
         eventId,
-        index: (activeIndex + step + gallery.length) % gallery.length,
+        index: (activeIndex + step + mediaItems.length) % mediaItems.length,
         playing: false,
       });
     }
@@ -40,8 +41,12 @@ function EventHighlightsGallery({ eventId, gallery }) {
   return (
     <section className="event-details-block event-details-gallery-block">
       <div className="event-details-gallery-heading">
-        <h2><i className="fa-solid fa-images" /> Event Highlights</h2>
-        <span>{gallery.length} approved</span>
+        <h2><i className="fa-solid fa-images" /> Event Pictures</h2>
+        {mediaItems.length > 0 && (
+          <span>
+            {mediaItems.length} {mediaItems.length === 1 ? "photo" : "items"}
+          </span>
+        )}
       </div>
 
       {current ? (
@@ -54,7 +59,7 @@ function EventHighlightsGallery({ eventId, gallery }) {
               onEnded={() => {
                 setSlideState({
                   eventId,
-                  index: (activeIndex + 1) % gallery.length,
+                  index: (activeIndex + 1) % mediaItems.length,
                   playing: true,
                 });
               }}
@@ -62,7 +67,7 @@ function EventHighlightsGallery({ eventId, gallery }) {
           ) : (
             <img
               src={current.src}
-              alt={current.label || `Event highlight ${activeIndex + 1}`}
+              alt={current.label || `Event picture ${activeIndex + 1}`}
             />
           )}
           {current.label && (
@@ -72,16 +77,16 @@ function EventHighlightsGallery({ eventId, gallery }) {
       ) : (
         <div className="event-details-gallery-empty">
           <i className="fa-regular fa-images" />
-          <strong>No approved event media yet</strong>
-          <p>Photos and videos approved by the Event Admin will appear here.</p>
+          <strong>Event Pictures</strong>
+          <p>Event highlights and photos will appear here.</p>
         </div>
       )}
 
       <div className="event-details-gallery-controls">
         <button
           type="button"
-          aria-label="Previous highlight"
-          disabled={gallery.length < 2}
+          aria-label="Previous picture"
+          disabled={mediaItems.length < 2}
           onClick={() => goToSlide(-1)}
         >
           <i className="fa-solid fa-chevron-left" />
@@ -90,33 +95,33 @@ function EventHighlightsGallery({ eventId, gallery }) {
         <button
           type="button"
           aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-          disabled={gallery.length < 2 || current?.type === "video"}
+          disabled={mediaItems.length < 2 || current?.type === "video"}
           onClick={() => setSlideState({ eventId, index: activeIndex, playing: !playing })}
         >
           <i className={`fa-solid fa-${playing ? "pause" : "play"}`} />
         </button>
 
-        <span>{gallery.length ? `${activeIndex + 1} / ${gallery.length}` : "0 / 0"}</span>
+        <span>{mediaItems.length ? `${activeIndex + 1} / ${mediaItems.length}` : "0 / 0"}</span>
 
         <button
           type="button"
-          aria-label="Next highlight"
-          disabled={gallery.length < 2}
+          aria-label="Next picture"
+          disabled={mediaItems.length < 2}
           onClick={() => goToSlide(1)}
         >
           <i className="fa-solid fa-chevron-right" />
         </button>
       </div>
 
-      {gallery.length > 1 && (
+      {mediaItems.length > 1 && (
         <div className="event-details-thumbnails">
-          {gallery.map((item, index) => (
+          {mediaItems.map((item, index) => (
             <button
               type="button"
               key={`${item.src}-${index}`}
               className={index === activeIndex ? "selected" : ""}
               onClick={() => setSlideState({ eventId, index, playing: false })}
-              aria-label={`View media ${index + 1}`}
+              aria-label={`View picture ${index + 1}`}
             >
               {item.type === "video" ? (
                 <span><i className="fa-solid fa-film" /></span>
@@ -127,10 +132,6 @@ function EventHighlightsGallery({ eventId, gallery }) {
           ))}
         </div>
       )}
-
-      <p className="event-details-gallery-note">
-        <i className="fa-solid fa-shield-halved" /> Only Event Admin-approved media is displayed.
-      </p>
     </section>
   );
 }

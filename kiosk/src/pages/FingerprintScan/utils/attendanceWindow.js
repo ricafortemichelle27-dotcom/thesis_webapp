@@ -12,8 +12,17 @@ export function getAttendanceWindow(event) {
     const regularStart = toDateTime(datePart, event?.attendanceStartTime);
     const regularEnd = toDateTime(datePart, event?.attendanceEndTime);
     const eventStart = toDateTime(datePart, event?.startTime);
-    const eventEnd = toDateTime(datePart, event?.endTime);
-    const lateEnd = toDateTime(datePart, event?.lateCutoffTime);
+    const rawEventEnd = toDateTime(datePart, event?.endTime);
+    const rawLateEnd = toDateTime(datePart, event?.lateCutoffTime);
+    const dayMs = 24 * 60 * 60 * 1000;
+    const eventEnd =
+        rawEventEnd !== null && eventStart !== null && rawEventEnd <= eventStart
+            ? rawEventEnd + dayMs
+            : rawEventEnd;
+    const lateEnd =
+        rawLateEnd !== null && eventStart !== null && rawLateEnd <= eventStart
+            ? rawLateEnd + dayMs
+            : rawLateEnd;
 
     const valid =
         [regularStart, regularEnd, eventStart, eventEnd, lateEnd].every(Number.isFinite) &&
