@@ -87,6 +87,7 @@ function ViewEventModal({
             });
             form.append("speakers", JSON.stringify(speakers));
             await onSaveKioskSettings(event.id, form);
+            setSaveSucceeded(true);
         } catch (error) {
             setSaveMessage(error.message || "Failed to save event configuration.");
         } finally {
@@ -141,6 +142,7 @@ function ViewEventModal({
     };
 
     const eligibility = Array.isArray(event.eligibility) ? event.eligibility : [];
+    const isApproved = String(event.status || "").toLowerCase() === "approved";
 
     return (
         <div
@@ -189,7 +191,7 @@ function ViewEventModal({
                     <EligibilitySection event={event} eligibility={eligibility} />
                     <EventDocumentsSection event={event} />
 
-                    {isEventAdmin && (
+                    {isEventAdmin && isApproved && (
                         <KioskSettingsSection
                             isSaving={isSaving}
                             kioskThemeMode={kioskThemeMode}
@@ -226,6 +228,22 @@ function ViewEventModal({
                             saveSucceeded={saveSucceeded}
                             onSave={handleSaveKioskSettings}
                         />
+                    )}
+
+                    {isEventAdmin && !isApproved && (
+                        <section className="view-event-section kiosk-settings-locked-section">
+                            <div className="view-event-section-heading">
+                                <h2>Event Showcase & Kiosk Content</h2>
+                                <p>
+                                    Editing is available only after System Admin approval.
+                                </p>
+                            </div>
+                            <div className="kiosk-settings-locked-notice">
+                                Once this event is approved by the System Admin, you can add
+                                the event information, event picture, speakers, speaker
+                                photos, and speaker details for the kiosk.
+                            </div>
+                        </section>
                     )}
                 </main>
 

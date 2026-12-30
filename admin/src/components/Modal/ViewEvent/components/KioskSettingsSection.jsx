@@ -1,7 +1,7 @@
 import ImagePreview from "./ImagePreview.jsx";
 import SpeakerModal from "./SpeakerModal.jsx";
 
-/** Kiosk theme, branding photos, description, speakers, and photobooth schedule configuration panel. */
+/** Kiosk showcase content editor: event info, event picture, speakers, theme, and photobooth schedule. */
 function KioskSettingsSection({
     isSaving,
     kioskThemeMode,
@@ -30,92 +30,53 @@ function KioskSettingsSection({
     return (
         <section className="view-event-section kiosk-settings-section">
             <div className="view-event-section-heading">
-                <h2>Kiosk Settings</h2>
+                <h2>Event Showcase & Kiosk Content</h2>
                 <p>
-                    Configure the event-specific content and appearance displayed on the
-                    event kiosk.
+                    Add the event information, event picture, and speaker details shown on
+                    the kiosk.
                 </p>
             </div>
 
             <fieldset className="kiosk-settings-card" disabled={isSaving}>
                 <div className="kiosk-settings-group">
                     <div className="kiosk-settings-title">
-                        <span>Event Page Theme</span>
+                        <span>Event Information</span>
                         <small>
-                            Choose whether the event page will retain the WIS theme or use a
-                            customized event theme.
+                            Enter the overview and details that will be displayed on the
+                            kiosk event page.
                         </small>
                     </div>
 
-                    <div className="kiosk-theme-options">
-                        <label className="kiosk-theme-option">
-                            <input
-                                type="radio"
-                                name="kioskThemeMode"
-                                value="wis"
-                                checked={kioskThemeMode === "wis"}
-                                onChange={() => setKioskThemeMode("wis")}
-                            />
-                            <span>
-                                <strong>Retain WIS Theme</strong>
-                                <small>Use the existing WIS theme for this event.</small>
-                            </span>
-                        </label>
-
-                        <label className="kiosk-theme-option">
-                            <input
-                                type="radio"
-                                name="kioskThemeMode"
-                                value="custom"
-                                checked={kioskThemeMode === "custom"}
-                                onChange={() => setKioskThemeMode("custom")}
-                            />
-                            <span>
-                                <strong>Customize Event Theme</strong>
-                                <small>
-                                    Use a custom background photo and event logo.
-                                </small>
-                            </span>
-                        </label>
-                    </div>
+                    <textarea
+                        className="kiosk-event-description"
+                        value={eventDescription}
+                        onChange={(e) => setEventDescription(e.target.value)}
+                        placeholder="Enter the event overview and details displayed on the kiosk..."
+                        rows={5}
+                    />
                 </div>
 
-                <div className="kiosk-logo-upload">
-                    <label className="kiosk-upload-field">
-                        <span>Event Logo</span>
+                <div className="kiosk-settings-group">
+                    <div className="kiosk-settings-title">
+                        <span>Event Picture & Logo</span>
                         <small>
-                            Upload the logo that will be displayed on the event page,
-                            regardless of the selected theme.
+                            Upload the main picture for the event showcase and an optional
+                            event logo.
                         </small>
+                    </div>
 
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => setEventLogo(e.target.files?.[0] || null)}
-                        />
-
-                        <ImagePreview value={eventLogo} label="Event logo preview" />
-                        {eventLogo && (
-                            <small className="kiosk-file-name">
-                                {eventLogo.name || "Saved event logo"}
-                            </small>
-                        )}
-                    </label>
-                </div>
-
-                {kioskThemeMode === "custom" && (
-                    <div className="kiosk-custom-theme">
+                    <div className="kiosk-logo-upload">
                         <div className="kiosk-upload-grid">
                             <label className="kiosk-upload-field">
-                                <span>Background Display Photo</span>
+                                <span>Event Picture (Cover / Banner Photo)</span>
                                 <small>
-                                    Upload the background image that will be displayed on the
-                                    event page.
+                                    Main picture displayed on the kiosk event showcase and
+                                    pictures pages.
                                 </small>
 
                                 <input
                                     type="file"
-                                    accept="image/*"
+                                    accept="image/jpeg,image/png,image/webp"
                                     onChange={(e) =>
                                         setBackgroundDisplayPhoto(
                                             e.target.files?.[0] || null
@@ -125,42 +86,46 @@ function KioskSettingsSection({
 
                                 <ImagePreview
                                     value={backgroundDisplayPhoto}
-                                    label="Custom background preview"
+                                    label="Event picture preview"
                                 />
                                 {backgroundDisplayPhoto && (
                                     <small className="kiosk-file-name">
-                                        {backgroundDisplayPhoto.name || "Saved background"}
+                                        {backgroundDisplayPhoto.name || "Saved event picture"}
+                                    </small>
+                                )}
+                            </label>
+
+                            <label className="kiosk-upload-field">
+                                <span>Event Logo (Optional)</span>
+                                <small>
+                                    Optional logo shown alongside the event picture.
+                                </small>
+
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={(e) =>
+                                        setEventLogo(e.target.files?.[0] || null)
+                                    }
+                                />
+
+                                <ImagePreview value={eventLogo} label="Event logo preview" />
+                                {eventLogo && (
+                                    <small className="kiosk-file-name">
+                                        {eventLogo.name || "Saved event logo"}
                                     </small>
                                 )}
                             </label>
                         </div>
                     </div>
-                )}
-
-                <div className="kiosk-settings-group">
-                    <div className="kiosk-settings-title">
-                        <span>Event Description</span>
-                        <small>
-                            Add the description that will be displayed on the event page of
-                            the kiosk.
-                        </small>
-                    </div>
-
-                    <textarea
-                        className="kiosk-event-description"
-                        value={eventDescription}
-                        onChange={(e) => setEventDescription(e.target.value)}
-                        placeholder="Enter the event description..."
-                        rows={5}
-                    />
                 </div>
 
                 <div className="kiosk-settings-group">
                     <div className="kiosk-settings-title">
                         <span>Event Speakers</span>
                         <small>
-                            Add the speakers who will be introduced on the event kiosk. Save
-                            Kiosk Settings saves their details and order.
+                            Add each speaker&apos;s name, photo, and bio/information shown on
+                            the kiosk.
                         </small>
                     </div>
 
@@ -221,7 +186,7 @@ function KioskSettingsSection({
 
                                         <p>
                                             {speaker.description ||
-                                                "Speaker description not yet added."}
+                                                "Speaker information not yet added."}
                                         </p>
                                     </div>
                                 </div>
@@ -237,6 +202,48 @@ function KioskSettingsSection({
                     >
                         + Add Event Speaker
                     </button>
+                </div>
+
+                <div className="kiosk-settings-group">
+                    <div className="kiosk-settings-title">
+                        <span>Event Page Theme</span>
+                        <small>
+                            Choose whether the event page will retain the WIS theme or use a
+                            customized event theme.
+                        </small>
+                    </div>
+
+                    <div className="kiosk-theme-options">
+                        <label className="kiosk-theme-option">
+                            <input
+                                type="radio"
+                                name="kioskThemeMode"
+                                value="wis"
+                                checked={kioskThemeMode === "wis"}
+                                onChange={() => setKioskThemeMode("wis")}
+                            />
+                            <span>
+                                <strong>Retain WIS Theme</strong>
+                                <small>Use the existing WIS theme for this event.</small>
+                            </span>
+                        </label>
+
+                        <label className="kiosk-theme-option">
+                            <input
+                                type="radio"
+                                name="kioskThemeMode"
+                                value="custom"
+                                checked={kioskThemeMode === "custom"}
+                                onChange={() => setKioskThemeMode("custom")}
+                            />
+                            <span>
+                                <strong>Customize Event Theme</strong>
+                                <small>
+                                    Highlight your uploaded event picture as the theme.
+                                </small>
+                            </span>
+                        </label>
+                    </div>
                 </div>
 
                 <div className="kiosk-settings-group">
@@ -295,7 +302,7 @@ function KioskSettingsSection({
                         onClick={onSave}
                         disabled={isSaving}
                     >
-                        {isSaving ? "Saving..." : "Save Kiosk Settings"}
+                        {isSaving ? "Saving..." : "Save Event Showcase"}
                     </button>
                 </div>
             </fieldset>

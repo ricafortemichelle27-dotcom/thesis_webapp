@@ -15,6 +15,13 @@ export async function saveEventConfiguration(req, res) {
         const event = await getEventById(req.params.id);
         if (!event) return res.status(404).json({ message: "Event not found." });
 
+        if (event.status !== "approved") {
+            return res.status(403).json({
+                message:
+                    "Event information, pictures, and speakers can only be edited once the event is approved by the System Admin.",
+            });
+        }
+
         const actorId = req.body.requested_by_user_id;
         const [actors] = await db.query("SELECT id, role FROM users WHERE id = ?", [
             actorId || null,
@@ -78,7 +85,7 @@ export async function saveEventConfiguration(req, res) {
         connection = await db.getConnection();
         await connection.beginTransaction();
         const [locked] = await connection.query(
-            "SELECT event_admin_id FROM events WHERE id = ? FOR UPDATE",
+            "SELECT event_admin_id, status FROM events WHERE id = ? FOR UPDATE",
             [event.id]
         );
         if (
@@ -88,6 +95,12 @@ export async function saveEventConfiguration(req, res) {
         ) {
             throw Object.assign(
                 new Error("Event ownership changed. Reload and try again."),
+                { status: 409 }
+            );
+        }
+        if (locked[0].status !== "approved") {
+            throw Object.assign(
+                new Error("Event approval status changed. Reload and try again."),
                 { status: 409 }
             );
         }

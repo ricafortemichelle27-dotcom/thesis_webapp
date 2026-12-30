@@ -588,6 +588,7 @@
     font-weight: 600;
 }
 
+.kiosk-upload-field input[type="text"],
 .kiosk-upload-field textarea,
 .kiosk-event-description {
     width: 100%;
@@ -604,15 +605,31 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.kiosk-upload-field input[type="text"]:hover,
 .kiosk-upload-field textarea:hover,
 .kiosk-event-description:hover {
     border-color: #c6b8b2;
 }
 
+.kiosk-upload-field input[type="text"]:focus,
 .kiosk-upload-field textarea:focus,
 .kiosk-event-description:focus {
     border-color: #650b20;
     box-shadow: 0 0 0 3px rgba(101, 11, 32, 0.08);
+}
+
+.kiosk-settings-locked-section {
+    border: 1px dashed #d8cbc9;
+    background: #fcfaf9;
+}
+
+.kiosk-settings-locked-notice {
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: #f5efed;
+    color: #5c4b4f;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 .kiosk-event-description {

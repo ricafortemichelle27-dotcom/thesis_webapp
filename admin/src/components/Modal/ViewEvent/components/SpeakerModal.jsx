@@ -47,8 +47,10 @@ function SpeakerModal({
 
                 <div className="kiosk-speaker-modal-body">
                     <label className="kiosk-upload-field">
-                        <span>Speaker name (optional)</span>
+                        <span>Speaker Name</span>
                         <input
+                            type="text"
+                            placeholder="Enter speaker full name..."
                             value={speakerName}
                             maxLength={200}
                             onChange={(e) => onSpeakerNameChange(e.target.value)}
@@ -60,7 +62,7 @@ function SpeakerModal({
                         <ImagePreview value={speakerPhoto} label="Speaker photo preview" />
                         <input
                             type="file"
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp"
                             onChange={(e) =>
                                 onSpeakerPhotoChange(e.target.files?.[0] || null)
                             }
@@ -68,11 +70,11 @@ function SpeakerModal({
                     </label>
 
                     <label className="kiosk-upload-field">
-                        <span>Speaker Description</span>
+                        <span>Speaker Information</span>
                         <textarea
                             value={speakerDescription}
                             onChange={(e) => onSpeakerDescriptionChange(e.target.value)}
-                            placeholder="Enter the speaker description..."
+                            placeholder="Enter speaker title, organization, topic, or bio..."
                             rows={5}
                         />
                     </label>
