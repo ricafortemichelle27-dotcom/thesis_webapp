@@ -1,9 +1,10 @@
 /**
- * Expandable floating side rail offering photobooth and home actions.
+ * Expandable floating side rail offering home and (when scheduled) photobooth actions.
  */
 function EventSideActionsPanel({
   panelOpen,
   onTogglePanel,
+  photoboothOpen = false,
   onOpenCamera,
   onRequestHome,
 }) {
@@ -22,16 +23,18 @@ function EventSideActionsPanel({
         {panelOpen && <span>Close</span>}
       </button>
 
-      <button
-        type="button"
-        className="event-details-side-camera"
-        aria-label="Open WIS Photobooth"
-        title="Camera"
-        onClick={onOpenCamera}
-      >
-        <i className="fa-solid fa-camera" />
-        {panelOpen && <span>Camera</span>}
-      </button>
+      {photoboothOpen && (
+        <button
+          type="button"
+          className="event-details-side-camera"
+          aria-label="Open WIS Photobooth"
+          title="Camera"
+          onClick={onOpenCamera}
+        >
+          <i className="fa-solid fa-camera" />
+          {panelOpen && <span>Camera</span>}
+        </button>
+      )}
 
       <button
         type="button"

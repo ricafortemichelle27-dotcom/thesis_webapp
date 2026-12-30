@@ -16,6 +16,7 @@ export function PhotoboothModal({
   previewCanvasRef,
   closeCamera,
   clearPreview,
+  onSaveToHighlights,
   takePhoto,
   takeBoomerang,
 }) {
@@ -112,27 +113,40 @@ export function PhotoboothModal({
         )}
 
         {preview ? (
-          <div className="wis-booth-actions">
-            <button
-              type="button"
-              className="wis-booth-action primary"
-              onClick={() => {
-                clearPreview();
-                setCameraError("");
-              }}
-            >
-              <i className="fa-solid fa-rotate-right" /> Retake
-            </button>
-            <button
-              type="button"
-              className="wis-booth-action secondary"
-              onClick={() => {
-                clearPreview();
-                setCameraError("");
-              }}
-            >
-              <i className="fa-solid fa-check" /> Done
-            </button>
+          <div className="wis-booth-consent">
+            <div className="wis-booth-consent-copy">
+              <strong>Add this to Event Highlights?</strong>
+              <small>
+                With your permission, this moment will be displayed on the Event
+                Highlights page.
+              </small>
+            </div>
+            <div className="wis-booth-actions wis-booth-consent-actions">
+              <button
+                type="button"
+                className="wis-booth-action primary"
+                onClick={onSaveToHighlights}
+              >
+                <i className="fa-solid fa-check" /> Yes, Add to Highlights
+              </button>
+              <button
+                type="button"
+                className="wis-booth-action secondary"
+                onClick={() => {
+                  clearPreview();
+                  setCameraError("");
+                }}
+              >
+                <i className="fa-solid fa-rotate-right" /> Retake
+              </button>
+              <button
+                type="button"
+                className="wis-booth-action ghost"
+                onClick={closeCamera}
+              >
+                No, Close
+              </button>
+            </div>
           </div>
         ) : (
           <div className="wis-booth-actions">

@@ -378,6 +378,61 @@
   display: block;
 }
 
+.event-details-intro-video-thumb {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #650b20;
+  color: #f4c430;
+  font-size: 22px;
+}
+
+.wis-booth-consent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.wis-booth-consent-copy {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fbf4f3;
+  border: 1px solid #eedad7;
+  text-align: center;
+}
+
+.wis-booth-consent-copy strong {
+  display: block;
+  font-size: 13px;
+  color: #650b20;
+  margin-bottom: 2px;
+}
+
+.wis-booth-consent-copy small {
+  display: block;
+  font-size: 11px;
+  color: #66585b;
+  line-height: 1.4;
+}
+
+.wis-booth-consent-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wis-booth-action.ghost {
+  background: #f5f2f1;
+  color: #55484b;
+  border: 1px solid #e0d7d5;
+}
+
+.wis-booth-action.ghost:hover {
+  background: #ebe4e2;
+}
+
 /* Automatic fingerprint scan callout (informational, no button) */
 .event-details-scan-callout {
   margin-top: 16px;
@@ -984,12 +1039,12 @@
   background: #fbecec;
 }
 
-.event-details-side-panel button:nth-child(2) {
+.event-details-side-panel .event-details-side-camera {
   background: #b51f24;
   color: white;
 }
 
-.event-details-side-panel button:nth-child(2):hover {
+.event-details-side-panel .event-details-side-camera:hover {
   background: #931820;
 }
 

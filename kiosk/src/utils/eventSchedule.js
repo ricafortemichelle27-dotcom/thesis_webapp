@@ -164,3 +164,21 @@ export function resolveBackgroundAttendanceMode(event, now = Date.now()) {
   }
   return null;
 }
+
+/**
+ * Returns true only when the current time falls inside the event's configured
+ * photobooth schedule (`photobooth_start` to `photobooth_end`).
+ */
+export function isPhotoboothAvailableNow(event, now = Date.now()) {
+  const startStr = event?.photobooth_start || event?.photoboothStart || "";
+  const endStr = event?.photobooth_end || event?.photoboothEnd || "";
+  if (!startStr || !endStr) return false;
+
+  const date = event?.date || event?.eventDate || "";
+  const startTs = toDateTime(date, startStr);
+  const rawEndTs = toDateTime(date, endStr);
+  if (startTs === null || rawEndTs === null) return false;
+
+  const endTs = rawEndTs <= startTs ? rawEndTs + DAY_MS : rawEndTs;
+  return now >= startTs && now <= endTs;
+}

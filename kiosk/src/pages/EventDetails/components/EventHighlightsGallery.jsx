@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 /**
- * Slideshow gallery displaying event photos and highlight videos.
+ * Slideshow gallery displaying consented event highlight photos and videos.
  */
-function EventHighlightsGallery({ eventId, gallery, fallbackMedia = [] }) {
-  const mediaItems = gallery.length > 0 ? gallery : fallbackMedia;
+function EventHighlightsGallery({ eventId, gallery }) {
+  const mediaItems = Array.isArray(gallery) ? gallery : [];
   const [slideState, setSlideState] = useState(() => ({
     eventId,
     index: 0,
@@ -41,15 +41,15 @@ function EventHighlightsGallery({ eventId, gallery, fallbackMedia = [] }) {
   return (
     <section className="event-details-block event-details-gallery-block">
       <div className="event-details-gallery-heading">
-        <h2><i className="fa-solid fa-images" /> Event Pictures</h2>
+        <h2><i className="fa-solid fa-images" /> Highlights</h2>
         {mediaItems.length > 0 && (
           <span>
-            {mediaItems.length} {mediaItems.length === 1 ? "photo" : "items"}
+            {mediaItems.length} {mediaItems.length === 1 ? "item" : "items"}
           </span>
         )}
       </div>
 
-      {current ? (
+      {current && (
         <div className="event-details-slide" key={`${activeIndex}-${current.src}`}>
           {current.type === "video" ? (
             <video
@@ -67,25 +67,19 @@ function EventHighlightsGallery({ eventId, gallery, fallbackMedia = [] }) {
           ) : (
             <img
               src={current.src}
-              alt={current.label || `Event picture ${activeIndex + 1}`}
+              alt={current.label || `Event highlight ${activeIndex + 1}`}
             />
           )}
           {current.label && (
             <div className="event-details-slide-caption">{current.label}</div>
           )}
         </div>
-      ) : (
-        <div className="event-details-gallery-empty">
-          <i className="fa-regular fa-images" />
-          <strong>Event Pictures</strong>
-          <p>Event highlights and photos will appear here.</p>
-        </div>
       )}
 
       <div className="event-details-gallery-controls">
         <button
           type="button"
-          aria-label="Previous picture"
+          aria-label="Previous highlight"
           disabled={mediaItems.length < 2}
           onClick={() => goToSlide(-1)}
         >
@@ -105,7 +99,7 @@ function EventHighlightsGallery({ eventId, gallery, fallbackMedia = [] }) {
 
         <button
           type="button"
-          aria-label="Next picture"
+          aria-label="Next highlight"
           disabled={mediaItems.length < 2}
           onClick={() => goToSlide(1)}
         >
@@ -121,7 +115,7 @@ function EventHighlightsGallery({ eventId, gallery, fallbackMedia = [] }) {
               key={`${item.src}-${index}`}
               className={index === activeIndex ? "selected" : ""}
               onClick={() => setSlideState({ eventId, index, playing: false })}
-              aria-label={`View picture ${index + 1}`}
+              aria-label={`View highlight ${index + 1}`}
             >
               {item.type === "video" ? (
                 <span><i className="fa-solid fa-film" /></span>

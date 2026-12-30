@@ -1,8 +1,12 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import backgroundImage from "../../assets/images/background_all.jpg";
 import wisLogo from "../../assets/images/wis_logo.png";
 import { firstAvailable } from "./utils/eventMediaHelpers.js";
+import {
+  addConsentedHighlight,
+  getConsentedHighlights,
+} from "./utils/highlightMediaStore.js";
 import { useEventDetailsData } from "./hooks/useEventDetailsData.js";
 import { usePhotobooth } from "./hooks/usePhotobooth.js";
 import EventProgramAndSpeakers from "./components/EventProgramAndSpeakers.jsx";
@@ -14,7 +18,6 @@ import {
 } from "./components/EventDetailsModals.jsx";
 import "./EventDetails.css";
 
-const SLIDE_LABELS = ["Overview", "Speakers", "Pictures"];
 const SWIPE_THRESHOLD_PX = 50;
 
 function getScanCalloutMeta(attendancePhase) {
@@ -71,7 +74,29 @@ export default function EventDetails() {
     program,
     gallery,
     attendancePhase,
+    photoboothOpen,
   } = useEventDetailsData();
+
+  const [consentedHighlights, setConsentedHighlights] = useState(() =>
+    getConsentedHighlights(eventId)
+  );
+
+  useEffect(() => {
+    setConsentedHighlights(getConsentedHighlights(eventId));
+  }, [eventId]);
+
+  const highlightMedia = useMemo(
+    () => [...gallery, ...consentedHighlights],
+    [gallery, consentedHighlights]
+  );
+
+  const hasHighlights = highlightMedia.length > 0;
+  const slideLabels = useMemo(
+    () => (hasHighlights ? ["Overview", "Speakers", "Highlights"] : ["Overview", "Speakers"]),
+    [hasHighlights]
+  );
+  const totalSlides = slideLabels.length;
+  const safeActiveSlide = Math.min(activeSlide, totalSlides - 1);
 
   const {
     cameraOpen,
@@ -89,30 +114,42 @@ export default function EventDetails() {
     openCamera,
     closeCamera,
     clearPreview,
+    capturePreviewMedia,
     takePhoto,
     takeBoomerang,
   } = usePhotobooth({
     onOpen: () => setPanelOpen(false),
   });
 
-  const eventPictures = useMemo(() => {
-    const items = [];
-    const seen = new Set();
-    const pushItem = (src, label) => {
-      if (!src || seen.has(src)) return;
-      seen.add(src);
-      items.push({ src, type: "image", label: label || title });
-    };
-
-    for (const item of gallery) {
-      if (item?.type === "image" && item?.src) {
-        pushItem(item.src, item.label);
-      }
+  useEffect(() => {
+    if (cameraOpen && !photoboothOpen && !preview && !busy) {
+      closeCamera();
     }
-    pushItem(poster, title);
-    pushItem(event?.logoUrl, `${title} Logo`);
-    return items;
-  }, [gallery, poster, event?.logoUrl, title]);
+  }, [cameraOpen, photoboothOpen, preview, busy, closeCamera]);
+
+  const handleOpenCamera = () => {
+    if (!photoboothOpen) return;
+    openCamera();
+  };
+
+  const handleSaveToHighlights = async () => {
+    try {
+      const captured = await capturePreviewMedia();
+      if (!captured?.src) {
+        setCameraError("Unable to save this capture. Please retake.");
+        return;
+      }
+      const next = addConsentedHighlight(eventId, {
+        ...captured,
+        label: title || "Event Highlight",
+      });
+      setConsentedHighlights(next);
+      closeCamera();
+      setActiveSlide(2);
+    } catch (error) {
+      setCameraError(error?.message || "Unable to add this capture to highlights.");
+    }
+  };
 
   const scanCallout = getScanCalloutMeta(attendancePhase);
   const timeRange = firstAvailable(
@@ -122,14 +159,14 @@ export default function EventDetails() {
   const descriptionText = firstAvailable(event?.description, event?.about, event?.overview);
 
   const goToSlide = (nextIndex) => {
-    const clamped = Math.max(0, Math.min(SLIDE_LABELS.length - 1, nextIndex));
+    const clamped = Math.max(0, Math.min(totalSlides - 1, nextIndex));
     setActiveSlide(clamped);
     setDragOffset(0);
     setIsDragging(false);
   };
 
   const handleNextOrLoop = () => {
-    goToSlide((activeSlide + 1) % SLIDE_LABELS.length);
+    goToSlide((safeActiveSlide + 1) % totalSlides);
   };
 
   const handleSwipeStart = (clientX, clientY, target) => {
@@ -163,8 +200,8 @@ export default function EventDetails() {
     }
 
     if (state.axis === "x") {
-      const atStartEdge = activeSlide === 0 && dx > 0;
-      const atEndEdge = activeSlide === SLIDE_LABELS.length - 1 && dx < 0;
+      const atStartEdge = safeActiveSlide === 0 && dx > 0;
+      const atEndEdge = safeActiveSlide === totalSlides - 1 && dx < 0;
       setDragOffset(atStartEdge || atEndEdge ? dx * 0.25 : dx);
     }
   };
@@ -178,17 +215,17 @@ export default function EventDetails() {
       return;
     }
 
-    if (dragOffset <= -SWIPE_THRESHOLD_PX && activeSlide < SLIDE_LABELS.length - 1) {
-      goToSlide(activeSlide + 1);
-    } else if (dragOffset >= SWIPE_THRESHOLD_PX && activeSlide > 0) {
-      goToSlide(activeSlide - 1);
+    if (dragOffset <= -SWIPE_THRESHOLD_PX && safeActiveSlide < totalSlides - 1) {
+      goToSlide(safeActiveSlide + 1);
+    } else if (dragOffset >= SWIPE_THRESHOLD_PX && safeActiveSlide > 0) {
+      goToSlide(safeActiveSlide - 1);
     } else {
       setIsDragging(false);
       setDragOffset(0);
     }
   };
 
-  const isLastSlide = activeSlide === SLIDE_LABELS.length - 1;
+  const isLastSlide = safeActiveSlide === totalSlides - 1;
 
   return (
     <div className="event-details-app">
@@ -273,14 +310,14 @@ export default function EventDetails() {
               <div
                 className={`event-details-carousel-track ${isDragging ? "is-dragging" : ""}`}
                 style={{
-                  transform: `translate3d(calc(${-activeSlide * 100}% + ${dragOffset}px), 0, 0)`,
+                  transform: `translate3d(calc(${-safeActiveSlide * 100}% + ${dragOffset}px), 0, 0)`,
                 }}
               >
                 {/* SLIDE 0: INTRODUCTORY EVENT OVERVIEW */}
                 <section
                   className="event-details-slide-page"
                   aria-label="Event Overview"
-                  aria-hidden={activeSlide !== 0}
+                  aria-hidden={safeActiveSlide !== 0}
                 >
                   <article className="event-details-card">
                     <section
@@ -346,10 +383,10 @@ export default function EventDetails() {
                       <p>{descriptionText || "Welcome to this event!"}</p>
                     </section>
 
-                    {eventPictures.length > 0 && (
+                    {hasHighlights && (
                       <section className="event-details-block">
                         <div className="event-details-gallery-heading">
-                          <h2><i className="fa-solid fa-images" /> Pictures</h2>
+                          <h2><i className="fa-solid fa-images" /> Highlights</h2>
                           <button
                             type="button"
                             className="event-details-see-all-link"
@@ -360,15 +397,21 @@ export default function EventDetails() {
                         </div>
 
                         <div className="event-details-intro-pictures">
-                          {eventPictures.slice(0, 4).map((pic, index) => (
+                          {highlightMedia.slice(0, 4).map((item, index) => (
                             <button
                               type="button"
-                              key={`${pic.src}-${index}`}
+                              key={`${item.id || item.src}-${index}`}
                               className="event-details-intro-pic"
-                              aria-label={`Open picture ${index + 1}`}
+                              aria-label={`Open highlight ${index + 1}`}
                               onClick={() => goToSlide(2)}
                             >
-                              <img src={pic.src} alt={pic.label || title} />
+                              {item.type === "video" ? (
+                                <span className="event-details-intro-video-thumb">
+                                  <i className="fa-solid fa-film" />
+                                </span>
+                              ) : (
+                                <img src={item.src} alt={item.label || title} />
+                              )}
                             </button>
                           ))}
                         </div>
@@ -394,11 +437,13 @@ export default function EventDetails() {
                 <section
                   className="event-details-slide-page"
                   aria-label="Guest Speakers"
-                  aria-hidden={activeSlide !== 1}
+                  aria-hidden={safeActiveSlide !== 1}
                 >
                   <article className="event-details-card">
                     <div className="event-details-slide-header">
-                      <span className="event-details-slide-kicker">PAGE 2 OF 3</span>
+                      <span className="event-details-slide-kicker">
+                        PAGE 2 OF {totalSlides}
+                      </span>
                       <h1>Guest Speakers</h1>
                     </div>
                     <EventProgramAndSpeakers
@@ -409,24 +454,27 @@ export default function EventDetails() {
                   </article>
                 </section>
 
-                {/* SLIDE 2: EVENT PICTURES */}
-                <section
-                  className="event-details-slide-page"
-                  aria-label="Event Pictures"
-                  aria-hidden={activeSlide !== 2}
-                >
-                  <article className="event-details-card">
-                    <div className="event-details-slide-header">
-                      <span className="event-details-slide-kicker">PAGE 3 OF 3</span>
-                      <h1>Event Highlights</h1>
-                    </div>
-                    <EventHighlightsGallery
-                      eventId={eventId}
-                      gallery={gallery}
-                      fallbackMedia={eventPictures}
-                    />
-                  </article>
-                </section>
+                {/* SLIDE 2: EVENT HIGHLIGHTS (ONLY WHEN CONSENTED MEDIA EXISTS) */}
+                {hasHighlights && (
+                  <section
+                    className="event-details-slide-page"
+                    aria-label="Event Highlights"
+                    aria-hidden={safeActiveSlide !== 2}
+                  >
+                    <article className="event-details-card">
+                      <div className="event-details-slide-header">
+                        <span className="event-details-slide-kicker">
+                          PAGE 3 OF {totalSlides}
+                        </span>
+                        <h1>Event Highlights</h1>
+                      </div>
+                      <EventHighlightsGallery
+                        eventId={eventId}
+                        gallery={highlightMedia}
+                      />
+                    </article>
+                  </section>
+                )}
               </div>
             </div>
 
@@ -435,27 +483,27 @@ export default function EventDetails() {
                 type="button"
                 className="event-details-pager-prev"
                 aria-label="Previous page"
-                disabled={activeSlide === 0}
-                onClick={() => goToSlide(activeSlide - 1)}
+                disabled={safeActiveSlide === 0}
+                onClick={() => goToSlide(safeActiveSlide - 1)}
               >
                 <i className="fa-solid fa-chevron-left" />
               </button>
 
               <div className="event-details-pager-center">
                 <div className="event-details-pager-dots">
-                  {SLIDE_LABELS.map((label, index) => (
+                  {slideLabels.map((label, index) => (
                     <button
                       key={label}
                       type="button"
-                      className={`event-details-pager-dot ${index === activeSlide ? "is-active" : ""}`}
+                      className={`event-details-pager-dot ${index === safeActiveSlide ? "is-active" : ""}`}
                       aria-label={`Go to ${label}`}
-                      aria-current={index === activeSlide ? "page" : undefined}
+                      aria-current={index === safeActiveSlide ? "page" : undefined}
                       onClick={() => goToSlide(index)}
                     />
                   ))}
                 </div>
                 <span className="event-details-pager-label">
-                  {SLIDE_LABELS[activeSlide]}
+                  {slideLabels[safeActiveSlide]}
                 </span>
               </div>
 
@@ -478,7 +526,8 @@ export default function EventDetails() {
         <EventSideActionsPanel
           panelOpen={panelOpen}
           onTogglePanel={() => setPanelOpen((x) => !x)}
-          onOpenCamera={openCamera}
+          photoboothOpen={photoboothOpen}
+          onOpenCamera={handleOpenCamera}
           onRequestHome={() => {
             setPanelOpen(false);
             setConfirmHome(true);
@@ -500,6 +549,7 @@ export default function EventDetails() {
           previewCanvasRef={previewCanvasRef}
           closeCamera={closeCamera}
           clearPreview={clearPreview}
+          onSaveToHighlights={handleSaveToHighlights}
           takePhoto={takePhoto}
           takeBoomerang={takeBoomerang}
         />

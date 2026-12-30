@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { wait } from "../utils/eventMediaHelpers.js";
+import { blobToDataUrl } from "../utils/highlightMediaStore.js";
 
 /**
  * Manages the WIS Photobooth webcam stream, photo capture, and Boomerang recording/fallback.
@@ -110,8 +111,27 @@ export function usePhotobooth({ onOpen }) {
     const url = URL.createObjectURL(blob);
     previewUrlRef.current = url;
     setVideoFailed(false);
-    setPreview({ url, type });
+    setPreview({ url, type, blob });
   };
+
+  const capturePreviewMedia = useCallback(async () => {
+    if (!preview) return null;
+    if (preview.blob) {
+      if (preview.type === "image") {
+        const dataUrl = await blobToDataUrl(preview.blob);
+        return { src: dataUrl, type: "image" };
+      }
+      // Keep large videos as persistent object URLs for in-session playback.
+      return { src: URL.createObjectURL(preview.blob), type: "video" };
+    }
+    if (preview.type === "animation" && previewCanvasRef.current) {
+      return {
+        src: previewCanvasRef.current.toDataURL("image/jpeg", 0.9),
+        type: "image",
+      };
+    }
+    return null;
+  }, [preview]);
 
   const runCountdown = async (token) => {
     for (const n of [3, 2, 1]) {
@@ -306,6 +326,7 @@ export function usePhotobooth({ onOpen }) {
     openCamera,
     closeCamera,
     clearPreview,
+    capturePreviewMedia,
     takePhoto,
     takeBoomerang,
   };
