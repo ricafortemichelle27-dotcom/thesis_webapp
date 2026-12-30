@@ -77,7 +77,13 @@ function CurrentEventPanel({ currentEvent, onViewAttendance }) {
               <h5>Latest Certificate</h5>
               <FontAwesomeIcon icon={faCertificate} />
             </div>
-            {currentEvent.latestCertificate ? (
+            {!currentEvent.isSeminar ? (
+              <div className="certificate-empty">
+                <FontAwesomeIcon icon={faCertificate} />
+                <strong>Certificates Disabled</strong>
+                <span>Certificates are disabled for non-seminar events.</span>
+              </div>
+            ) : currentEvent.latestCertificate ? (
               <div className="certificate-preview-box">
                 <iframe title="Latest certificate preview" src={currentEvent.latestCertificate} />
               </div>
@@ -85,7 +91,7 @@ function CurrentEventPanel({ currentEvent, onViewAttendance }) {
               <div className="certificate-empty">
                 <FontAwesomeIcon icon={faCertificate} />
                 <strong>Certificate Preview</strong>
-                <span>The latest generated certificate will appear here once the kiosk is connected to the backend.</span>
+                <span>The latest generated certificate will appear here once issued for this seminar.</span>
               </div>
             )}
           </div>

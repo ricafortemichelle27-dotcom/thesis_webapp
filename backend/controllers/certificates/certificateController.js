@@ -139,6 +139,12 @@ export const sendEventCertificatesHandler = async (req, res) => {
             });
         }
 
+        if (!Number(event.is_seminar)) {
+            return res.status(400).json({
+                message: "Certificates are only enabled for seminar events.",
+            });
+        }
+
         if (!event.certificate_template) {
             return res.status(400).json({
                 message: "This event does not have a certificate template uploaded.",
@@ -196,15 +202,25 @@ export const generateCertificateRecord = async (req, res) => {
             });
         }
 
-        if (sendEmail === true && sentTo) {
-            const [event, student] = await Promise.all([
-                getEventById(Number(eventId)),
-                getStudentById(Number(studentId)),
-            ]);
+        const event = await getEventById(Number(eventId));
+        if (!event) {
+            return res.status(404).json({
+                message: "Event not found for certificate record.",
+            });
+        }
 
-            if (!event || !student) {
+        if (!Number(event.is_seminar)) {
+            return res.status(400).json({
+                message: "Certificates are only enabled for seminar events.",
+            });
+        }
+
+        if (sendEmail === true && sentTo) {
+            const student = await getStudentById(Number(studentId));
+
+            if (!student) {
                 return res.status(404).json({
-                    message: "Event or student not found for certificate email.",
+                    message: "Student not found for certificate email.",
                 });
             }
 

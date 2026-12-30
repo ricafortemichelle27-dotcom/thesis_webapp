@@ -1,13 +1,26 @@
+import { apiUrl } from "../../../../utils/api.js";
 import { getFileUrl } from "../utils/eventViewFormatters.js";
 
 /** Preview uploaded Letter of Approval and Certificate Template PDFs side by side. */
 function EventDocumentsSection({ event }) {
-    const letterOfApprovalUrl = getFileUrl(
-        event.letterOfApproval || event.letter_of_approval
+    const isSeminar = Boolean(Number(event.is_seminar ?? event.isSeminar ?? 0));
+    const hasApproval = Boolean(
+        (event.letterOfApproval && event.letterOfApproval !== "—") || event.letter_of_approval
     );
-    const certificateTemplateUrl = getFileUrl(
-        event.certificateTemplate || event.certificate_template
+    const hasCertificate = Boolean(
+        (event.certificateTemplate && event.certificateTemplate !== "—") ||
+            event.certificate_template
     );
+    const letterOfApprovalUrl = hasApproval
+        ? event.id
+            ? apiUrl(`/api/events/${event.id}/document/letter_of_approval`)
+            : getFileUrl(event.letterOfApproval || event.letter_of_approval)
+        : "";
+    const certificateTemplateUrl = isSeminar && hasCertificate
+        ? event.id
+            ? apiUrl(`/api/events/${event.id}/document/certificate_template`)
+            : getFileUrl(event.certificateTemplate || event.certificate_template)
+        : null;
 
     const cards = [
         {
@@ -20,9 +33,13 @@ function EventDocumentsSection({ event }) {
         {
             label: "Certificate Template",
             title: "Certificate Template Preview",
-            fileName: event.certificateTemplate || event.certificate_template,
+            fileName: isSeminar
+                ? event.certificateTemplate || event.certificate_template
+                : "Not required (Non-seminar event)",
             url: certificateTemplateUrl,
-            emptyText: "No Certificate Template available.",
+            emptyText: isSeminar
+                ? "No Certificate Template available."
+                : "Certificates are disabled for non-seminar events.",
         },
     ];
 

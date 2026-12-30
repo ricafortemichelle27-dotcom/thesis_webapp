@@ -12,6 +12,7 @@ import {
 
 /** Letter of Approval and Certificate Template PDF upload inputs for AddEvent. */
 function EventDocumentsSection({
+    isSeminar,
     approvalFile,
     setApprovalFile,
     certificateFile,
@@ -26,14 +27,23 @@ function EventDocumentsSection({
             setFile: setApprovalFile,
             icon: faFilePdf,
             placeholder: "Upload Letter of Approval",
+            required: true,
+            disabled: false,
+            disabledText: "",
         },
         {
             key: "certificate",
             label: "Certificate Template",
-            file: certificateFile,
+            file: isSeminar ? certificateFile : null,
             setFile: setCertificateFile,
             icon: faCertificate,
-            placeholder: "Upload Certificate Template",
+            placeholder: isSeminar
+                ? "Upload Certificate Template"
+                : "Certificates Disabled (Not a Seminar)",
+            required: isSeminar,
+            disabled: !isSeminar,
+            disabledText:
+                "Check \"This event is a seminar\" above to enable certificate template upload.",
         },
     ];
 
@@ -43,19 +53,25 @@ function EventDocumentsSection({
 
             <div className="upload-grid">
                 {documents.map((doc) => {
-                    const isUploaded = Boolean(doc.file);
+                    const isUploaded = Boolean(doc.file) && !doc.disabled;
                     return (
                         <div className="upload-group" key={doc.key}>
                             <label>
-                                {doc.label} <span>*</span>
+                                {doc.label} {doc.required && <span>*</span>}
+                                {doc.disabled && (
+                                    <span className="upload-optional-note">
+                                        (Seminars only)
+                                    </span>
+                                )}
                             </label>
 
                             <label
-                                className={`pdf-upload-box ${isUploaded ? "is-uploaded" : ""}`}
+                                className={`pdf-upload-box ${isUploaded ? "is-uploaded" : ""} ${doc.disabled ? "is-disabled" : ""}`}
                             >
                                 <input
                                     type="file"
                                     accept="application/pdf,.pdf"
+                                    disabled={doc.disabled}
                                     onChange={(e) => onFileChange(e, doc.setFile)}
                                 />
 
@@ -79,7 +95,9 @@ function EventDocumentsSection({
                                     </div>
 
                                     <span className="upload-subtext">
-                                        {formatUploadedSubtext(doc.file)}
+                                        {doc.disabled
+                                            ? doc.disabledText
+                                            : formatUploadedSubtext(doc.file)}
                                     </span>
                                 </div>
 

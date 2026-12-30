@@ -3,6 +3,7 @@ import db from "../../config/db.js";
 /** Insert a new event record and return its inserted ID. */
 export const createEvent = async ({
     event_name,
+    is_seminar,
     event_admin_id,
     event_date,
     time_start,
@@ -16,6 +17,7 @@ export const createEvent = async ({
         `INSERT INTO events
         (
             event_name,
+            is_seminar,
             event_admin_id,
             event_date,
             time_start,
@@ -25,16 +27,17 @@ export const createEvent = async ({
             certificate_template,
             status
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
             event_name,
+            is_seminar ? 1 : 0,
             event_admin_id,
             event_date,
             time_start,
             time_end,
             location || null,
             letter_of_approval || null,
-            certificate_template || null,
+            is_seminar ? certificate_template || null : null,
             status || "pending",
         ]
     );
@@ -68,6 +71,7 @@ export const createEventEligibility = async ({
 export const updateEventById = async ({
     id,
     event_name,
+    is_seminar,
     event_admin_id,
     event_date,
     time_start,
@@ -86,6 +90,7 @@ export const updateEventById = async ({
             `UPDATE events
             SET
                 event_name = ?,
+                is_seminar = ?,
                 event_admin_id = ?,
                 event_date = ?,
                 time_start = ?,
@@ -98,13 +103,14 @@ export const updateEventById = async ({
             WHERE id = ?`,
             [
                 event_name,
+                is_seminar ? 1 : 0,
                 event_admin_id,
                 event_date,
                 time_start,
                 time_end,
                 location || null,
                 letter_of_approval || null,
-                certificate_template || null,
+                is_seminar ? certificate_template || null : null,
                 status || "pending",
                 decline_reason || null,
                 id,

@@ -19,6 +19,18 @@ import { publishLiveUpdate } from "../../utils/liveEvents.js";
 import { cleanupUploadedAssets, uploadEventFilesToCloudinary } from "./eventAssets.js";
 import { ensureEventAdminCanMutate, parseUpdateEligibility } from "./eventValidation.js";
 
+function parseIsSeminarFlag(value, fallback = false) {
+    if (value === undefined || value === null || value === "") {
+        return Boolean(fallback);
+    }
+    if (typeof value === "boolean") return value;
+    if (typeof value === "number") return value === 1;
+    const normalized = String(value).trim().toLowerCase();
+    if (["1", "true", "yes", "on"].includes(normalized)) return true;
+    if (["0", "false", "no", "off"].includes(normalized)) return false;
+    return Boolean(fallback);
+}
+
 /** Create a new event proposal with eligibility rules and uploaded PDFs. */
 export const createEventAccount = async (req, res) => {
     let uploadedAssets = [];
@@ -26,6 +38,7 @@ export const createEventAccount = async (req, res) => {
     try {
         const {
             event_name,
+            is_seminar,
             event_admin_id,
             event_date,
             time_start,
@@ -34,13 +47,17 @@ export const createEventAccount = async (req, res) => {
             eligibility,
         } = req.body;
 
+        const isSeminar = parseIsSeminarFlag(is_seminar, false);
+
         const requestingUserId = getRequestingUserId(req);
         const requestingUserRole = await getUserRoleById(requestingUserId);
         const resolvedEventAdminId =
             requestingUserRole === "event_admin" ? requestingUserId : event_admin_id;
 
         const letterOfApprovalFile = req.files?.letter_of_approval?.[0];
-        const certificateTemplateFile = req.files?.certificate_template?.[0];
+        const certificateTemplateFile = isSeminar
+            ? req.files?.certificate_template?.[0]
+            : null;
 
         let parsedEligibility = eligibility;
         if (typeof parsedEligibility === "string") {
@@ -59,11 +76,12 @@ export const createEventAccount = async (req, res) => {
             !time_end ||
             !location ||
             !letterOfApprovalFile ||
-            !certificateTemplateFile
+            (isSeminar && !certificateTemplateFile)
         ) {
             return res.status(400).json({
-                message:
-                    "Event name, Event Admin, date, start time, end time, Letter of Approval, and Certificate Template are required.",
+                message: isSeminar
+                    ? "Event name, Event Admin, date, start time, end time, Letter of Approval, and Certificate Template are required for seminar events."
+                    : "Event name, Event Admin, date, start time, end time, location, and Letter of Approval are required.",
             });
         }
 
@@ -109,19 +127,23 @@ export const createEventAccount = async (req, res) => {
             });
         }
 
-        const uploadedFilesResult = await uploadEventFilesToCloudinary(req.files);
+        const filesToUpload = isSeminar
+            ? req.files
+            : { letter_of_approval: req.files?.letter_of_approval };
+        const uploadedFilesResult = await uploadEventFilesToCloudinary(filesToUpload);
         uploadedAssets = uploadedFilesResult.uploadedAssets;
         const uploadedFiles = uploadedFilesResult.uploadedFiles;
 
         const eventId = await createEvent({
             event_name: normalizedEventName,
+            is_seminar: isSeminar,
             event_admin_id: resolvedEventAdminId,
             event_date: normalizedDate,
             time_start: normalizedStart,
             time_end: normalizedEnd,
             location: normalizedLocation,
             letter_of_approval: uploadedFiles.letter_of_approval,
-            certificate_template: uploadedFiles.certificate_template,
+            certificate_template: isSeminar ? uploadedFiles.certificate_template : null,
             status: "pending",
         });
 
@@ -142,6 +164,7 @@ export const createEventAccount = async (req, res) => {
             event: {
                 id: eventId,
                 event_name: normalizedEventName,
+                is_seminar: isSeminar ? 1 : 0,
                 event_admin_id: resolvedEventAdminId,
                 event_admin_name: adminRows[0].fullname,
                 event_date: normalizedDate,
@@ -152,7 +175,7 @@ export const createEventAccount = async (req, res) => {
                 decline_reason: null,
                 eligibility: parsedEligibility,
                 letter_of_approval: uploadedFiles.letter_of_approval,
-                certificate_template: uploadedFiles.certificate_template,
+                certificate_template: isSeminar ? uploadedFiles.certificate_template : null,
             },
         });
     } catch (error) {
@@ -207,6 +230,7 @@ export const updateEvent = async (req, res) => {
         const { id } = req.params;
         const {
             event_name,
+            is_seminar,
             event_admin_id,
             event_date,
             time_start,
@@ -222,6 +246,8 @@ export const updateEvent = async (req, res) => {
         if (!existingEvent) {
             return res.status(404).json({ message: "Event not found." });
         }
+
+        const isSeminar = parseIsSeminarFlag(is_seminar, Boolean(Number(existingEvent.is_seminar)));
 
         const eligibilityResult = parseUpdateEligibility(req.body.eligibility);
         if (eligibilityResult.errorMessage) {
@@ -246,14 +272,32 @@ export const updateEvent = async (req, res) => {
             }
         }
 
-        const uploadedFilesResult = await uploadEventFilesToCloudinary(req.files);
+        const filesToUpload = isSeminar
+            ? req.files
+            : { letter_of_approval: req.files?.letter_of_approval };
+        const uploadedFilesResult = await uploadEventFilesToCloudinary(filesToUpload);
         uploadedAssets = uploadedFilesResult.uploadedAssets;
         const uploadedFiles = uploadedFilesResult.uploadedFiles;
+
+        const resolvedCertificateTemplate = isSeminar
+            ? uploadedFiles.certificate_template ||
+              (certificate_template !== undefined
+                  ? certificate_template || null
+                  : existingEvent.certificate_template)
+            : null;
+
+        if (isSeminar && !resolvedCertificateTemplate) {
+            await cleanupUploadedAssets(uploadedAssets);
+            return res.status(400).json({
+                message: "A Certificate Template PDF is required for seminar events.",
+            });
+        }
 
         const updatedRows = await updateEventById({
             eligibility: eligibilityResult.eligibility,
             id,
             event_name: event_name || existingEvent.event_name,
+            is_seminar: isSeminar,
             event_admin_id: isSystemAdmin
                 ? event_admin_id || existingEvent.event_admin_id
                 : existingEvent.event_admin_id,
@@ -266,11 +310,7 @@ export const updateEvent = async (req, res) => {
                 (letter_of_approval !== undefined
                     ? letter_of_approval
                     : existingEvent.letter_of_approval),
-            certificate_template:
-                uploadedFiles.certificate_template ||
-                (certificate_template !== undefined
-                    ? certificate_template
-                    : existingEvent.certificate_template),
+            certificate_template: resolvedCertificateTemplate,
             status: isSystemAdmin ? status || existingEvent.status : "pending",
             decline_reason: isSystemAdmin
                 ? decline_reason !== undefined

@@ -12,6 +12,7 @@ export function mapDashboardEvent(event) {
     id: event.id,
     eventAdminId: event.event_admin_id,
     eventName: event.event_name || "Untitled Event",
+    isSeminar: Boolean(Number(event.is_seminar ?? event.isSeminar ?? 0)),
     date: String(event.event_date || "").slice(0, 10),
     timeStart: event.time_start || "",
     timeEnd: event.time_end || "",

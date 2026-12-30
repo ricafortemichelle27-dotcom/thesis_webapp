@@ -18,6 +18,7 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
     const submitting = useRef(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [eventName, setEventName] = useState("");
+    const [isSeminar, setIsSeminar] = useState(false);
     const [department, setDepartment] = useState("");
     const [majorPrograms, setMajorPrograms] = useState([]);
     const [yearLevels, setYearLevels] = useState([]);
@@ -46,6 +47,7 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
         setOpenDropdown(null);
 
         setEventName("");
+        setIsSeminar(false);
         setEventDate("");
         setLocation("");
         setStartsHour("");
@@ -69,6 +71,9 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
             const ends = parseTimeValue(existingEvent.timeEnd || existingEvent.time_end);
 
             setEventName(existingEvent.name || "");
+            setIsSeminar(
+                Boolean(Number(existingEvent.is_seminar ?? existingEvent.isSeminar ?? 0))
+            );
             setEventDate(existingEvent.eventDate || existingEvent.date || "");
             setLocation(existingEvent.location || existingEvent.event_location || "");
             setStartsHour(starts.hour);
@@ -302,14 +307,19 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
             !endsHour ||
             !endsPeriod ||
             !approvalFile ||
-            !certificateFile
+            (isSeminar && !certificateFile)
         ) {
-            setError("Please complete all required fields.");
+            setError(
+                isSeminar
+                    ? "Please complete all required fields, including the Certificate Template for this seminar."
+                    : "Please complete all required fields."
+            );
             return;
         }
 
         const eventData = {
             eventName: eventName.trim(),
+            isSeminar,
             eligibleParticipants,
             date: eventDate,
             location: location.trim(),
@@ -326,7 +336,7 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
                 },
             },
             letterOfApproval: approvalFile,
-            certificateTemplate: certificateFile,
+            certificateTemplate: isSeminar ? certificateFile : null,
         };
 
         try {
@@ -396,6 +406,29 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
                                 onChange={(e) => setEventName(e.target.value)}
                             />
                         </div>
+
+                        <label className="seminar-checkbox-card" htmlFor="isSeminar">
+                            <input
+                                id="isSeminar"
+                                type="checkbox"
+                                checked={isSeminar}
+                                onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setIsSeminar(checked);
+                                    if (!checked) {
+                                        setCertificateFile(null);
+                                    }
+                                    setError("");
+                                }}
+                            />
+                            <div className="seminar-checkbox-text">
+                                <strong>This event is a seminar</strong>
+                                <span>
+                                    Enable certificate template upload and automatic/manual
+                                    certificate distribution for attendees.
+                                </span>
+                            </div>
+                        </label>
                     </div>
 
                     <EligibleParticipantsSection
@@ -434,6 +467,7 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
                     />
 
                     <EventDocumentsSection
+                        isSeminar={isSeminar}
                         approvalFile={approvalFile}
                         setApprovalFile={setApprovalFile}
                         certificateFile={certificateFile}

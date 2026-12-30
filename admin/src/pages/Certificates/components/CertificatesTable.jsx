@@ -129,7 +129,7 @@ function CertificatesTable({
 
                                     <p>
                                         {error ||
-                                            "Approved events with certificate templates will appear here."}
+                                            "Approved seminar events with certificate templates will appear here."}
                                     </p>
                                 </div>
                             </td>

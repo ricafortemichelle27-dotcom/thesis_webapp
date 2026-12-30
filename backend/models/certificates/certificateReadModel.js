@@ -73,6 +73,7 @@ export const getApprovedEvents = async (eventAdminId = null) => {
         SELECT
             e.id,
             e.event_name,
+            e.is_seminar,
             DATE_FORMAT(e.event_date, '%Y-%m-%d') AS event_date,
             e.time_start,
             e.time_end,
@@ -83,6 +84,7 @@ export const getApprovedEvents = async (eventAdminId = null) => {
             (SELECT COUNT(*) FROM kiosk_attendance ka WHERE ka.event_id = e.id AND ka.time_in IS NOT NULL AND ka.time_out IS NOT NULL) AS eligible_attendees_count
         FROM events e
         WHERE e.status = 'approved'
+          AND e.is_seminar = 1
         ${ownershipClause}
         ORDER BY e.event_date DESC
     `,

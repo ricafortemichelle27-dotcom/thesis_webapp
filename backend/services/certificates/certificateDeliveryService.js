@@ -60,6 +60,7 @@ export function buildCertificateRecipientSummary(event, rows) {
             eventName: event.event_name,
             eventDate: event.event_date,
             location: event.location || "—",
+            isSeminar: Boolean(Number(event.is_seminar)),
             hasTemplate: Boolean(event.certificate_template),
         },
         summary: {
@@ -80,6 +81,10 @@ export function buildCertificateRecipientSummary(event, rows) {
 export async function deliverEventCertificates({ event, resend = false }) {
     if (event?.status !== "approved") {
         throw new Error("Certificates can only be sent for approved events.");
+    }
+
+    if (!Number(event.is_seminar)) {
+        throw new Error("Certificates are only enabled for seminar events.");
     }
 
     if (!event.certificate_template) {
@@ -222,8 +227,8 @@ export async function deliverEventCertificates({ event, resend = false }) {
  */
 export async function autoDeliverCertificateOnCheckout({ eventId, studentId }) {
     const event = await getEventById(eventId);
-    if (!event || event.status !== "approved" || !event.certificate_template) {
-        return { skipped: true, reason: "no_template_or_unapproved" };
+    if (!event || event.status !== "approved" || !Number(event.is_seminar) || !event.certificate_template) {
+        return { skipped: true, reason: !event || event.status !== "approved" ? "no_template_or_unapproved" : !Number(event.is_seminar) ? "not_a_seminar" : "no_template_or_unapproved" };
     }
 
     const row = await getEventCertificateRecipientByStudent(eventId, studentId);

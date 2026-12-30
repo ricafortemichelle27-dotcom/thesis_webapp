@@ -65,6 +65,7 @@ export const approveEvent = async (req, res) => {
         const updatedRows = await updateEventById({
             id,
             event_name: existingEvent.event_name,
+            is_seminar: Boolean(Number(existingEvent.is_seminar)),
             event_admin_id: existingEvent.event_admin_id,
             event_date: existingEvent.event_date,
             time_start: existingEvent.time_start,
@@ -118,6 +119,7 @@ export const declineEvent = async (req, res) => {
         const updatedRows = await updateEventById({
             id,
             event_name: existingEvent.event_name,
+            is_seminar: Boolean(Number(existingEvent.is_seminar)),
             event_admin_id: existingEvent.event_admin_id,
             event_date: existingEvent.event_date,
             time_start: existingEvent.time_start,

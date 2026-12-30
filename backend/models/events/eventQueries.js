@@ -2,6 +2,7 @@ export const EVENT_BASE_SELECT = `
     SELECT
         e.id,
         e.event_name,
+        e.is_seminar,
         e.event_admin_id,
         u.fullname AS event_admin_name,
         DATE_FORMAT(e.event_date, '%Y-%m-%d') AS event_date,

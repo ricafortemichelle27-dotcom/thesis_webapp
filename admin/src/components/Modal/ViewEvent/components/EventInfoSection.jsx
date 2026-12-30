@@ -30,6 +30,15 @@ function EventInfoSection({ event }) {
                         {event.location || event.venue || event.event_location || "Not specified"}
                     </strong>
                 </div>
+
+                <div className="view-event-info-item">
+                    <span>Event Type</span>
+                    <strong>
+                        {Boolean(Number(event.is_seminar ?? event.isSeminar ?? 0))
+                            ? "Seminar (Certificates enabled)"
+                            : "Non-seminar (No certificates)"}
+                    </strong>
+                </div>
             </div>
         </section>
     );

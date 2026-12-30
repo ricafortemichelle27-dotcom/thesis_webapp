@@ -29,7 +29,7 @@ export const getDashboardSummary = async (req, res) => {
             db.query(
                 `SELECT
                     SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pendingEventsCount,
-                    SUM(CASE WHEN status = 'approved' AND (certificate_template IS NULL OR certificate_template = '') THEN 1 ELSE 0 END) AS missingTemplateCount,
+                    SUM(CASE WHEN status = 'approved' AND is_seminar = 1 AND (certificate_template IS NULL OR certificate_template = '') THEN 1 ELSE 0 END) AS missingTemplateCount,
                     SUM(CASE WHEN status = 'approved' AND (event_description IS NULL OR event_description = '') THEN 1 ELSE 0 END) AS unconfiguredEventsCount
                  FROM events
                  ${filterByAdmin ? "WHERE event_admin_id = ?" : ""}`,
