@@ -1622,4 +1622,12 @@
     pointer-events: none;
 }
 
+.event-time-validation-error {
+    display: block;
+    margin-top: 6px;
+    color: #b91c1c;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 @media (max-width: 600px) { .add-event-modal .event-native-time-grid { grid-template-columns: 1fr; } }

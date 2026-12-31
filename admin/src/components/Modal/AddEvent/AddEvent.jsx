@@ -10,6 +10,7 @@ import {
     allMajorProgramsLabel,
     allYearLevelsLabel,
     parseTimeValue,
+    toTimeInput,
     yearLevelOptions,
 } from "./utils/eventFormUtils.js";
 import "./AddEvent.css";
@@ -314,6 +315,13 @@ function AddEvent({ isOpen, onClose, onCreate, existingEvent }) {
                     ? "Please complete all required fields, including the Certificate Template for this seminar."
                     : "Please complete all required fields."
             );
+            return;
+        }
+
+        const startTime24 = toTimeInput(startsHour, startsMinute, startsPeriod);
+        const endTime24 = toTimeInput(endsHour, endsMinute, endsPeriod);
+        if (!startTime24 || !endTime24 || endTime24 <= startTime24) {
+            setError("Event end time must be later than the start time.");
             return;
         }
 

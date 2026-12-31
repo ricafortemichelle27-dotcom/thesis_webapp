@@ -17,7 +17,11 @@ import {
 } from "../../utils/actorContext.js";
 import { publishLiveUpdate } from "../../utils/liveEvents.js";
 import { cleanupUploadedAssets, uploadEventFilesToCloudinary } from "./eventAssets.js";
-import { ensureEventAdminCanMutate, parseUpdateEligibility } from "./eventValidation.js";
+import {
+    ensureEventAdminCanMutate,
+    parseUpdateEligibility,
+    validateEventTimeRange,
+} from "./eventValidation.js";
 
 function parseIsSeminarFlag(value, fallback = false) {
     if (value === undefined || value === null || value === "") {
@@ -125,6 +129,11 @@ export const createEventAccount = async (req, res) => {
             return res.status(400).json({
                 message: "Event name, date, start time, and end time cannot be empty.",
             });
+        }
+
+        const timeRangeError = validateEventTimeRange(normalizedStart, normalizedEnd);
+        if (timeRangeError) {
+            return res.status(400).json({ message: timeRangeError });
         }
 
         const filesToUpload = isSeminar
@@ -272,6 +281,16 @@ export const updateEvent = async (req, res) => {
             }
         }
 
+        const resolvedTimeStart =
+            (typeof time_start === "string" && time_start.trim()) || existingEvent.time_start;
+        const resolvedTimeEnd =
+            (typeof time_end === "string" && time_end.trim()) || existingEvent.time_end;
+
+        const timeRangeError = validateEventTimeRange(resolvedTimeStart, resolvedTimeEnd);
+        if (timeRangeError) {
+            return res.status(400).json({ message: timeRangeError });
+        }
+
         const filesToUpload = isSeminar
             ? req.files
             : { letter_of_approval: req.files?.letter_of_approval };
@@ -302,8 +321,8 @@ export const updateEvent = async (req, res) => {
                 ? event_admin_id || existingEvent.event_admin_id
                 : existingEvent.event_admin_id,
             event_date: event_date || existingEvent.event_date,
-            time_start: time_start || existingEvent.time_start,
-            time_end: time_end || existingEvent.time_end,
+            time_start: resolvedTimeStart,
+            time_end: resolvedTimeEnd,
             location: location !== undefined ? location : existingEvent.location,
             letter_of_approval:
                 uploadedFiles.letter_of_approval ||

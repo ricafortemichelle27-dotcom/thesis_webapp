@@ -24,6 +24,12 @@ function EventDateTimeSection({
     location,
     onLocationChange,
 }) {
+    const startTimeValue = toTimeInput(startsHour, startsMinute, startsPeriod);
+    const endTimeValue = toTimeInput(endsHour, endsMinute, endsPeriod);
+    const hasInvalidTimeRange = Boolean(
+        startTimeValue && endTimeValue && endTimeValue <= startTimeValue
+    );
+
     return (
         <div className="add-event-section">
             <h3>Date and Time</h3>
@@ -63,7 +69,7 @@ function EventDateTimeSection({
                                 id="event-start-time"
                                 type="time"
                                 required
-                                value={toTimeInput(startsHour, startsMinute, startsPeriod)}
+                                value={startTimeValue}
                                 onChange={(e) =>
                                     updateTimeInput(
                                         e.target.value,
@@ -85,7 +91,8 @@ function EventDateTimeSection({
                                 id="event-end-time"
                                 type="time"
                                 required
-                                value={toTimeInput(endsHour, endsMinute, endsPeriod)}
+                                min={startTimeValue || undefined}
+                                value={endTimeValue}
                                 onChange={(e) =>
                                     updateTimeInput(
                                         e.target.value,
@@ -97,6 +104,11 @@ function EventDateTimeSection({
                             />
                         </div>
                     </div>
+                    {hasInvalidTimeRange && (
+                        <small className="event-time-validation-error">
+                            End time must be later than the start time.
+                        </small>
+                    )}
                 </div>
             </div>
 

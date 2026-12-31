@@ -42,6 +42,30 @@ export function parseUpdateEligibility(rawEligibility) {
     };
 }
 
+/** Validate that event start and end times are well-formed and end is after start. */
+export function validateEventTimeRange(timeStart, timeEnd) {
+    const timePattern = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
+    const toSeconds = (value) => {
+        if (typeof value !== "string") return null;
+        const match = value.trim().match(timePattern);
+        if (!match) return null;
+        return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0);
+    };
+
+    const startSeconds = toSeconds(timeStart);
+    const endSeconds = toSeconds(timeEnd);
+
+    if (startSeconds === null || endSeconds === null) {
+        return "Start time and end time must be valid times.";
+    }
+
+    if (endSeconds <= startSeconds) {
+        return "Event end time must be later than the start time.";
+    }
+
+    return null;
+}
+
 /**
  * Authorize whether an Event Admin is permitted to modify or delete a target event.
  * Returns null when authorized, or sends the matching 403 JSON response.
