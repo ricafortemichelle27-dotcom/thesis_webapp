@@ -295,3 +295,75 @@
     background: var(--color-primary-soft);
     border-color: var(--color-primary);
 }
+
+/* =========================================
+   RESPONSIVE HEADER
+========================================= */
+
+@media (max-width: 900px) {
+    .header::before {
+        left: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .header {
+        height: 64px;
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    .header::before {
+        height: 64px;
+    }
+
+    .header-menu {
+        flex: 1;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    .header-actions {
+        flex-shrink: 0;
+        gap: 8px;
+    }
+
+    .header-search {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        max-width: 240px;
+        height: 38px;
+        padding: 0 10px;
+        gap: 8px;
+    }
+
+    .open-menu {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+    }
+
+    .notification-btn-label {
+        display: none;
+    }
+
+    .notification-btn,
+    .profile-btn {
+        height: 38px;
+        padding: 0 10px;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 520px) {
+    .notifications-dropdown {
+        position: fixed;
+        top: 68px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 70dvh;
+    }
+}

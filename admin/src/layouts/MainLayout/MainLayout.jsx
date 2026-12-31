@@ -25,6 +25,10 @@ function MainLayout() {
     useActiveUserSync();
 
     useEffect(() => {
+        setIsSidebarOpen(false);
+    }, [location.pathname]);
+
+    useEffect(() => {
         if (!isSidebarOpen || typeof document === 'undefined') {
             return undefined;
         }
@@ -46,7 +50,18 @@ function MainLayout() {
 
     return (
         <div className={`main-layout ${isSidebarOpen ? 'sidebar-is-open' : ''}`}>
-            <Sidebar isOpen={isSidebarOpen} />
+            <Sidebar
+                isOpen={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
+            />
+
+            {isSidebarOpen && (
+                <div
+                    className="sidebar-backdrop"
+                    aria-hidden="true"
+                    onClick={() => setIsSidebarOpen(false)}
+                />
+            )}
 
             <div className="main-area">
                 <Header onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)} />

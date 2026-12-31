@@ -77,11 +77,16 @@
     min-height: 70px;
 
     display: flex;
-    align-items: center;
+    align-items: flex-start;
 
     justify-content: space-between;
+    gap: 8px;
 
     padding: 0;
+}
+
+.sidebar-close-btn {
+    display: none;
 }
 
 
@@ -93,8 +98,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    width: 100%;
-    padding-right: 44px;
+    flex: 1;
+    min-width: 0;
 }
 
 .brand-logo {
@@ -143,7 +148,9 @@
 .sidebar-nav {
     display: flex;
     flex-direction: column;
-
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     gap: 8px;
 
     margin-top: 6px;
@@ -350,4 +357,47 @@
     font-size: 14px;
 
     font-weight: 700;
+}
+
+/* =========================================
+   MOBILE SIDEBAR
+========================================= */
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: min(280px, 82vw);
+        min-width: 0;
+        height: 100dvh;
+        padding: 18px 16px;
+        border-radius: 0 18px 18px 0;
+    }
+
+    .sidebar-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .sidebar-close-btn:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    .brand-logo {
+        width: 54px;
+        height: 54px;
+    }
+
+    .school-name h2 {
+        font-size: 18px;
+    }
 }

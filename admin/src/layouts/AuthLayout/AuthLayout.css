@@ -1,11 +1,18 @@
 .auth-layout {
     min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
-    
+
     display: flex;
     justify-content: center;
     align-items: center;
 
     padding: 24px;
     background-color: var(--color-background);
+}
+
+@media (max-width: 700px) {
+    .auth-layout {
+        padding: 16px;
+    }
 }

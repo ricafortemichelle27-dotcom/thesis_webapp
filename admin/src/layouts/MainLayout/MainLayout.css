@@ -1,9 +1,15 @@
 .main-layout {
     min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: clip;
 }
 
 .main-area {
     min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: clip;
     display: flex;
     flex-direction: column;
     transition: margin-left 0.3s ease;
@@ -17,8 +23,14 @@
     left: 300px;
 }
 
+.sidebar-backdrop {
+    display: none;
+}
+
 .page-content {
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
     padding-top: 70px;
 }
 
@@ -29,5 +41,21 @@
 
     .sidebar-is-open .header {
         left: 0;
+    }
+
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(22, 8, 12, 0.45);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        z-index: 950;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-content {
+        padding-top: 64px;
     }
 }

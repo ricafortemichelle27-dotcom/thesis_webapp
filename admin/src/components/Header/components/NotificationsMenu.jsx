@@ -12,7 +12,7 @@ function NotificationsMenu({
         <div className="notifications-menu">
             <button type="button" className="notification-btn" onClick={onToggle}>
                 <FontAwesomeIcon icon={faBell} />
-                <span>Notifications</span>
+                <span className="notification-btn-label">Notifications</span>
                 {pendingCount > 0 && <span className="notification-badge">{pendingCount}</span>}
             </button>
 

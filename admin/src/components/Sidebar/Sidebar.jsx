@@ -6,7 +6,7 @@ import { getCurrentUser } from "../../utils/cookiesUtils.js";
 import { FontAwesomeIcon } from "../../utils/icons.js";
 import { navigationData } from "../../utils/navigationData.js";
 
-function Sidebar({ isOpen }) {
+function Sidebar({ isOpen, onClose }) {
     const user = getCurrentUser();
     const userRole = user?.role;
     const roleLabel =
@@ -42,6 +42,14 @@ function Sidebar({ isOpen }) {
                     </div>
                 </div>
 
+                <button
+                    type="button"
+                    className="sidebar-close-btn"
+                    aria-label="Close menu"
+                    onClick={() => onClose?.()}
+                >
+                    ×
+                </button>
             </div>
 
             {/* Navigation */}
@@ -53,6 +61,7 @@ function Sidebar({ isOpen }) {
                         key={item.path}
                         to={item.path}
                         className="side-item"
+                        onClick={() => onClose?.()}
                     >
 
                         <div className="side-left">
