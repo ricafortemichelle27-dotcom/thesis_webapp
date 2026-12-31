@@ -30,6 +30,15 @@ pub fn is_port_open(port: u16) -> bool {
     TcpStream::connect_timeout(&addr, Duration::from_millis(250)).is_ok()
 }
 
+fn wait_for_port(port: u16, attempts: usize, delay_ms: u64) {
+    for _ in 0..attempts {
+        if is_port_open(port) {
+            break;
+        }
+        thread::sleep(Duration::from_millis(delay_ms));
+    }
+}
+
 fn is_workspace_root(candidate: &Path) -> bool {
     candidate.join("backend").join("server.js").is_file()
         && candidate.join("kiosk-local").join("src").join("bridge.js").is_file()
@@ -128,11 +137,13 @@ impl ManagedServices {
             }
         }
 
+        let mut spawned_backend = false;
         if let Some(workspace_dir) = resolve_workspace_dir() {
             if !is_port_open(BACKEND_PORT) {
                 if let Some(backend_child) =
                     try_spawn_node_script(&workspace_dir.join("backend"), "server.js")
                 {
+                    spawned_backend = true;
                     children.push(backend_child);
                 }
             }
@@ -144,6 +155,10 @@ impl ManagedServices {
                     children.push(bridge_child);
                 }
             }
+        }
+
+        if spawned_backend {
+            wait_for_port(BACKEND_PORT, 40, 150);
         }
 
         if let Ok(mut guard) = self.0.lock() {

@@ -121,6 +121,7 @@ export function useBackgroundAttendance() {
   const activeSessionIdRef = useRef(null);
   const unsubscribeRef = useRef(null);
   const restartTimerRef = useRef(null);
+  const eventsRetryTimerRef = useRef(null);
 
   const pushToast = useCallback((payload) => {
     toastSeqRef.current += 1;
@@ -135,13 +136,32 @@ export function useBackgroundAttendance() {
     setToast((current) => (current?.id === id ? null : current));
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (eventsRetryTimerRef.current) {
+        window.clearTimeout(eventsRetryTimerRef.current);
+        eventsRetryTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const loadEventsList = useCoalescedTask(async (signal) => {
     try {
       const fetched = await fetchKioskEvents(signal);
+      if (eventsRetryTimerRef.current) {
+        window.clearTimeout(eventsRetryTimerRef.current);
+        eventsRetryTimerRef.current = null;
+      }
       setEventsList(fetched);
     } catch (error) {
       if (error?.name !== "AbortError") {
-        // Keep previously loaded events while offline.
+        // Keep previously loaded events while offline and retry shortly.
+        if (!eventsRetryTimerRef.current) {
+          eventsRetryTimerRef.current = window.setTimeout(() => {
+            eventsRetryTimerRef.current = null;
+            void loadEventsList();
+          }, 2500);
+        }
       }
     }
   });
@@ -196,6 +216,16 @@ export function useBackgroundAttendance() {
     }, CLOCK_TICK_MS);
     return () => window.clearInterval(clock);
   }, []);
+
+  useEffect(() => {
+    const syncTimer = window.setInterval(() => {
+      void loadEventsList();
+      if (routeEventId) {
+        void loadRouteEvent();
+      }
+    }, 30_000);
+    return () => window.clearInterval(syncTimer);
+  }, [loadEventsList, loadRouteEvent, routeEventId]);
 
   const activeEvent = routeEventId
     ? routeEvent ||

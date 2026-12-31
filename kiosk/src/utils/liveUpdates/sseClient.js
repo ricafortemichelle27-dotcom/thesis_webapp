@@ -3,6 +3,7 @@ import { apiUrl } from "../api.js";
 let sharedEventSource = null;
 let hasOpenedOnce = false;
 let disconnectedAfterOpen = false;
+let hadErrorBeforeOpen = false;
 const subscribers = new Set();
 
 function parseEventData(rawData) {
@@ -44,22 +45,24 @@ function ensureEventSource() {
 
   hasOpenedOnce = false;
   disconnectedAfterOpen = false;
+  hadErrorBeforeOpen = false;
 
   const source = new EventSource(apiUrl("/api/live/stream?topics=events"));
   sharedEventSource = source;
 
   source.onopen = () => {
-    if (hasOpenedOnce && disconnectedAfterOpen) {
-      disconnectedAfterOpen = false;
+    const shouldNotifyReconnect =
+      (hasOpenedOnce && disconnectedAfterOpen) || (!hasOpenedOnce && hadErrorBeforeOpen);
+    hasOpenedOnce = true;
+    disconnectedAfterOpen = false;
+    hadErrorBeforeOpen = false;
+    if (shouldNotifyReconnect) {
       notifySubscribers({
         type: "update",
         topic: "*",
         action: "reconnected",
         timestamp: new Date().toISOString(),
       });
-    } else {
-      hasOpenedOnce = true;
-      disconnectedAfterOpen = false;
     }
   };
 
@@ -73,6 +76,8 @@ function ensureEventSource() {
   source.onerror = () => {
     if (hasOpenedOnce) {
       disconnectedAfterOpen = true;
+    } else {
+      hadErrorBeforeOpen = true;
     }
   };
 }
@@ -86,6 +91,7 @@ function teardownEventSourceIfIdle() {
   sharedEventSource = null;
   hasOpenedOnce = false;
   disconnectedAfterOpen = false;
+  hadErrorBeforeOpen = false;
 }
 
 export function subscribeLiveUpdates(topics, handler) {

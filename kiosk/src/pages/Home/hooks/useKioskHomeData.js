@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchKioskEvents } from "../../../utils/api.js";
 import { computeEventScheduleState } from "../../../utils/eventSchedule.js";
 import { useCoalescedTask, useLiveUpdates } from "../../../utils/liveUpdates.js";
@@ -29,14 +29,34 @@ export function useKioskHomeData() {
   const [todayDate, setTodayDate] = useState(getLocalDate);
   const [now, setNow] = useState(() => Date.now());
   const [publishedEvents, setPublishedEvents] = useState([]);
+  const retryTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (retryTimerRef.current) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const loadKioskHomeData = useCoalescedTask(async (signal) => {
     try {
       const events = await fetchKioskEvents(signal);
+      if (retryTimerRef.current) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
       setPublishedEvents(events);
     } catch (error) {
       if (error.name !== "AbortError") {
         setPublishedEvents((prev) => (prev.length > 0 ? prev : []));
+        if (!retryTimerRef.current) {
+          retryTimerRef.current = window.setTimeout(() => {
+            retryTimerRef.current = null;
+            void loadKioskHomeData();
+          }, 2000);
+        }
       }
     }
   });
@@ -55,9 +75,10 @@ export function useKioskHomeData() {
     const timer = window.setInterval(() => {
       setTodayDate(getLocalDate());
       setNow(Date.now());
+      void loadKioskHomeData();
     }, 30_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [loadKioskHomeData]);
 
   const validEvents = sortEventsChronologically(
     publishedEvents.filter(
