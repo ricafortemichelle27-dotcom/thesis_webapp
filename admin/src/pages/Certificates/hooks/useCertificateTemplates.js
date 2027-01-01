@@ -4,7 +4,6 @@ import { apiBaseUrl, apiUrl } from "../../../utils/api.js";
 import {
     fetchCachedJson,
     getCachedJson,
-    invalidateCacheTopics,
 } from "../../../utils/apiCache.js";
 import { getCurrentUser } from "../../../utils/cookiesUtils.js";
 import {
@@ -32,7 +31,7 @@ function mapTemplateRow(event) {
 
 /**
  * Loads approved event certificate templates, keeps them synced via SSE,
- * and manages attendee certificate email delivery.
+ * and exposes read-only attendee certificate delivery status.
  */
 export function useCertificateTemplates() {
     const location = useLocation();
@@ -60,8 +59,6 @@ export function useCertificateTemplates() {
     const [recipientPayload, setRecipientPayload] = useState(null);
     const [isLoadingRecipients, setIsLoadingRecipients] = useState(false);
     const [recipientsError, setRecipientsError] = useState("");
-    const [isSending, setIsSending] = useState(false);
-    const [sendOutcome, setSendOutcome] = useState(null);
     const [highlightedTemplateIds, setHighlightedTemplateIds] = useState(() => new Set());
     const lastHighlightNonceRef = useRef(null);
     const highlightClearTimerRef = useRef(null);
@@ -168,65 +165,21 @@ export function useCertificateTemplates() {
         window.open(fileUrl, "_blank", "noopener,noreferrer");
     }, []);
 
-    const handleOpenSendModal = useCallback(
+    const handleOpenStatusModal = useCallback(
         (template) => {
             setSelectedTemplate(template);
             setRecipientPayload(null);
             setRecipientsError("");
-            setSendOutcome(null);
             void loadRecipients(template.id);
         },
         [loadRecipients]
     );
 
-    const handleCloseSendModal = useCallback(() => {
-        if (isSending) return;
+    const handleCloseStatusModal = useCallback(() => {
         setSelectedTemplate(null);
         setRecipientPayload(null);
         setRecipientsError("");
-        setSendOutcome(null);
-    }, [isSending]);
-
-    const handleSendCertificates = useCallback(
-        async ({ resend = false } = {}) => {
-            if (!selectedTemplate?.id || isSending) return;
-
-            try {
-                setIsSending(true);
-                setSendOutcome(null);
-                setRecipientsError("");
-
-                const response = await fetch(
-                    apiUrl(`/api/certificates/event/${selectedTemplate.id}/send`),
-                    {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            requested_by_user_id: userIdRef.current,
-                            resend,
-                        }),
-                    }
-                );
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.message || "Failed to send certificates.");
-                }
-
-                setSendOutcome(data);
-                invalidateCacheTopics(["certificates", "events"]);
-                await Promise.all([
-                    loadRecipients(selectedTemplate.id, { force: true }),
-                    fetchApprovedEvents({ silent: true }),
-                ]);
-            } catch (sendError) {
-                setRecipientsError(sendError.message || "Failed to send certificates.");
-            } finally {
-                setIsSending(false);
-            }
-        },
-        [fetchApprovedEvents, isSending, loadRecipients, selectedTemplate?.id]
-    );
+    }, []);
 
     useEffect(() => {
         const highlight = location.state?.highlight;
@@ -288,10 +241,7 @@ export function useCertificateTemplates() {
         recipientPayload,
         isLoadingRecipients,
         recipientsError,
-        isSending,
-        sendOutcome,
-        handleOpenSendModal,
-        handleCloseSendModal,
-        handleSendCertificates,
+        handleOpenStatusModal,
+        handleCloseStatusModal,
     };
 }

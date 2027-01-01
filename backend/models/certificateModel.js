@@ -4,6 +4,8 @@ export {
     getCertificatesByEvent,
     getEventCertificateRecipients,
     getEventCertificateRecipientByStudent,
+    getPendingAutoCertificateDeliveries,
+    getPendingAutoCertificateEventsForStudent,
 } from "./certificates/certificateReadModel.js";
 export {
     createCertificate,

@@ -1,15 +1,22 @@
 import {
     getEventCertificateRecipientByStudent,
-    getEventCertificateRecipients,
+    getPendingAutoCertificateDeliveries,
+    getPendingAutoCertificateEventsForStudent,
     upsertCertificateDelivery,
 } from "../../models/certificateModel.js";
 import { getEventById } from "../../models/eventModel.js";
 import { publishLiveUpdate } from "../../utils/liveEvents.js";
 import { sendCertificateEmail } from "../../utils/mailer/certificateMailer.js";
+import { createMailTransport } from "../../utils/mailer/transport.js";
 import {
     generatePersonalizedCertificatePdf,
     loadCertificateTemplateBytes,
 } from "./certificatePdfGenerator.js";
+
+const inFlightDeliveries = new Set();
+let isSweepRunning = false;
+let workerTimer = null;
+let workerInitialTimer = null;
 
 /** Format a student record's display name consistently across certificate outputs. */
 export function formatStudentFullName(student) {
@@ -77,83 +84,48 @@ export function buildCertificateRecipientSummary(event, rows) {
     };
 }
 
-/** Send personalized PDF event certificates via real SMTP to attendees who completed IN & OUT. */
-export async function deliverEventCertificates({ event, resend = false }) {
-    if (event?.status !== "approved") {
-        throw new Error("Certificates can only be sent for approved events.");
+/**
+ * Automatically generate and email a personalized certificate PDF when a student completes
+ * Attendance OUT for an approved seminar event that has a certificate template uploaded.
+ */
+export async function autoDeliverCertificateOnCheckout({ eventId, studentId }) {
+    const deliveryKey = `${Number(eventId)}:${Number(studentId)}`;
+    if (inFlightDeliveries.has(deliveryKey)) {
+        return { skipped: true, reason: "in_flight" };
     }
 
-    if (!Number(event.is_seminar)) {
-        throw new Error("Certificates are only enabled for seminar events.");
-    }
+    inFlightDeliveries.add(deliveryKey);
+    try {
+        const event = await getEventById(eventId);
+        if (!event || event.status !== "approved" || !Number(event.is_seminar) || !event.certificate_template) {
+            return {
+                skipped: true,
+                reason: !event || event.status !== "approved"
+                    ? "no_template_or_unapproved"
+                    : !Number(event.is_seminar)
+                        ? "not_a_seminar"
+                        : "no_template_or_unapproved",
+            };
+        }
 
-    if (!event.certificate_template) {
-        throw new Error("This event does not have a certificate template uploaded.");
-    }
+        const row = await getEventCertificateRecipientByStudent(eventId, studentId);
+        if (!row || !hasCompletedAttendance(row)) {
+            return { skipped: true, reason: "incomplete_attendance" };
+        }
 
-    const rows = await getEventCertificateRecipients(event.id);
-    const completedAttendance = rows.filter(hasCompletedAttendance).length;
-    const deliverable = rows.filter((row) => {
-        if (!hasCompletedAttendance(row)) return false;
-        const hasEmail = typeof row.email === "string" && row.email.trim();
-        if (!hasEmail) return false;
-        return resend || row.certificate_status !== "sent";
-    });
+        if (row.certificate_status === "sent") {
+            return { skipped: true, reason: "already_sent" };
+        }
 
-    const templateBytes =
-        deliverable.length > 0
-            ? await loadCertificateTemplateBytes(event.certificate_template)
-            : null;
-
-    let sent = 0;
-    let failed = 0;
-    let alreadySent = 0;
-    let skippedNoEmail = 0;
-    let skippedIncompleteAttendance = 0;
-    const results = [];
-
-    for (const row of rows) {
-        const studentName = formatStudentFullName(row);
         const recipientEmail =
             typeof row.email === "string" && row.email.trim() ? row.email.trim() : null;
-
-        if (!hasCompletedAttendance(row)) {
-            skippedIncompleteAttendance += 1;
-            results.push({
-                studentPk: row.student_pk,
-                studentId: row.student_id,
-                studentName,
-                email: recipientEmail,
-                status: "skipped_incomplete_attendance",
-            });
-            continue;
-        }
-
         if (!recipientEmail) {
-            skippedNoEmail += 1;
-            results.push({
-                studentPk: row.student_pk,
-                studentId: row.student_id,
-                studentName,
-                email: null,
-                status: "skipped_no_email",
-            });
-            continue;
+            return { skipped: true, reason: "no_email" };
         }
 
-        if (!resend && row.certificate_status === "sent") {
-            alreadySent += 1;
-            results.push({
-                studentPk: row.student_pk,
-                studentId: row.student_id,
-                studentName,
-                email: recipientEmail,
-                status: "already_sent",
-            });
-            continue;
-        }
-
+        const studentName = formatStudentFullName(row);
         try {
+            const templateBytes = await loadCertificateTemplateBytes(event.certificate_template);
             const attachment = await generatePersonalizedCertificatePdf({
                 templateBytes,
                 studentName,
@@ -179,14 +151,17 @@ export async function deliverEventCertificates({ event, resend = false }) {
                 sentAt: new Date(),
             });
 
-            sent += 1;
-            results.push({
-                studentPk: row.student_pk,
-                studentId: row.student_id,
-                studentName,
-                email: recipientEmail,
-                status: "sent",
+            publishLiveUpdate("certificates", {
+                action: "auto-sent",
+                eventId: event.id,
+                studentId: row.student_pk,
             });
+            publishLiveUpdate("events", {
+                action: "certificates-sent",
+                entityId: event.id,
+            });
+
+            return { skipped: false, status: "sent", sentTo: recipientEmail };
         } catch (error) {
             await upsertCertificateDelivery({
                 eventId: event.id,
@@ -197,114 +172,118 @@ export async function deliverEventCertificates({ event, resend = false }) {
                 sentAt: null,
             });
 
-            failed += 1;
-            results.push({
-                studentPk: row.student_pk,
-                studentId: row.student_id,
-                studentName,
-                email: recipientEmail,
+            publishLiveUpdate("certificates", {
+                action: "auto-failed",
+                eventId: event.id,
+                studentId: row.student_pk,
+            });
+            console.error("Auto certificate delivery failed:", error);
+            return {
+                skipped: false,
                 status: "failed",
                 error: error?.message || "Failed to send email.",
-            });
+            };
         }
+    } finally {
+        inFlightDeliveries.delete(deliveryKey);
+    }
+}
+
+/**
+ * Automatically send any pending completed-attendance seminar certificates for a student
+ * (for example, right after a student's email address is added or updated).
+ */
+export async function autoDeliverPendingCertificatesForStudent(studentId) {
+    if (!createMailTransport()) {
+        return { skipped: true, reason: "smtp_not_configured", processed: 0, sent: 0, failed: 0 };
+    }
+
+    const rows = await getPendingAutoCertificateEventsForStudent(studentId);
+    let sent = 0;
+    let failed = 0;
+    const results = [];
+
+    for (const row of rows) {
+        const outcome = await autoDeliverCertificateOnCheckout({
+            eventId: row.event_id,
+            studentId: row.student_id,
+        });
+        results.push({ eventId: row.event_id, studentId: row.student_id, ...outcome });
+        if (outcome.status === "sent") sent += 1;
+        if (outcome.status === "failed") failed += 1;
     }
 
     return {
-        totalAttendees: rows.length,
-        completedAttendance,
+        skipped: false,
+        processed: rows.length,
         sent,
         failed,
-        alreadySent,
-        skippedNoEmail,
-        skippedIncompleteAttendance,
         results,
     };
 }
 
 /**
- * Automatically generate and email a personalized certificate PDF when a student completes
- * Attendance OUT for an approved event that has a certificate template uploaded.
+ * Sweep completed seminar attendance rows that have no certificate delivery record yet
+ * and automatically email personalized certificates.
  */
-export async function autoDeliverCertificateOnCheckout({ eventId, studentId }) {
-    const event = await getEventById(eventId);
-    if (!event || event.status !== "approved" || !Number(event.is_seminar) || !event.certificate_template) {
-        return { skipped: true, reason: !event || event.status !== "approved" ? "no_template_or_unapproved" : !Number(event.is_seminar) ? "not_a_seminar" : "no_template_or_unapproved" };
+export async function autoDeliverPendingCertificates({ limit = 25 } = {}) {
+    if (isSweepRunning) {
+        return { skipped: true, reason: "already_running", processed: 0, sent: 0, failed: 0, results: [] };
+    }
+    if (!createMailTransport()) {
+        return { skipped: true, reason: "smtp_not_configured", processed: 0, sent: 0, failed: 0, results: [] };
     }
 
-    const row = await getEventCertificateRecipientByStudent(eventId, studentId);
-    if (!row || !hasCompletedAttendance(row)) {
-        return { skipped: true, reason: "incomplete_attendance" };
-    }
-
-    if (row.certificate_status === "sent") {
-        return { skipped: true, reason: "already_sent" };
-    }
-
-    const recipientEmail =
-        typeof row.email === "string" && row.email.trim() ? row.email.trim() : null;
-    if (!recipientEmail) {
-        return { skipped: true, reason: "no_email" };
-    }
-
-    const studentName = formatStudentFullName(row);
+    isSweepRunning = true;
     try {
-        const templateBytes = await loadCertificateTemplateBytes(event.certificate_template);
-        const attachment = await generatePersonalizedCertificatePdf({
-            templateBytes,
-            studentName,
-            eventName: event.event_name,
-        });
+        const rows = await getPendingAutoCertificateDeliveries(limit);
+        let sent = 0;
+        let failed = 0;
+        const results = [];
 
-        await sendCertificateEmail({
-            to: recipientEmail,
-            studentName,
-            studentId: row.student_id,
-            eventName: event.event_name,
-            eventDate: event.event_date,
-            location: event.location || "—",
-            attachment,
-        });
+        for (const row of rows) {
+            const outcome = await autoDeliverCertificateOnCheckout({
+                eventId: row.event_id,
+                studentId: row.student_id,
+            });
+            results.push({ eventId: row.event_id, studentId: row.student_id, ...outcome });
+            if (outcome.status === "sent") sent += 1;
+            if (outcome.status === "failed") failed += 1;
+        }
 
-        await upsertCertificateDelivery({
-            eventId: event.id,
-            studentId: row.student_pk,
-            certificateFile: event.certificate_template,
-            sentTo: recipientEmail,
-            status: "sent",
-            sentAt: new Date(),
-        });
-
-        publishLiveUpdate("certificates", {
-            action: "auto-sent",
-            eventId: event.id,
-            studentId: row.student_pk,
-        });
-        publishLiveUpdate("events", {
-            action: "certificates-sent",
-            entityId: event.id,
-        });
-
-        return { skipped: false, status: "sent", sentTo: recipientEmail };
-    } catch (error) {
-        await upsertCertificateDelivery({
-            eventId: event.id,
-            studentId: row.student_pk,
-            certificateFile: event.certificate_template,
-            sentTo: recipientEmail,
-            status: "failed",
-            sentAt: null,
-        });
-
-        publishLiveUpdate("certificates", {
-            action: "auto-failed",
-            eventId: event.id,
-            studentId: row.student_pk,
-        });
-        console.error("Auto certificate delivery failed:", error);
         return {
             skipped: false,
-            status: "failed",
-            error: error?.message || "Failed to send email.",
+            processed: rows.length,
+            sent,
+            failed,
+            results,
         };
+    } finally {
+        isSweepRunning = false;
     }
+}
+
+/**
+ * Start a lightweight background worker that delivers any missed seminar certificates
+ * after server startup and periodically thereafter.
+ */
+export function startAutoCertificateDeliveryWorker({
+    initialDelayMs = 5000,
+    intervalMs = 60_000,
+} = {}) {
+    if (workerInitialTimer || workerTimer) {
+        return;
+    }
+
+    const runSweep = () => {
+        void autoDeliverPendingCertificates().catch((error) => {
+            console.error("Auto certificate delivery sweep failed:", error);
+        });
+    };
+
+    workerInitialTimer = setTimeout(runSweep, initialDelayMs);
+    workerInitialTimer.unref?.();
+
+    workerTimer = setInterval(runSweep, intervalMs);
+    workerTimer.unref?.();
 }

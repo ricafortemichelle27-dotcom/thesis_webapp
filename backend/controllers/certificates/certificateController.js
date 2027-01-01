@@ -10,7 +10,6 @@ import { getEventById } from "../../models/eventModel.js";
 import { getStudentById } from "../../models/studentModel.js";
 import {
     buildCertificateRecipientSummary,
-    deliverEventCertificates,
     formatStudentFullName,
 } from "../../services/certificates/certificateDeliveryService.js";
 import { getRequestingUserId, getUserRoleById } from "../../utils/actorContext.js";
@@ -121,73 +120,6 @@ export const getEventCertificateRecipientsHandler = async (req, res) => {
         console.error("Get event certificate recipients error:", error);
         return res.status(500).json({
             message: "Failed to retrieve event certificate recipients.",
-        });
-    }
-};
-
-/** Email event PDF certificates to attendees with registered email addresses. */
-export const sendEventCertificatesHandler = async (req, res) => {
-    try {
-        const event = await authorizeEventCertificateAccess(req, res);
-        if (!event) {
-            return;
-        }
-
-        if (event.status !== "approved") {
-            return res.status(400).json({
-                message: "Certificates can only be sent for approved events.",
-            });
-        }
-
-        if (!Number(event.is_seminar)) {
-            return res.status(400).json({
-                message: "Certificates are only enabled for seminar events.",
-            });
-        }
-
-        if (!event.certificate_template) {
-            return res.status(400).json({
-                message: "This event does not have a certificate template uploaded.",
-            });
-        }
-
-        const outcome = await deliverEventCertificates({
-            event,
-            resend: Boolean(req.body?.resend),
-        });
-
-        if (outcome.sent > 0 || outcome.failed > 0) {
-            publishLiveUpdate("certificates", {
-                action: "sent",
-                eventId: event.id,
-            });
-            publishLiveUpdate("events", {
-                action: "certificates-sent",
-                entityId: event.id,
-            });
-        }
-
-        const message =
-            outcome.sent > 0
-                ? `Sent ${outcome.sent} certificate${outcome.sent === 1 ? "" : "s"} successfully.`
-                : outcome.failed > 0
-                  ? "Certificate email delivery failed for one or more recipients."
-                  : outcome.totalAttendees === 0
-                    ? "No attendees have checked in for this event yet."
-                    : outcome.completedAttendance === 0
-                      ? "No attendees have completed both Attendance IN and Attendance OUT yet."
-                      : outcome.skippedNoEmail === outcome.completedAttendance
-                        ? "No completed attendees have an email address on record."
-                        : "All completed attendees with email addresses have already received their certificates.";
-
-        return res.status(200).json({
-            message,
-            ...outcome,
-        });
-    } catch (error) {
-        console.error("Send event certificates error:", error);
-        return res.status(error?.code === "SMTP_NOT_CONFIGURED" ? 503 : 500).json({
-            message: error?.message || "Failed to send event certificates.",
         });
     }
 };

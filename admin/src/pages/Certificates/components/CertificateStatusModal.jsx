@@ -1,7 +1,6 @@
 import {
     FontAwesomeIcon,
     faEnvelope,
-    faPaperPlane,
     faXmark,
 } from "../../../utils/icons.js";
 
@@ -23,17 +22,15 @@ function getRecipientBadge(recipient) {
 }
 
 /**
- * Modal displaying event attendees, email readiness, delivery status, and send controls.
+ * Read-only modal displaying event attendees, checkout readiness, and automatic
+ * certificate email delivery status.
  */
-function SendCertificatesModal({
+function CertificateStatusModal({
     template,
     payload,
     isLoading,
     error,
-    isSending,
-    sendOutcome,
     onClose,
-    onSend,
 }) {
     if (!template) return null;
 
@@ -61,7 +58,7 @@ function SendCertificatesModal({
                 className="certificate-modal"
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="sendCertificatesTitle"
+                aria-labelledby="certificateStatusTitle"
             >
                 <div className="certificate-modal-header">
                     <div className="certificate-modal-title">
@@ -69,7 +66,7 @@ function SendCertificatesModal({
                             <FontAwesomeIcon icon={faEnvelope} />
                         </div>
                         <div>
-                            <h2 id="sendCertificatesTitle">Send Certificates</h2>
+                            <h2 id="certificateStatusTitle">Certificate Delivery Status</h2>
                             <p>
                                 {template.eventName} &bull; {template.eventDate || "—"}
                             </p>
@@ -79,8 +76,7 @@ function SendCertificatesModal({
                     <button
                         type="button"
                         className="certificate-modal-close"
-                        aria-label="Close send certificates dialog"
-                        disabled={isSending}
+                        aria-label="Close certificate delivery status dialog"
                         onClick={onClose}
                     >
                         <FontAwesomeIcon icon={faXmark} />
@@ -106,6 +102,11 @@ function SendCertificatesModal({
                     </div>
                 </div>
 
+                <div className="certificate-modal-banner banner-info">
+                    Certificates are emailed automatically once a student completes Attendance OUT
+                    and has an email address on record.
+                </div>
+
                 {!hasTemplate && (
                     <div className="certificate-modal-banner banner-warning">
                         No certificate PDF template is uploaded for this event yet.
@@ -115,23 +116,6 @@ function SendCertificatesModal({
                 {error && (
                     <div className="certificate-modal-banner banner-error" role="alert">
                         {error}
-                    </div>
-                )}
-
-                {sendOutcome && (
-                    <div
-                        className={`certificate-modal-banner ${
-                            sendOutcome.failed > 0 ? "banner-warning" : "banner-success"
-                        }`}
-                    >
-                        <strong>{sendOutcome.message}</strong>
-                        <span>
-                            {" "}
-                            (Sent: {sendOutcome.sent}, Already sent: {sendOutcome.alreadySent},
-                            Skipped no email: {sendOutcome.skippedNoEmail}, Incomplete attendance:{" "}
-                            {sendOutcome.skippedIncompleteAttendance || 0}, Failed:{" "}
-                            {sendOutcome.failed})
-                        </span>
                     </div>
                 )}
 
@@ -191,40 +175,9 @@ function SendCertificatesModal({
                     <button
                         type="button"
                         className="certificate-view-btn"
-                        disabled={isSending}
                         onClick={onClose}
                     >
                         Close
-                    </button>
-
-                    {summary.sentCount > 0 && summary.withEmail > 0 && (
-                        <button
-                            type="button"
-                            className="certificate-view-btn"
-                            disabled={isSending || !hasTemplate || isLoading}
-                            onClick={() => onSend({ resend: true })}
-                        >
-                            {isSending ? "Sending..." : "Resend to All"}
-                        </button>
-                    )}
-
-                    <button
-                        type="button"
-                        className="certificate-send-btn"
-                        disabled={
-                            isSending ||
-                            isLoading ||
-                            !hasTemplate ||
-                            summary.pendingCount === 0
-                        }
-                        onClick={() => onSend({ resend: false })}
-                    >
-                        <FontAwesomeIcon icon={faPaperPlane} />
-                        <span>
-                            {isSending
-                                ? "Sending..."
-                                : `Send to Pending (${summary.pendingCount})`}
-                        </span>
                     </button>
                 </div>
             </div>
@@ -232,4 +185,4 @@ function SendCertificatesModal({
     );
 }
 
-export default SendCertificatesModal;
+export default CertificateStatusModal;

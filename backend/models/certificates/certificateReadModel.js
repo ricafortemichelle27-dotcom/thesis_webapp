@@ -146,3 +146,88 @@ export const getEventCertificateRecipientByStudent = async (eventId, studentId) 
 
     return row || null;
 };
+
+/**
+ * Retrieve completed seminar attendance rows that have a template and email address
+ * but no certificate delivery record yet (TiDB v8-safe derived MAX(id) join).
+ */
+export const getPendingAutoCertificateDeliveries = async (limit = 25) => {
+    const safeLimit = Math.max(1, Math.min(200, Math.floor(Number(limit) || 25)));
+    const [rows] = await db.query(
+        `
+        SELECT
+            ka.event_id,
+            ka.student_id
+        FROM kiosk_attendance ka
+        INNER JOIN events e
+            ON e.id = ka.event_id
+        INNER JOIN students s
+            ON s.id = ka.student_id
+        LEFT JOIN (
+            SELECT event_id, student_id, MAX(id) AS latest_id
+            FROM certificates
+            GROUP BY event_id, student_id
+        ) lc
+            ON lc.event_id = ka.event_id
+           AND lc.student_id = ka.student_id
+        LEFT JOIN certificates c
+            ON c.id = lc.latest_id
+        WHERE e.status = 'approved'
+          AND e.is_seminar = 1
+          AND e.certificate_template IS NOT NULL
+          AND TRIM(e.certificate_template) <> ''
+          AND ka.time_in IS NOT NULL
+          AND ka.time_out IS NOT NULL
+          AND s.email IS NOT NULL
+          AND TRIM(s.email) <> ''
+          AND c.id IS NULL
+        ORDER BY ka.time_out ASC
+        LIMIT ?
+    `,
+        [safeLimit]
+    );
+
+    return rows;
+};
+
+/**
+ * Retrieve completed seminar attendance rows for one student where no sent certificate
+ * record exists yet (used to catch up automatically when a student's email is added/updated).
+ */
+export const getPendingAutoCertificateEventsForStudent = async (studentId) => {
+    const [rows] = await db.query(
+        `
+        SELECT
+            ka.event_id,
+            ka.student_id
+        FROM kiosk_attendance ka
+        INNER JOIN events e
+            ON e.id = ka.event_id
+        INNER JOIN students s
+            ON s.id = ka.student_id
+        LEFT JOIN (
+            SELECT event_id, student_id, MAX(id) AS latest_id
+            FROM certificates
+            GROUP BY event_id, student_id
+        ) lc
+            ON lc.event_id = ka.event_id
+           AND lc.student_id = ka.student_id
+        LEFT JOIN certificates c
+            ON c.id = lc.latest_id
+        WHERE ka.student_id = ?
+          AND e.status = 'approved'
+          AND e.is_seminar = 1
+          AND e.certificate_template IS NOT NULL
+          AND TRIM(e.certificate_template) <> ''
+          AND ka.time_in IS NOT NULL
+          AND ka.time_out IS NOT NULL
+          AND s.email IS NOT NULL
+          AND TRIM(s.email) <> ''
+          AND (c.id IS NULL OR c.status <> 'sent')
+        ORDER BY ka.time_out ASC
+    `,
+        [studentId]
+    );
+
+    return rows;
+};

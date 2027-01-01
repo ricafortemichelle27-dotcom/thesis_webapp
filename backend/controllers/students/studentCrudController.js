@@ -7,6 +7,7 @@ import {
     updateStudentById,
 } from "../../models/studentModel.js";
 import { publishLiveUpdate } from "../../utils/liveEvents.js";
+import { autoDeliverPendingCertificatesForStudent } from "../../services/certificates/certificateDeliveryService.js";
 import { sendStudentRegistrationEmail } from "../../utils/mailer/studentMailer.js";
 import {
     VALID_STUDENT_STATUSES,
@@ -113,6 +114,9 @@ export const createStudentAccount = async (req, res) => {
                     const updatedStudent = await getStudentById(existing.id);
                     publishLiveUpdate("students", { action: "updated", entityId: existing.id });
                     notifyStudentRegistered(updatedStudent);
+                    void autoDeliverPendingCertificatesForStudent(updatedStudent.id).catch((err) => {
+                        console.error("Auto certificate delivery on email update failed:", err);
+                    });
                     return res.status(200).json({
                         message: "Student registration email recorded.",
                         student: updatedStudent,
@@ -216,6 +220,14 @@ export const updateStudent = async (req, res) => {
 
         const student = await getStudentById(numericId);
         publishLiveUpdate("students", { action: "updated", entityId: numericId });
+
+        const previousEmail = (existingStudent.email || "").trim().toLowerCase();
+        const nextEmail = (student?.email || "").trim().toLowerCase();
+        if (nextEmail && nextEmail !== previousEmail) {
+            void autoDeliverPendingCertificatesForStudent(student.id).catch((err) => {
+                console.error("Auto certificate delivery on email update failed:", err);
+            });
+        }
 
         return res.status(200).json({
             message: "Student updated successfully.",

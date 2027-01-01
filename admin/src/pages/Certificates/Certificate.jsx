@@ -6,7 +6,7 @@ import {
 import { useCertificateTemplates } from "./hooks/useCertificateTemplates.js";
 import CertificatesTable from "./components/CertificatesTable.jsx";
 import CertificatesMobileList from "./components/CertificatesMobileList.jsx";
-import SendCertificatesModal from "./components/SendCertificatesModal.jsx";
+import CertificateStatusModal from "./components/CertificateStatusModal.jsx";
 
 function Certificate() {
     const {
@@ -19,11 +19,8 @@ function Certificate() {
         recipientPayload,
         isLoadingRecipients,
         recipientsError,
-        isSending,
-        sendOutcome,
-        handleOpenSendModal,
-        handleCloseSendModal,
-        handleSendCertificates,
+        handleOpenStatusModal,
+        handleCloseStatusModal,
     } = useCertificateTemplates();
 
     return (
@@ -38,9 +35,9 @@ function Certificate() {
                     <h3>Certificate Templates &amp; Email Delivery</h3>
                     <p>
                         Personalized PDF certificates (with each student&apos;s name stamped on
-                        the template) are automatically emailed upon Attendance OUT. Use Send to
-                        preview status, send pending certificates, or resend to attendees who
-                        completed both Attendance IN and Attendance OUT.
+                        the template) are automatically emailed as soon as each attendee completes
+                        Attendance OUT. Use Status to view attendee checkout and email delivery
+                        progress.
                     </p>
                 </div>
             </div>
@@ -71,14 +68,14 @@ function Certificate() {
                     isLoading={isLoading}
                     error={error}
                     onViewTemplate={handleViewTemplate}
-                    onOpenSendModal={handleOpenSendModal}
+                    onOpenStatusModal={handleOpenStatusModal}
                 />
 
                 <CertificatesMobileList
                     templates={templates}
                     highlightedTemplateIds={highlightedTemplateIds}
                     onViewTemplate={handleViewTemplate}
-                    onOpenSendModal={handleOpenSendModal}
+                    onOpenStatusModal={handleOpenStatusModal}
                 />
 
                 {/* FOOTER */}
@@ -94,15 +91,12 @@ function Certificate() {
                 </div>
             </section>
 
-            <SendCertificatesModal
+            <CertificateStatusModal
                 template={selectedTemplate}
                 payload={recipientPayload}
                 isLoading={isLoadingRecipients}
                 error={recipientsError}
-                isSending={isSending}
-                sendOutcome={sendOutcome}
-                onClose={handleCloseSendModal}
-                onSend={handleSendCertificates}
+                onClose={handleCloseStatusModal}
             />
         </div>
     );

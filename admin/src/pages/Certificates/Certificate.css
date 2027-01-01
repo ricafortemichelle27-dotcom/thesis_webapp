@@ -534,7 +534,7 @@
     cursor: not-allowed;
 }
 
-.certificate-send-btn {
+.certificate-status-btn {
     border: 1px solid #76152f;
 
     background: #76152f;
@@ -542,7 +542,7 @@
     color: #ffffff;
 }
 
-.certificate-send-btn:hover {
+.certificate-status-btn:hover {
     background: #5d1025;
 
     border-color: #5d1025;
@@ -843,10 +843,10 @@
 }
 
 /* =========================================================
-   SEND CERTIFICATES MODAL
+   CERTIFICATE DELIVERY STATUS MODAL
 ========================================================= */
 
-.certificate-send-btn:disabled {
+.certificate-status-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -954,6 +954,12 @@
     border-radius: 10px;
     font-size: 13px;
     line-height: 1.45;
+}
+
+.certificate-modal-banner.banner-info {
+    background: #faf2f4;
+    border: 1px solid #eadfe1;
+    color: #64152b;
 }
 
 .certificate-modal-banner.banner-success {

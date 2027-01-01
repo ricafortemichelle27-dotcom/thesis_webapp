@@ -103,8 +103,8 @@ function SampleCertificateModal({ isOpen, onClose }) {
                             <li>
                                 <strong>Save and upload:</strong> Upload the fillable PDF
                                 under <strong>Certificate Template</strong>. When a student
-                                completes Attendance OUT (or when you send certificates),
-                                the system automatically fills <code>student_name</code>{" "}
+                                completes Attendance OUT, the system automatically fills{" "}
+                                <code>student_name</code>{" "}
                                 with their registered full name, flattens the PDF so it
                                 cannot be edited, and emails it to their registered email.
                             </li>

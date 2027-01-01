@@ -6,7 +6,6 @@ import {
     getCertificates,
     getEventCertificates,
     getEventCertificateRecipientsHandler,
-    sendEventCertificatesHandler,
     generateCertificateRecord
 } from "../controllers/certificateController.js";
 
@@ -39,8 +38,6 @@ router.get(
     }),
     getEventCertificateRecipientsHandler
 );
-
-router.post("/event/:eventId/send", sendEventCertificatesHandler);
 
 router.get(
     "/event/:eventId",

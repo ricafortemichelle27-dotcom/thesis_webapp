@@ -13,6 +13,7 @@ import kioskRoutes from "./routes/kioskRoutes.js";
 import kioskSyncRoutes from "./routes/kioskSyncRoutes.js";
 import certificateRoutes from "./routes/certificateRoutes.js";
 import liveRoutes from "./routes/liveRoutes.js";
+import { startAutoCertificateDeliveryWorker } from "./services/certificates/certificateDeliveryService.js";
 
 const backendDir = path.dirname(fileURLToPath(import.meta.url));
 const envPath = path.join(backendDir, ".env");
@@ -137,4 +138,5 @@ app.listen(PORT, HOST, () => {
     if (hasAdminBuild) {
         console.log(`Serving admin build from ${adminDistDir}`);
     }
+    startAutoCertificateDeliveryWorker();
 });

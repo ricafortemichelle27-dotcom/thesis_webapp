@@ -3,7 +3,7 @@ import {
     faCertificate,
     faFilePdf,
     faEye,
-    faPaperPlane,
+    faEnvelope,
 } from "../../../utils/icons.js";
 
 /**
@@ -15,7 +15,7 @@ function CertificatesTable({
     isLoading,
     error,
     onViewTemplate,
-    onOpenSendModal,
+    onOpenStatusModal,
 }) {
     return (
         <div className="certificate-table-container">
@@ -106,15 +106,12 @@ function CertificatesTable({
 
                                         <button
                                             type="button"
-                                            className="certificate-send-btn"
-                                            title={template.certificateTemplate
-                                                ? "Email Certificates to Attendees"
-                                                : "Certificate template unavailable"}
-                                            disabled={!template.certificateTemplate}
-                                            onClick={() => onOpenSendModal(template)}
+                                            className="certificate-status-btn"
+                                            title="View Attendee Delivery Status"
+                                            onClick={() => onOpenStatusModal(template)}
                                         >
-                                            <FontAwesomeIcon icon={faPaperPlane} />
-                                            <span>Send</span>
+                                            <FontAwesomeIcon icon={faEnvelope} />
+                                            <span>Status</span>
                                         </button>
                                     </div>
                                 </td>

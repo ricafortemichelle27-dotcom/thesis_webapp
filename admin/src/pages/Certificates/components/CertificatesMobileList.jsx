@@ -2,7 +2,7 @@ import {
     FontAwesomeIcon,
     faFilePdf,
     faEye,
-    faPaperPlane,
+    faEnvelope,
 } from "../../../utils/icons.js";
 
 /**
@@ -12,7 +12,7 @@ function CertificatesMobileList({
     templates,
     highlightedTemplateIds,
     onViewTemplate,
-    onOpenSendModal,
+    onOpenStatusModal,
 }) {
     return (
         <div className="mobile-template-list">
@@ -67,15 +67,12 @@ function CertificatesMobileList({
 
                         <button
                             type="button"
-                            className="certificate-send-btn"
-                            disabled={!template.certificateTemplate}
-                            title={template.certificateTemplate
-                                ? "Email Certificates to Attendees"
-                                : "Certificate template unavailable"}
-                            onClick={() => onOpenSendModal(template)}
+                            className="certificate-status-btn"
+                            title="View Attendee Delivery Status"
+                            onClick={() => onOpenStatusModal(template)}
                         >
-                            <FontAwesomeIcon icon={faPaperPlane} />
-                            Send
+                            <FontAwesomeIcon icon={faEnvelope} />
+                            Status
                         </button>
                     </div>
                 </div>
