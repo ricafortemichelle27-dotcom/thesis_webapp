@@ -47,15 +47,15 @@ const RECIPIENT_SELECT_COLUMNS = `
     FROM kiosk_attendance ka
     INNER JOIN students s
         ON ka.student_id = s.id
+    LEFT JOIN (
+        SELECT event_id, student_id, MAX(id) AS latest_id
+        FROM certificates
+        GROUP BY event_id, student_id
+    ) lc
+        ON lc.event_id = ka.event_id
+       AND lc.student_id = ka.student_id
     LEFT JOIN certificates c
-        ON c.id = (
-            SELECT c2.id
-            FROM certificates c2
-            WHERE c2.event_id = ka.event_id
-              AND c2.student_id = ka.student_id
-            ORDER BY c2.id DESC
-            LIMIT 1
-        )
+        ON c.id = lc.latest_id
 `;
 
 /** List approved events available for certificate generation, optionally filtered by admin. */
