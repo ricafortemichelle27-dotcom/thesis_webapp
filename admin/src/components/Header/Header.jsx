@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteCookie, getCurrentUser } from '../../utils/cookiesUtils.js';
 import { clearApiCache } from '../../utils/apiCache.js';
+import {
+    dismissActivityNotification,
+    dismissPendingAction,
+} from '../../utils/notificationState.js';
 import { subscribeAuthUserUpdated } from '../../utils/liveUpdates.js';
 import { FontAwesomeIcon, faBars, faMagnifyingGlass } from '../../utils/icons.js';
 import { useHeaderNotifications } from './hooks/useHeaderNotifications.js';
@@ -55,6 +59,11 @@ function Header({ onMenuClick }) {
                     pendingCount={pendingCount}
                     notifications={notifications}
                     onSelectNotification={(item) => {
+                        if (item.isPendingAction && item.actionData) {
+                            dismissPendingAction(user?.id, item.actionData);
+                        } else {
+                            dismissActivityNotification(user?.id, item.id);
+                        }
                         setIsNotificationsOpen(false);
                         navigate(item.path, {
                             state: item.state

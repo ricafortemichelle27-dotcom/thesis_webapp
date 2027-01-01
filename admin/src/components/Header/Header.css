@@ -231,6 +231,32 @@
     border-color: var(--color-primary);
 }
 
+.notification-item-btn.is-reminder {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    box-shadow: inset 3px 0 0 #d97706;
+}
+
+.notification-item-btn.is-reminder:hover {
+    background: #fef3c7;
+}
+
+.notification-reminder-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
 .notification-item-btn strong {
     font-size: 13px;
     color: var(--color-primary-dark);

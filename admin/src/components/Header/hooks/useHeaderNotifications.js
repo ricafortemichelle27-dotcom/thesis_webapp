@@ -6,27 +6,42 @@ import {
     buildActivityNavigation,
     buildPendingActionNavigation,
 } from '../../../utils/notificationNavigation.js';
+import {
+    filterVisibleActivities,
+    getTodayLocalKey,
+    resolveVisiblePendingActions,
+    subscribeNotificationStateChanged,
+} from '../../../utils/notificationState.js';
 
-function mapSummaryToNotifications(data) {
-    const actions = Array.isArray(data?.pendingActions) ? data.pendingActions : [];
-    const activities = Array.isArray(data?.recentActivities) ? data.recentActivities : [];
-    const totalPending = actions.reduce((sum, item) => sum + Number(item.count || 0), 0);
+function mapSummaryToNotifications(userId, data, todayKey) {
+    const rawActions = Array.isArray(data?.pendingActions) ? data.pendingActions : [];
+    const rawActivities = Array.isArray(data?.recentActivities) ? data.recentActivities : [];
+
+    const visibleActions = resolveVisiblePendingActions(userId, rawActions, todayKey);
+    const visibleActivities = filterVisibleActivities(userId, rawActivities);
+    const totalPending = visibleActions.reduce((sum, item) => sum + Number(item.count || 0), 0);
+
     const items = [
-        ...actions.map((action) => {
+        ...visibleActions.map((action) => {
             const nav = buildPendingActionNavigation(action);
             return {
                 id: `action-${action.id}`,
+                isPendingAction: true,
+                actionData: action,
+                isReminder: Boolean(action.isReminder),
                 title: action.title,
                 description: action.description,
-                time: 'Action needed',
+                time: action.isReminder ? 'Reminder • Unresolved' : 'Action needed',
                 path: nav.path,
                 state: nav.state,
             };
         }),
-        ...activities.slice(0, 5).map((activity) => {
+        ...visibleActivities.slice(0, 5).map((activity) => {
             const nav = buildActivityNavigation(activity);
             return {
                 id: activity.id,
+                isPendingAction: false,
+                isReminder: false,
                 title: activity.action,
                 description: activity.target,
                 time: activity.time,
@@ -35,6 +50,7 @@ function mapSummaryToNotifications(data) {
             };
         }),
     ];
+
     return { totalPending, items };
 }
 
@@ -46,18 +62,17 @@ export function useHeaderNotifications(user) {
     const initialCached = user?.id
         ? getCachedJson(apiUrl(`/api/events/dashboard-summary?requested_by_user_id=${user.id}`))
         : null;
-    const initialMapped = initialCached ? mapSummaryToNotifications(initialCached) : null;
 
-    const [notifications, setNotifications] = useState(() => initialMapped?.items || []);
-    const [pendingCount, setPendingCount] = useState(() => initialMapped?.totalPending || 0);
+    const [summaryData, setSummaryData] = useState(() => initialCached);
+    const [stateVersion, setStateVersion] = useState(0);
+    const [todayKey, setTodayKey] = useState(() => getTodayLocalKey());
 
     const loadNotifications = useMemo(
         () =>
             createCoalescedTask(async ({ force = false } = {}) => {
                 const activeUserId = userRef.current?.id;
                 if (!activeUserId) {
-                    setPendingCount(0);
-                    setNotifications([]);
+                    setSummaryData(null);
                     return;
                 }
 
@@ -69,10 +84,7 @@ export function useHeaderNotifications(user) {
                             force,
                         }
                     );
-
-                    const { totalPending, items } = mapSummaryToNotifications(data);
-                    setPendingCount(totalPending);
-                    setNotifications(items);
+                    setSummaryData(data);
                 } catch (error) {
                     console.error('Header notifications error:', error);
                 }
@@ -95,5 +107,28 @@ export function useHeaderNotifications(user) {
         handleLiveNotificationsUpdate
     );
 
-    return { notifications, pendingCount };
+    useEffect(() => {
+        const unsubscribe = subscribeNotificationStateChanged(() => {
+            setStateVersion((v) => v + 1);
+        });
+        const refreshDay = () => {
+            const next = getTodayLocalKey();
+            setTodayKey((prev) => (prev === next ? prev : next));
+        };
+        const dayTimer = setInterval(refreshDay, 60_000);
+        window.addEventListener('focus', refreshDay);
+        return () => {
+            unsubscribe();
+            clearInterval(dayTimer);
+            window.removeEventListener('focus', refreshDay);
+        };
+    }, []);
+
+    const { totalPending, items } = useMemo(
+        () => mapSummaryToNotifications(user?.id, summaryData, todayKey),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [user?.id, summaryData, todayKey, stateVersion]
+    );
+
+    return { notifications: items, pendingCount: totalPending };
 }

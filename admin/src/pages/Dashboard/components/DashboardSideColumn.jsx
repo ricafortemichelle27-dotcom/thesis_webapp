@@ -16,6 +16,7 @@ function DashboardSideColumn({
   pendingActions,
   recentActivities,
   isSystemAdmin,
+  onDismissPendingAction,
   onNavigate,
 }) {
   return (
@@ -30,15 +31,24 @@ function DashboardSideColumn({
             pendingActions.map((action) => (
               <button
                 type="button"
-                className="pending-action-item"
+                className={`pending-action-item${action.isReminder ? " is-reminder" : ""}`}
                 key={action.id}
                 onClick={() => {
+                  onDismissPendingAction?.(action);
                   const nav = buildPendingActionNavigation(action);
                   onNavigate(nav.path, { state: nav.state });
                 }}
               >
                 <span className="pending-action-icon"><FontAwesomeIcon icon={action.icon} /></span>
-                <span className="pending-action-copy"><strong>{action.title}</strong><small>{action.description}</small></span>
+                <span className="pending-action-copy">
+                  <strong>
+                    {action.title}
+                    {action.isReminder && (
+                      <span className="pending-action-reminder-badge">Reminder</span>
+                    )}
+                  </strong>
+                  <small>{action.description}</small>
+                </span>
                 <FontAwesomeIcon className="pending-action-arrow" icon={faArrowRight} />
               </button>
             ))

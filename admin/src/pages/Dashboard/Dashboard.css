@@ -1472,6 +1472,30 @@
   background: #fffaf8;
 }
 
+.pending-action-item.is-reminder {
+  background: #fffbeb;
+  box-shadow: inset 3px 0 0 #d97706;
+}
+
+.pending-action-item.is-reminder:hover {
+  background: #fef3c7;
+}
+
+.pending-action-reminder-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
 
 /*
   Action icons.

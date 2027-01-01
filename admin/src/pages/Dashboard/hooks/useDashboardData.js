@@ -19,6 +19,12 @@ import {
   mapRecentActivity,
   resolvePendingActionIcon,
 } from "../utils/dashboardMappers.js";
+import {
+  dismissPendingAction,
+  getTodayLocalKey,
+  resolveVisiblePendingActions,
+  subscribeNotificationStateChanged,
+} from "../../../utils/notificationState.js";
 
 /**
  * Fetches dashboard summary metrics, events, pending actions, and live SSE updates.
@@ -47,16 +53,15 @@ export function useDashboardData() {
       ? initialSummary.recentActivities.map(mapRecentActivity)
       : []
   );
-  const [pendingActions, setPendingActions] = useState(() =>
+  const [rawPendingActions, setRawPendingActions] = useState(() =>
     Array.isArray(initialSummary?.pendingActions)
-      ? initialSummary.pendingActions
-          .filter((action) => initialIsSystemAdmin || action.id !== "pending-students")
-          .map((action) => ({
-            ...action,
-            icon: resolvePendingActionIcon(action.id),
-          }))
+      ? initialSummary.pendingActions.filter(
+          (action) => initialIsSystemAdmin || action.id !== "pending-students"
+        )
       : []
   );
+  const [notificationStateVersion, setNotificationStateVersion] = useState(0);
+  const [todayKey, setTodayKey] = useState(() => getTodayLocalKey());
 
   const isSystemAdmin =
     currentUser?.role === "system_admin" || currentUser?.role === "System Admin";
@@ -114,13 +119,10 @@ export function useDashboardData() {
             const rawActions = Array.isArray(summaryResult.pendingActions)
               ? summaryResult.pendingActions
               : [];
-            setPendingActions(
-              rawActions
-                .filter((action) => isSystemAdminRef.current || action.id !== "pending-students")
-                .map((action) => ({
-                  ...action,
-                  icon: resolvePendingActionIcon(action.id),
-                }))
+            setRawPendingActions(
+              rawActions.filter(
+                (action) => isSystemAdminRef.current || action.id !== "pending-students"
+              )
             );
           }
         } catch (error) {
@@ -144,6 +146,42 @@ export function useDashboardData() {
   useLiveUpdates(
     ["events", "students", "attendance", "certificates", "users"],
     handleDashboardLiveUpdate
+  );
+
+  useEffect(() => {
+    const unsubscribe = subscribeNotificationStateChanged(() => {
+      setNotificationStateVersion((v) => v + 1);
+    });
+    const refreshDay = () => {
+      const next = getTodayLocalKey();
+      setTodayKey((prev) => (prev === next ? prev : next));
+    };
+    const dayTimer = setInterval(refreshDay, 60_000);
+    window.addEventListener("focus", refreshDay);
+    return () => {
+      unsubscribe();
+      clearInterval(dayTimer);
+      window.removeEventListener("focus", refreshDay);
+    };
+  }, []);
+
+  const pendingActions = useMemo(
+    () =>
+      resolveVisiblePendingActions(currentUser?.id, rawPendingActions, todayKey).map(
+        (action) => ({
+          ...action,
+          icon: resolvePendingActionIcon(action.id),
+        })
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [currentUser?.id, rawPendingActions, todayKey, notificationStateVersion]
+  );
+
+  const handleDismissPendingAction = useCallback(
+    (action) => {
+      dismissPendingAction(currentUser?.id, action, todayKey);
+    },
+    [currentUser?.id, todayKey]
   );
 
   const today = new Date();
@@ -175,6 +213,7 @@ export function useDashboardData() {
     studentsRegisteredToday: dashboardSummary.studentsRegisteredToday,
     recentActivities,
     pendingActions,
+    handleDismissPendingAction,
     upcomingEvents: schedule.upcomingEvents,
     eventHistory: schedule.eventHistory,
     currentEvent: schedule.currentEvent,

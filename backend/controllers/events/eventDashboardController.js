@@ -1,6 +1,16 @@
 import db from "../../config/db.js";
 import { getActorContext } from "../../utils/actorContext.js";
+import { isAlwaysOpenTestEvent } from "../../utils/testingEvent.js";
 import { formatRelativeOrClockTime } from "./eventDateFormatters.js";
+
+function getTodayCalendarDate() {
+    return new Intl.DateTimeFormat("en-CA", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        timeZone: process.env.APP_TIMEZONE || "Asia/Manila",
+    }).format(new Date());
+}
 
 /** Build dashboard statistics, recent activity feed, and actionable pending items. */
 export const getDashboardSummary = async (req, res) => {
@@ -10,6 +20,7 @@ export const getDashboardSummary = async (req, res) => {
             actorContext.role === "event_admin" && actorContext.userId
                 ? Number(actorContext.userId)
                 : null;
+        const todayDate = getTodayCalendarDate();
 
         const [
             [studentStatsRows],
@@ -35,10 +46,18 @@ export const getDashboardSummary = async (req, res) => {
                  LIMIT 50`
             ),
             db.query(
-                `SELECT id, status, is_seminar, certificate_template, event_description
+                `SELECT
+                    id,
+                    event_name,
+                    DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date,
+                    status,
+                    is_seminar,
+                    certificate_template,
+                    event_description
                  FROM events
-                 ${filterByAdmin ? "WHERE event_admin_id = ?" : ""}`,
-                filterByAdmin ? [filterByAdmin] : []
+                 WHERE DATE(event_date) >= ?
+                 ${filterByAdmin ? "AND event_admin_id = ?" : ""}`,
+                filterByAdmin ? [todayDate, filterByAdmin] : [todayDate]
             ),
             db.query(
                 `SELECT COUNT(*) AS activeEventAdminsCount
@@ -103,6 +122,9 @@ export const getDashboardSummary = async (req, res) => {
         const unconfiguredEventIds = [];
 
         for (const row of eventRows) {
+            if (isAlwaysOpenTestEvent(row)) {
+                continue;
+            }
             if (row.status === "pending") {
                 pendingEventIds.push(row.id);
             }
@@ -181,7 +203,7 @@ export const getDashboardSummary = async (req, res) => {
                 targetIds: pendingEventIds,
             });
         }
-        if (pendingRegistrations > 0) {
+        if (pendingRegistrations > 0 && actorContext.role !== "event_admin") {
             pendingActions.push({
                 id: "pending-students",
                 title: "Pending Student Registrations",
@@ -195,7 +217,7 @@ export const getDashboardSummary = async (req, res) => {
             pendingActions.push({
                 id: "missing-templates",
                 title: "Missing Certificate Templates",
-                description: `${missingTemplateCount} approved event${missingTemplateCount === 1 ? "" : "s"} missing a certificate template`,
+                description: `${missingTemplateCount} approved seminar${missingTemplateCount === 1 ? "" : "s"} missing a certificate template`,
                 priority: "medium",
                 count: missingTemplateCount,
                 targetIds: missingTemplateEventIds,

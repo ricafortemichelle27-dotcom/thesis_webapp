@@ -29,10 +29,15 @@ function NotificationsMenu({
                                 <button
                                     type="button"
                                     key={item.id}
-                                    className="notification-item-btn"
+                                    className={`notification-item-btn${item.isReminder ? ' is-reminder' : ''}`}
                                     onClick={() => onSelectNotification(item)}
                                 >
-                                    <strong>{item.title}</strong>
+                                    <strong>
+                                        {item.title}
+                                        {item.isReminder && (
+                                            <em className="notification-reminder-badge">Reminder</em>
+                                        )}
+                                    </strong>
                                     <span>{item.description}</span>
                                     <small>{item.time}</small>
                                 </button>

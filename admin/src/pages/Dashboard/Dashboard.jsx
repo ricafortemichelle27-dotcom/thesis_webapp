@@ -82,6 +82,7 @@ const Dashboard = () => {
               pendingActions={dashboard.pendingActions}
               recentActivities={dashboard.recentActivities}
               isSystemAdmin={dashboard.isSystemAdmin}
+              onDismissPendingAction={dashboard.handleDismissPendingAction}
               onNavigate={navigate}
             />
           </div>
