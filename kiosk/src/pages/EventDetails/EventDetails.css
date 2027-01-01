@@ -1712,6 +1712,16 @@
   min-height: 290px;
 }
 
+.event-welcome-stage.is-slideshow-mode {
+  min-height: 420px;
+  height: clamp(420px, 60vh, 1080px);
+}
+
+.event-welcome-stage.is-video-mode {
+  min-height: 470px;
+  height: clamp(470px, 68vh, 1220px);
+}
+
 .event-welcome-video {
   position: absolute;
   inset: 0;

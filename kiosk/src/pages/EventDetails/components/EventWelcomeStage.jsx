@@ -44,7 +44,7 @@ export default function EventWelcomeStage({
 
   return (
     <section
-      className={`event-details-hero event-welcome-stage ${hasMedia ? "has-media" : ""}`}
+      className={`event-details-hero event-welcome-stage ${hasMedia ? "has-media" : ""} ${isVideoMode ? "is-video-mode" : ""} ${isSlideshowMode ? "is-slideshow-mode" : ""}`.trim()}
       style={
         !isVideoMode && !isSlideshowMode && poster
           ? {
