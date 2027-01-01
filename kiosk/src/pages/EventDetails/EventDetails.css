@@ -860,29 +860,136 @@
 .event-details-slide {
   position: relative;
   overflow: hidden;
-  border-radius: 16px;
-  background: #141414;
-  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  background: #1c1013;
+  min-height: 360px;
+  height: clamp(360px, 52vh, 880px);
+}
+
+.event-highlights-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 650ms ease, transform 750ms ease;
+  pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.event-details-slide img,
-.event-details-slide video {
+.event-highlights-layer.is-active {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.event-highlights-ambient-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.55);
+  transform: scale(1.12);
+  pointer-events: none;
+}
+
+.event-highlights-main-media {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  display: block;
+}
+
+.event-highlights-progress-bar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.event-highlights-progress-seg {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+.event-highlights-progress-seg.is-done {
+  background: #f4c430;
+}
+
+.event-highlights-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: #f4c430;
+  border-radius: 999px;
+  animation-name: highlightSlideFill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes highlightSlideFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.event-highlights-status-pill {
+  position: absolute;
+  top: 22px;
+  right: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 10, 12, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.event-highlights-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.event-highlights-status-pill.is-playing .event-highlights-status-dot {
+  background: #f4c430;
+  box-shadow: 0 0 0 0 rgba(244, 196, 48, 0.7);
+  animation: kioskLivePulse 1.8s infinite;
 }
 
 .event-details-slide-caption {
   position: absolute;
+  z-index: 3;
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 17px 10px 9px;
-  background: linear-gradient(transparent, #0009);
-  font-size: 10px;
+  padding: 20px 12px 10px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.68));
+  font-size: 11px;
+  font-weight: 600;
   color: white;
   pointer-events: none;
 }

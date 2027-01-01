@@ -1,9 +1,40 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const SLIDE_DURATION_MS = 4000;
+
+function HighlightVideoLayer({ src, isLayerActive, shouldPlay, loop, onEnded }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (isLayerActive && shouldPlay) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [isLayerActive, shouldPlay]);
+
+  return (
+    <video
+      ref={videoRef}
+      className="event-highlights-main-media"
+      src={src}
+      autoPlay={isLayerActive && shouldPlay}
+      muted
+      playsInline
+      loop={loop}
+      onEnded={onEnded}
+    />
+  );
+}
 
 /**
- * Slideshow gallery displaying consented event highlight photos and videos.
+ * Slideshow gallery displaying consented event highlight photos and videos
+ * with smooth crossfade transitions, ambient backdrop, and segmented progress.
  */
-function EventHighlightsGallery({ eventId, gallery }) {
+function EventHighlightsGallery({ eventId, gallery, isActive = true }) {
   const mediaItems = Array.isArray(gallery) ? gallery : [];
   const [slideState, setSlideState] = useState(() => ({
     eventId,
@@ -11,31 +42,49 @@ function EventHighlightsGallery({ eventId, gallery }) {
     playing: true,
   }));
 
-  const activeIndex = slideState.eventId === eventId ? slideState.index : 0;
-  const rawPlaying = slideState.eventId === eventId ? slideState.playing : true;
-  const current = mediaItems.length ? mediaItems[activeIndex % mediaItems.length] : null;
-  const playing = rawPlaying && current?.type !== "video";
+  const rawIndex = slideState.eventId === eventId ? slideState.index : 0;
+  const activeIndex = mediaItems.length ? rawIndex % mediaItems.length : 0;
+  const playing = slideState.eventId === eventId ? slideState.playing : true;
+  const current = mediaItems.length ? mediaItems[activeIndex] : null;
+  const isImageAutoAdvancing =
+    playing && isActive && mediaItems.length >= 2 && current?.type !== "video";
 
   useEffect(() => {
-    if (!playing || mediaItems.length < 2 || !current) return;
-    const id = setTimeout(() => {
+    if (!isImageAutoAdvancing) return undefined;
+    const id = window.setTimeout(() => {
       setSlideState((prev) => ({
         eventId,
         index: ((prev.eventId === eventId ? prev.index : 0) + 1) % mediaItems.length,
         playing: prev.eventId === eventId ? prev.playing : true,
       }));
-    }, 4500);
-    return () => clearTimeout(id);
-  }, [playing, mediaItems.length, activeIndex, current, eventId]);
+    }, SLIDE_DURATION_MS);
+    return () => window.clearTimeout(id);
+  }, [isImageAutoAdvancing, mediaItems.length, activeIndex, eventId]);
 
   const goToSlide = (step) => {
-    if (mediaItems.length) {
-      setSlideState({
-        eventId,
-        index: (activeIndex + step + mediaItems.length) % mediaItems.length,
-        playing: false,
-      });
-    }
+    if (!mediaItems.length) return;
+    setSlideState({
+      eventId,
+      index: (activeIndex + step + mediaItems.length) % mediaItems.length,
+      playing,
+    });
+  };
+
+  const selectSlide = (index) => {
+    if (!mediaItems.length) return;
+    setSlideState({
+      eventId,
+      index,
+      playing,
+    });
+  };
+
+  const togglePlaying = () => {
+    setSlideState({
+      eventId,
+      index: activeIndex,
+      playing: !playing,
+    });
   };
 
   return (
@@ -49,30 +98,86 @@ function EventHighlightsGallery({ eventId, gallery }) {
         )}
       </div>
 
-      {current && (
-        <div className="event-details-slide" key={`${activeIndex}-${current.src}`}>
-          {current.type === "video" ? (
-            <video
-              src={current.src}
-              controls
-              playsInline
-              onEnded={() => {
-                setSlideState({
-                  eventId,
-                  index: (activeIndex + 1) % mediaItems.length,
-                  playing: true,
-                });
-              }}
-            />
-          ) : (
-            <img
-              src={current.src}
-              alt={current.label || `Event highlight ${activeIndex + 1}`}
-            />
+      {mediaItems.length > 0 && (
+        <div className="event-details-slide" aria-live="off">
+          {mediaItems.length > 1 && (
+            <div className="event-highlights-progress-bar" aria-hidden="true">
+              {mediaItems.map((item, idx) => {
+                const isDone = idx < activeIndex;
+                const isCurrent = idx === activeIndex;
+                return (
+                  <div
+                    key={`${item.id || item.src}-${idx}`}
+                    className={`event-highlights-progress-seg ${isDone ? "is-done" : ""} ${isCurrent ? "is-active" : ""}`}
+                  >
+                    {isCurrent && (
+                      <span
+                        key={`${eventId}-${activeIndex}-${item.src}`}
+                        className="event-highlights-progress-fill"
+                        style={{
+                          animationDuration: `${SLIDE_DURATION_MS}ms`,
+                          animationPlayState: isImageAutoAdvancing ? "running" : "paused",
+                        }}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
-          {current.label && (
-            <div className="event-details-slide-caption">{current.label}</div>
-          )}
+
+          <div
+            className={`event-highlights-status-pill ${playing ? "is-playing" : "is-paused"}`}
+          >
+            <span className="event-highlights-status-dot" aria-hidden="true" />
+            <span>{playing ? "Slideshow" : "Paused"}</span>
+          </div>
+
+          {mediaItems.map((item, index) => {
+            const isLayerActive = index === activeIndex;
+            return (
+              <div
+                key={`${item.id || item.src}-${index}`}
+                className={`event-highlights-layer ${isLayerActive ? "is-active" : ""}`}
+                aria-hidden={!isLayerActive}
+              >
+                {item.type === "video" ? (
+                  <HighlightVideoLayer
+                    src={item.src}
+                    isLayerActive={isLayerActive}
+                    shouldPlay={isActive && playing}
+                    loop={mediaItems.length === 1}
+                    onEnded={() => {
+                      if (mediaItems.length > 1 && playing) {
+                        setSlideState({
+                          eventId,
+                          index: (activeIndex + 1) % mediaItems.length,
+                          playing: true,
+                        });
+                      }
+                    }}
+                  />
+                ) : (
+                  <>
+                    <img
+                      className="event-highlights-ambient-bg"
+                      src={item.src}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <img
+                      className="event-highlights-main-media"
+                      src={item.src}
+                      alt={item.label || `Event highlight ${index + 1}`}
+                    />
+                  </>
+                )}
+                {item.label && (
+                  <div className="event-details-slide-caption">{item.label}</div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -89,8 +194,8 @@ function EventHighlightsGallery({ eventId, gallery }) {
         <button
           type="button"
           aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-          disabled={mediaItems.length < 2 || current?.type === "video"}
-          onClick={() => setSlideState({ eventId, index: activeIndex, playing: !playing })}
+          disabled={mediaItems.length < 2}
+          onClick={togglePlaying}
         >
           <i className={`fa-solid fa-${playing ? "pause" : "play"}`} />
         </button>
@@ -112,9 +217,9 @@ function EventHighlightsGallery({ eventId, gallery }) {
           {mediaItems.map((item, index) => (
             <button
               type="button"
-              key={`${item.src}-${index}`}
+              key={`${item.id || item.src}-${index}`}
               className={index === activeIndex ? "selected" : ""}
-              onClick={() => setSlideState({ eventId, index, playing: false })}
+              onClick={() => selectSlide(index)}
               aria-label={`View highlight ${index + 1}`}
             >
               {item.type === "video" ? (

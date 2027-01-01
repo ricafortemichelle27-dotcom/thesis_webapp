@@ -431,6 +431,7 @@ export default function EventDetails() {
                       <EventHighlightsGallery
                         eventId={eventId}
                         gallery={highlightMedia}
+                        isActive={safeActiveSlide === 2}
                       />
                     </article>
                   </section>
