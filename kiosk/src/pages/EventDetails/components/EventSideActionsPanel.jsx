@@ -1,51 +1,50 @@
 /**
- * Expandable floating side rail offering home and (when scheduled) photobooth actions.
+ * Subtle, retractable bottom-right dock offering the WIS Photobooth camera trigger
+ * only while the event's photobooth window is active.
  */
 function EventSideActionsPanel({
   panelOpen,
   onTogglePanel,
   photoboothOpen = false,
   onOpenCamera,
-  onRequestHome,
 }) {
+  if (!photoboothOpen) {
+    return null;
+  }
+
   return (
     <aside
-      className={`event-details-side-panel ${panelOpen ? "expanded" : ""}`}
-      aria-label="Quick actions"
+      className={`event-details-camera-dock ${panelOpen ? "is-open" : ""}`}
+      aria-label="Photobooth camera"
     >
       <button
         type="button"
-        className="event-details-panel-toggle"
-        aria-label={panelOpen ? "Collapse quick actions" : "Expand quick actions"}
+        className="event-details-camera-tab"
+        aria-label={panelOpen ? "Hide camera button" : "Show camera button"}
+        aria-expanded={panelOpen}
         onClick={onTogglePanel}
       >
-        <i className={`fa-solid fa-${panelOpen ? "angles-right" : "angles-left"}`} />
-        {panelOpen && <span>Close</span>}
+        <i
+          className={`fa-solid fa-${panelOpen ? "chevron-right" : "chevron-left"}`}
+          aria-hidden="true"
+        />
+        {!panelOpen && (
+          <i className="fa-solid fa-camera event-details-camera-tab-icon" aria-hidden="true" />
+        )}
       </button>
 
-      {photoboothOpen && (
+      <div className="event-details-camera-tray" aria-hidden={!panelOpen}>
         <button
           type="button"
-          className="event-details-side-camera"
+          className="event-details-camera-action"
           aria-label="Open WIS Photobooth"
-          title="Camera"
+          tabIndex={panelOpen ? 0 : -1}
           onClick={onOpenCamera}
         >
-          <i className="fa-solid fa-camera" />
-          {panelOpen && <span>Camera</span>}
+          <i className="fa-solid fa-camera" aria-hidden="true" />
+          <span>Photobooth</span>
         </button>
-      )}
-
-      <button
-        type="button"
-        className="event-details-side-home"
-        aria-label="Go to home page"
-        title="Home"
-        onClick={onRequestHome}
-      >
-        <i className="fa-solid fa-house" />
-        {panelOpen && <span>Home</span>}
-      </button>
+      </div>
     </aside>
   );
 }
