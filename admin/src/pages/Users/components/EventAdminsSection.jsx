@@ -13,7 +13,6 @@ function EventAdminsSection({
   onOpenAddAdmin,
   onViewAdmin,
   onUpdateAdmin,
-  onOpenAssignEvents,
   onToggleStatus,
   onDeleteAdmin,
 }) {
@@ -126,14 +125,6 @@ function EventAdminsSection({
                           onClick={() => onUpdateAdmin(admin)}
                         >
                           ✎
-                        </button>
-
-                        <button
-                          className="user-action-button event"
-                          title="Assign Events"
-                          onClick={() => onOpenAssignEvents(admin)}
-                        >
-                          📅
                         </button>
 
                         <button

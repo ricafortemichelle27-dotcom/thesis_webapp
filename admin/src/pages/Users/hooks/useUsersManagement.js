@@ -62,9 +62,6 @@ export function useUsersManagement() {
     email: "",
     organization: "",
   });
-  const [assigningAdmin, setAssigningAdmin] = useState(null);
-  const [allEvents, setAllEvents] = useState([]);
-  const [selectedEventIds, setSelectedEventIds] = useState([]);
   const [modalError, setModalError] = useState("");
   const [highlightedStudentIds, setHighlightedStudentIds] = useState(() => new Set());
   const lastHighlightNonceRef = useRef(null);
@@ -460,58 +457,6 @@ export function useUsersManagement() {
     }
   };
 
-  const handleOpenAssignEvents = async (admin) => {
-    setModalError("");
-    setAssigningAdmin(admin);
-
-    try {
-      const response = await fetch(apiUrl("/api/events"));
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to load events.");
-      }
-      const eventsList = Array.isArray(data.events) ? data.events : [];
-      setAllEvents(eventsList);
-      setSelectedEventIds(
-        eventsList
-          .filter((event) => Number(event.event_admin_id) === Number(admin.id))
-          .map((event) => event.id)
-      );
-    } catch (error) {
-      setAllEvents([]);
-      setModalError(error.message || "Unable to load events.");
-    }
-  };
-
-  const handleSaveAssignedEvents = async (e) => {
-    e.preventDefault();
-    if (!assigningAdmin) return;
-    setModalError("");
-
-    try {
-      const response = await fetch(
-        apiUrl(`/api/users/event-admins/${assigningAdmin.id}/assign-events`),
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ eventIds: selectedEventIds }),
-        }
-      );
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to assign events.");
-      }
-
-      setAssigningAdmin(null);
-      setSuccessMessage("Events assigned successfully.");
-      invalidateCacheTopics(["users", "events"]);
-      await fetchEventAdmins({ silent: true });
-    } catch (error) {
-      setModalError(error.message || "Unable to assign events.");
-    }
-  };
-
   const handleDeleteEventAdmin = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this Event Admin?"
@@ -627,11 +572,6 @@ export function useUsersManagement() {
     setEditingAdmin,
     adminForm,
     setAdminForm,
-    assigningAdmin,
-    setAssigningAdmin,
-    allEvents,
-    selectedEventIds,
-    setSelectedEventIds,
     modalError,
     handleApproveStudent,
     handleRejectStudent,
@@ -644,8 +584,6 @@ export function useUsersManagement() {
     handleViewEventAdmin,
     handleUpdateEventAdmin,
     handleSaveAdminUpdate,
-    handleOpenAssignEvents,
-    handleSaveAssignedEvents,
     handleDeleteEventAdmin,
   };
 }

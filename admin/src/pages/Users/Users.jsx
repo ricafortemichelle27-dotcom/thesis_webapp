@@ -55,7 +55,6 @@ function Users() {
           onOpenAddAdmin={() => vm.setShowAddAdmin(true)}
           onViewAdmin={vm.handleViewEventAdmin}
           onUpdateAdmin={vm.handleUpdateEventAdmin}
-          onOpenAssignEvents={vm.handleOpenAssignEvents}
           onToggleStatus={vm.toggleEventAdminStatus}
           onDeleteAdmin={vm.handleDeleteEventAdmin}
         />
@@ -92,12 +91,6 @@ function Users() {
         adminForm={vm.adminForm}
         setAdminForm={vm.setAdminForm}
         onSaveEdit={vm.handleSaveAdminUpdate}
-        assigningAdmin={vm.assigningAdmin}
-        onCloseAssign={() => vm.setAssigningAdmin(null)}
-        allEvents={vm.allEvents}
-        selectedEventIds={vm.selectedEventIds}
-        setSelectedEventIds={vm.setSelectedEventIds}
-        onSaveAssign={vm.handleSaveAssignedEvents}
         modalError={vm.modalError}
       />
     </div>

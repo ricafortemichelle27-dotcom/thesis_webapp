@@ -2,7 +2,7 @@ import { organizations } from "../../../components/Modal/AddAdmin/AddAdmin";
 import UsersModalShell from "./UsersModalShell.jsx";
 
 /**
- * View, Edit, and Event Assignment dialogs for Event Admin accounts.
+ * View and Edit dialogs for Event Admin accounts.
  */
 function AdminModals({
   viewingAdmin,
@@ -12,12 +12,6 @@ function AdminModals({
   adminForm,
   setAdminForm,
   onSaveEdit,
-  assigningAdmin,
-  onCloseAssign,
-  allEvents,
-  selectedEventIds,
-  setSelectedEventIds,
-  onSaveAssign,
   modalError,
 }) {
   return (
@@ -100,56 +94,6 @@ function AdminModals({
             <div className="users-modal-actions">
               <button type="button" className="users-modal-cancel" onClick={onCloseEdit}>Cancel</button>
               <button type="submit" className="users-modal-save">Save Changes</button>
-            </div>
-          </form>
-        </UsersModalShell>
-      )}
-
-      {assigningAdmin && (
-        <UsersModalShell
-          title="Assign Events"
-          subtitle={`Select events to assign to ${assigningAdmin.fullname}`}
-          onClose={onCloseAssign}
-        >
-          <form className="users-modal-form" onSubmit={onSaveAssign}>
-            {modalError && <div className="users-modal-error">{modalError}</div>}
-            <div className="users-assign-list">
-              {allEvents.length > 0 ? (
-                allEvents.map((ev) => {
-                  const checked = selectedEventIds.includes(ev.id);
-                  return (
-                    <label className="users-assign-option" key={ev.id}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => {
-                          setSelectedEventIds((prev) =>
-                            checked ? prev.filter((id) => id !== ev.id) : [...prev, ev.id]
-                          );
-                        }}
-                      />
-                      <div>
-                        <strong>{ev.event_name}</strong>
-                        <span>
-                          {String(ev.event_date || "").slice(0, 10)} • Current: {ev.event_admin_name}
-                        </span>
-                      </div>
-                    </label>
-                  );
-                })
-              ) : (
-                <p className="users-empty-note">No events available in the database.</p>
-              )}
-            </div>
-            <div className="users-modal-actions">
-              <button type="button" className="users-modal-cancel" onClick={onCloseAssign}>Cancel</button>
-              <button
-                type="submit"
-                className="users-modal-save"
-                disabled={selectedEventIds.length === 0}
-              >
-                Assign Selected
-              </button>
             </div>
           </form>
         </UsersModalShell>
