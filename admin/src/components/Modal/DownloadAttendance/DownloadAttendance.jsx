@@ -2,8 +2,22 @@ import { useState } from "react";
 import { getMajors, getPrograms } from "../../../utils/academicStructure.js";
 import AttendanceFilterBar from "./components/AttendanceFilterBar.jsx";
 import AttendancePreviewTable from "./components/AttendancePreviewTable.jsx";
-import { exportAttendanceCsv } from "./utils/exportAttendanceCsv.js";
+import { exportAttendanceReport } from "./utils/exportAttendanceCsv.js";
 import "./DownloadAttendance.css";
+
+function compareAttendeesAlphabetically(a, b) {
+	const opts = { sensitivity: "base" };
+	return (
+		String(a.lastName || a.fullName || "").localeCompare(
+			String(b.lastName || b.fullName || ""),
+			"en",
+			opts
+		) ||
+		String(a.firstName || "").localeCompare(String(b.firstName || ""), "en", opts) ||
+		String(a.middleName || "").localeCompare(String(b.middleName || ""), "en", opts) ||
+		String(a.studentId || "").localeCompare(String(b.studentId || ""), "en", opts)
+	);
+}
 
 function DownloadAttendance({ report, onClose }) {
 	const [department, setDepartment] = useState("ALL");
@@ -20,13 +34,36 @@ function DownloadAttendance({ report, onClose }) {
 		department === "ALL" ? "" : department,
 		program === "ALL" ? "" : program
 	);
-	const previewRows = report.departmentBreakdown.filter(
-		(row) =>
-			(department === "ALL" || row.department === department) &&
-			(program === "ALL" || row.program === program) &&
-			(major === "ALL" || row.major === major) &&
-			(yearLevel === "ALL" || row.yearLevel === yearLevel)
-	);
+
+	const attendeeRecords = Array.isArray(report.attendeeRecords) ? report.attendeeRecords : [];
+	const filteredAttendees = attendeeRecords
+		.filter((row) => {
+			const programText = String(row.programMajor || "");
+			const matchesDepartment = department === "ALL" || row.department === department;
+			const matchesProgram =
+				program === "ALL" ||
+				programText === program ||
+				programText.startsWith(program);
+			const matchesMajor =
+				major === "ALL" ||
+				programText.toLowerCase().includes(major.toLowerCase());
+			const matchesYearLevel = yearLevel === "ALL" || row.yearLevel === yearLevel;
+			return matchesDepartment && matchesProgram && matchesMajor && matchesYearLevel;
+		})
+		.sort(compareAttendeesAlphabetically);
+
+	const completedCount = filteredAttendees.filter(
+		(row) => row.status === "Completed" || (row.timeIn && row.timeOut)
+	).length;
+
+	const activeFilterParts = [
+		department !== "ALL" ? department : null,
+		program !== "ALL" ? program : null,
+		major !== "ALL" ? major : null,
+		yearLevel !== "ALL" ? yearLevel : null,
+	].filter(Boolean);
+	const filterLabel =
+		activeFilterParts.length > 0 ? activeFilterParts.join(" • ") : "All Departments";
 
 	const handleDepartmentChange = (event) => {
 		setDepartment(event.target.value);
@@ -38,12 +75,10 @@ function DownloadAttendance({ report, onClose }) {
 	const handleProgramChange = (event) => {
 		setProgram(event.target.value);
 		setMajor("ALL");
-		setYearLevel("ALL");
 	};
 
 	const handleMajorChange = (event) => {
 		setMajor(event.target.value);
-		setYearLevel("ALL");
 	};
 
 	return (
@@ -79,16 +114,20 @@ function DownloadAttendance({ report, onClose }) {
 					onProgramChange={handleProgramChange}
 					onMajorChange={handleMajorChange}
 					onYearLevelChange={(event) => setYearLevel(event.target.value)}
-					onDownload={() => exportAttendanceCsv(report, previewRows, department)}
-					canDownload={previewRows.length > 0}
+					onDownload={() => exportAttendanceReport(report, filteredAttendees, filterLabel)}
+					canDownload={filteredAttendees.length > 0}
 				/>
 
 				<div className="download-attendance-label">
-					<strong>{department === "ALL" ? "All Departments" : department}</strong>
-					<span>{previewRows.length} attendance groups</span>
+					<strong>{filterLabel}</strong>
+					<span>
+						{filteredAttendees.length}{" "}
+						{filteredAttendees.length === 1 ? "attendee" : "attendees"} ({completedCount}{" "}
+						completed IN &amp; OUT)
+					</span>
 				</div>
 
-				<AttendancePreviewTable previewRows={previewRows} />
+				<AttendancePreviewTable attendees={filteredAttendees} />
 			</div>
 		</div>
 	);

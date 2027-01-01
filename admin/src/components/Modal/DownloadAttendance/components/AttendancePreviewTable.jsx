@@ -1,44 +1,51 @@
-/** Tabular preview of filtered department/program/year attendance statistics. */
-function AttendancePreviewTable({ previewRows }) {
+/** Tabular preview of individual attendees sorted alphabetically with Time In/Out. */
+function AttendancePreviewTable({ attendees = [] }) {
 	return (
 		<div className="download-attendance-table-container">
 			<table className="download-attendance-table">
 				<thead>
 					<tr>
+						<th>#</th>
+						<th>ATTENDEE NAME</th>
+						<th>STUDENT ID</th>
 						<th>DEPARTMENT</th>
-						<th>PROGRAM</th>
-						<th>MAJOR</th>
+						<th>PROGRAM / MAJOR</th>
 						<th>YEAR LEVEL</th>
-						<th>ATTENDEES</th>
-						<th>PRESENT</th>
-						<th>ABSENT</th>
-						<th>RATE</th>
+						<th>TIME IN</th>
+						<th>TIME OUT</th>
+						<th>STATUS</th>
 					</tr>
 				</thead>
 				<tbody>
-					{previewRows.map((row) => (
-						<tr
-							key={`${row.department}-${row.program}-${row.major}-${row.yearLevel}`}
-						>
-							<td>{row.department}</td>
-							<td>{row.program}</td>
-							<td>{row.major || "No major"}</td>
-							<td>{row.yearLevel || "All Year Levels"}</td>
-							<td>{row.attendees}</td>
-							<td>{row.present}</td>
-							<td>{row.absent}</td>
-							<td>
-								{row.attendees > 0
-									? Math.round((row.present / row.attendees) * 100)
-									: 0}
-								%
-							</td>
-						</tr>
-					))}
-					{previewRows.length === 0 && (
+					{attendees.map((row, index) => {
+						const isCompleted =
+							row.status === "Completed" || Boolean(row.timeIn && row.timeOut);
+						return (
+							<tr key={`${row.studentPk ?? row.studentId}-${index}`}>
+								<td>{index + 1}</td>
+								<td className="attendee-name-cell">{row.fullName || "—"}</td>
+								<td>{row.studentId || "—"}</td>
+								<td>{row.department || "—"}</td>
+								<td>{row.programMajor || "—"}</td>
+								<td>{row.yearLevel || "—"}</td>
+								<td>{row.timeIn || "—"}</td>
+								<td>{row.timeOut || "—"}</td>
+								<td>
+									<span
+										className={`attendance-status-pill ${
+											isCompleted ? "is-completed" : "is-incomplete"
+										}`}
+									>
+										{isCompleted ? "Completed" : "Checked In"}
+									</span>
+								</td>
+							</tr>
+						);
+					})}
+					{attendees.length === 0 && (
 						<tr>
-							<td colSpan="8" className="download-attendance-empty">
-								No attendance groups match the selected filters.
+							<td colSpan="9" className="download-attendance-empty">
+								No attendees match the selected filters.
 							</td>
 						</tr>
 					)}

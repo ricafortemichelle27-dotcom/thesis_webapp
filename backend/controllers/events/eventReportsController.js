@@ -3,9 +3,58 @@ import { doesStudentMatchEligibility } from "../../models/eventModel.js";
 import { groupRowsByKey } from "../../models/events/eventFormatters.js";
 import { getActorContext } from "../../utils/actorContext.js";
 import {
+    formatAttendanceTime12,
     formatClockTime12,
     formatDisplayReportDate,
 } from "./eventDateFormatters.js";
+
+function formatAlphabeticalStudentName(row) {
+    const last = String(row?.lastname || "").trim();
+    const givenParts = [row?.firstname, row?.middlename, row?.suffix]
+        .map((part) => String(part || "").trim())
+        .filter(Boolean);
+    if (last && givenParts.length > 0) {
+        return `${last}, ${givenParts.join(" ")}`;
+    }
+    if (last) return last;
+    return givenParts.join(" ") || "Unknown Attendee";
+}
+
+function compareAttendeesAlphabetically(a, b) {
+    const opts = { sensitivity: "base" };
+    return (
+        String(a.lastName || "").localeCompare(String(b.lastName || ""), "en", opts) ||
+        String(a.firstName || "").localeCompare(String(b.firstName || ""), "en", opts) ||
+        String(a.middleName || "").localeCompare(String(b.middleName || ""), "en", opts) ||
+        String(a.studentId || "").localeCompare(String(b.studentId || ""), "en", opts)
+    );
+}
+
+function buildAttendeeRecords(eventAttendance) {
+    return eventAttendance
+        .map((row) => {
+            const timeIn = formatAttendanceTime12(row.time_in_utc);
+            const timeOut = formatAttendanceTime12(row.time_out_utc);
+            return {
+                studentPk: row.student_pk,
+                studentId: String(row.student_id || "").trim(),
+                fullName: formatAlphabeticalStudentName(row),
+                lastName: String(row.lastname || "").trim(),
+                firstName: String(row.firstname || "").trim(),
+                middleName: String(row.middlename || "").trim(),
+                suffix: String(row.suffix || "").trim(),
+                department: String(row.department || "Unassigned").trim(),
+                programMajor: String(row.major_program || "General").trim(),
+                yearLevel: String(row.year_level || "—").trim(),
+                timeIn,
+                timeOut,
+                timeInUtc: row.time_in_utc || null,
+                timeOutUtc: row.time_out_utc || null,
+                status: row.time_in_utc && row.time_out_utc ? "Completed" : "Checked In",
+            };
+        })
+        .sort(compareAttendeesAlphabetically);
+}
 
 function buildDepartmentBreakdown(rules, eligibleStudents, eventAttendance) {
     const presentStudentPks = new Set(eventAttendance.map((row) => row.student_pk));
@@ -105,9 +154,16 @@ export const getAttendanceReports = async (req, res) => {
                     `SELECT
                         ka.event_id,
                         ka.student_id AS student_pk,
+                        s.student_id,
+                        s.lastname,
+                        s.firstname,
+                        s.middlename,
+                        s.suffix,
                         s.department,
                         s.major_program,
-                        s.year_level
+                        s.year_level,
+                        DATE_FORMAT(ka.time_in, '%Y-%m-%dT%H:%i:%sZ') AS time_in_utc,
+                        DATE_FORMAT(ka.time_out, '%Y-%m-%dT%H:%i:%sZ') AS time_out_utc
                      FROM kiosk_attendance ka
                      INNER JOIN students s ON ka.student_id = s.id`
                 ),
@@ -124,6 +180,7 @@ export const getAttendanceReports = async (req, res) => {
                 eligibleStudents,
                 eventAttendance
             );
+            const attendeeRecords = buildAttendeeRecords(eventAttendance);
 
             const totalAttendees = departmentBreakdown.reduce((sum, row) => sum + row.attendees, 0);
             const presentCount = eventAttendance.length;
@@ -148,8 +205,9 @@ export const getAttendanceReports = async (req, res) => {
                 attendees: totalAttendees,
                 present: presentCount,
                 absent: absentCount,
-                fileName: `${safeBaseName}_Attendance_Report.csv`,
+                fileName: `${safeBaseName}_Attendance_Report.xlsx`,
                 departmentBreakdown,
+                attendeeRecords,
             };
         });
 

@@ -1,34 +1,34 @@
-/** Build and trigger a browser download of filtered attendance group rows as CSV. */
-export function exportAttendanceCsv(report, previewRows, departmentFilter) {
-	if (!report || previewRows.length === 0) return;
+import { buildAttendanceXlsx } from "./buildAttendanceXlsx.js";
 
-	const reportContent = [
-		"Event,Department,Program,Major,Year Level,Attendees,Present,Absent,Attendance Rate",
-		...previewRows.map((row) =>
-			[
-				report.eventName,
-				row.department,
-				row.program,
-				row.major || "",
-				row.yearLevel || "All Year Levels",
-				row.attendees,
-				row.present,
-				row.absent,
-				`${row.attendees > 0 ? Math.round((row.present / row.attendees) * 100) : 0}%`,
-			]
-				.map((value) => `"${String(value).replaceAll('"', '""')}"`)
-				.join(",")
-		),
-	].join("\n");
+function sanitizeFilenamePart(value, fallback) {
+	const cleaned = String(value || fallback)
+		.trim()
+		.replace(/[^A-Za-z0-9]+/g, "_")
+		.replace(/^_+|_+$/g, "");
+	return cleaned || fallback;
+}
 
-	const blob = new Blob([reportContent], { type: "text/csv" });
+/** Build and trigger a browser download of the formatted alphabetical attendee Excel (.xlsx) report. */
+export function exportAttendanceReport(report, attendees, filterLabel = "All Departments") {
+	if (!report || !Array.isArray(attendees) || attendees.length === 0) return;
+
+	const bytes = buildAttendanceXlsx(report, attendees, filterLabel);
+	const blob = new Blob([bytes], {
+		type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	});
 	const url = URL.createObjectURL(blob);
 	const link = document.createElement("a");
-	const departmentLabel = departmentFilter === "ALL" ? "All_Departments" : departmentFilter;
+	const safeEventName = sanitizeFilenamePart(report.eventName, "Event");
+	const safeFilter = sanitizeFilenamePart(filterLabel, "All_Departments");
 	link.href = url;
-	link.download = `${report.eventName.replaceAll(" ", "_")}_${departmentLabel}.csv`;
+	link.download = `${safeEventName}_${safeFilter}_Attendance_Report.xlsx`;
 	document.body.appendChild(link);
 	link.click();
 	document.body.removeChild(link);
 	URL.revokeObjectURL(url);
+}
+
+/** Backward-compatible alias for triggering the formatted attendance report download. */
+export function exportAttendanceCsv(report, attendees, filterLabel = "All Departments") {
+	exportAttendanceReport(report, attendees, filterLabel);
 }

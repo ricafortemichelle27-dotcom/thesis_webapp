@@ -76,11 +76,6 @@ function AttendanceFilterBar({
 				<select
 					value={yearLevel}
 					onChange={onYearLevelChange}
-					disabled={
-						department === "ALL" ||
-						program === "ALL" ||
-						(availableMajors.length > 0 && major === "ALL")
-					}
 				>
 					<option value="ALL">All Year Levels</option>
 					{yearLevels.map((item) => (
@@ -98,7 +93,7 @@ function AttendanceFilterBar({
 				disabled={!canDownload}
 			>
 				<FontAwesomeIcon icon={faDownload} />
-				Download
+				Download Report (.xlsx)
 			</button>
 		</div>
 	);

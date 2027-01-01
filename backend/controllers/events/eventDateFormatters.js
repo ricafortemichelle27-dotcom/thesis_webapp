@@ -66,3 +66,32 @@ export const formatClockTime12 = (timeValue) => {
     const displayHour = hours % 12 || 12;
     return `${displayHour}:${minutes} ${period}`;
 };
+
+/** Format a UTC ISO timestamp in the configured app timezone as 12-hour AM/PM clock time. */
+export const formatAttendanceTime12 = (utcIsoValue) => {
+    if (!utcIsoValue) {
+        return "";
+    }
+
+    const parsed = new Date(utcIsoValue);
+    if (Number.isNaN(parsed.getTime())) {
+        return String(utcIsoValue);
+    }
+
+    const timeZone = process.env.APP_TIMEZONE || "Asia/Manila";
+    try {
+        return new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+        }).format(parsed);
+    } catch {
+        return new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Manila",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+        }).format(parsed);
+    }
+};
