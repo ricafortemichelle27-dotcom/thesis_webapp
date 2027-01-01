@@ -5,6 +5,7 @@ import {
   fetchCachedJson,
   getCachedJson,
   invalidateCacheTopics,
+  parseJsonResponse,
 } from "../../../utils/apiCache.js";
 import {
   createCoalescedTask,
@@ -129,8 +130,8 @@ export function useEventsManagement() {
             setViewEvent(null);
             return;
           }
-          const data = await response.json();
-          if (response.ok && data.event) {
+          const data = await parseJsonResponse(response, "Unable to sync event details right now.");
+          if (data.event) {
             setViewEvent(data.event);
           }
         } catch (error) {
@@ -213,7 +214,7 @@ export function useEventsManagement() {
           });
         } catch (error) {
           if (!silent) {
-            setEvents([]);
+            setEvents((prev) => (prev.length > 0 ? prev : []));
             setEventsError(error.message || "Unable to load events right now.");
           }
         } finally {
@@ -258,10 +259,7 @@ export function useEventsManagement() {
         body: JSON.stringify({ requested_by_user_id: user?.id }),
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to approve event.");
-      }
+      await parseJsonResponse(response, "Failed to approve event.");
 
       invalidateCacheTopics(["events"]);
       await fetchEvents({ force: true });
@@ -305,10 +303,7 @@ export function useEventsManagement() {
         }
       );
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to decline event.");
-      }
+      await parseJsonResponse(response, "Failed to decline event.");
 
       closeDeclineModal();
       setEventsError("");
@@ -328,10 +323,7 @@ export function useEventsManagement() {
         body: JSON.stringify({ requested_by_user_id: user?.id }),
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to delete event.");
-      }
+      await parseJsonResponse(response, "Failed to delete event.");
 
       invalidateCacheTopics(["events"]);
       await fetchEvents({ force: true });
@@ -398,10 +390,7 @@ export function useEventsManagement() {
       body: formData,
     });
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to save event.");
-    }
+    const data = await parseJsonResponse(response, "Failed to save event.");
 
     setEditingEvent(null);
     setIsAddEventOpen(false);
@@ -430,8 +419,7 @@ export function useEventsManagement() {
     setSuccessMessage("");
     try {
       const response = await fetch(apiUrl(`/api/events/${event.id}`));
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Unable to load event.");
+      const data = await parseJsonResponse(response, "Unable to load event.");
       setViewEvent(data.event);
     } catch (error) {
       setEventsError(error.message);
@@ -446,8 +434,7 @@ export function useEventsManagement() {
       method: "PUT",
       body: formData,
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.message || "Unable to save event configuration.");
+    const data = await parseJsonResponse(response, "Unable to save event configuration.");
     setViewEvent(null);
     setSuccessMessage("Kiosk Settings is saved Successfully");
     invalidateCacheTopics(["events"]);

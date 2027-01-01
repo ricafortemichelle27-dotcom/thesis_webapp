@@ -70,8 +70,53 @@ export function getCachedJson(url) {
   return null;
 }
 
+const DEFAULT_TRANSIENT_MESSAGE =
+  "The server is waking up or temporarily unavailable. Please try again in a moment.";
+const RETRY_DELAYS_MS = [1500, 3000, 5000];
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
- * Fetch JSON with fresh memory/sessionStorage caching and concurrent request deduplication.
+ * Safely parse a fetch Response as JSON, converting HTML cold-start/error pages
+ * (e.g. Render 502/503/504 responses) into friendly Error messages.
+ */
+export async function parseJsonResponse(
+  response,
+  fallbackMessage = DEFAULT_TRANSIENT_MESSAGE
+) {
+  const rawText = await response.text();
+  let data = {};
+
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      const error = new Error(fallbackMessage);
+      error.status = response.status;
+      error.isTransientHtml = true;
+      throw error;
+    }
+  }
+
+  if (!response.ok) {
+    const message =
+      data?.message ||
+      (response.status >= 502 && response.status <= 504
+        ? fallbackMessage
+        : `Request failed (${response.status})`);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+/**
+ * Fetch JSON with fresh memory/sessionStorage caching, concurrent request deduplication,
+ * and automatic retries during transient Render cold-start/502-504 responses.
  * Pass `force: true` to bypass cache while still sharing any active in-flight refresh.
  */
 export async function fetchCachedJson(
@@ -90,13 +135,36 @@ export async function fetchCachedJson(
   }
 
   const requestPromise = (async () => {
-    const response = await fetch(url, fetchOptions);
-    const data = await response.json();
+    let lastError;
+    let data;
 
-    if (!response.ok) {
-      const error = new Error(data?.message || `Request failed (${response.status})`);
-      error.status = response.status;
-      throw error;
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+      try {
+        const response = await fetch(url, fetchOptions);
+        data = await parseJsonResponse(response);
+        lastError = null;
+        break;
+      } catch (error) {
+        lastError = error;
+        const isAbort = error?.name === "AbortError";
+        const isRetryable =
+          !isAbort &&
+          (error?.isTransientHtml ||
+            [502, 503, 504].includes(error?.status) ||
+            error?.name === "TypeError");
+
+        if (!isRetryable || attempt >= RETRY_DELAYS_MS.length) {
+          throw error?.isTransientHtml || [502, 503, 504].includes(error?.status)
+            ? new Error(DEFAULT_TRANSIENT_MESSAGE)
+            : error;
+        }
+
+        await wait(RETRY_DELAYS_MS[attempt]);
+      }
+    }
+
+    if (lastError) {
+      throw lastError;
     }
 
     const entry = {
