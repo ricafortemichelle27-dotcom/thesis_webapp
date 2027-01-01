@@ -34,10 +34,10 @@ async function handleStudentRegistration(connection, data) {
 
 async function handleAttendanceOperation(connection, kind, data) {
     const [[student]] = await connection.query(
-        "SELECT status,department,major_program,year_level FROM students WHERE id=? FOR SHARE",
+        "SELECT status,department,major_program,year_level FROM students WHERE id=? FOR UPDATE",
         [data.student_id]
     );
-    const [[event]] = await connection.query("SELECT status FROM events WHERE id=? FOR SHARE", [
+    const [[event]] = await connection.query("SELECT status FROM events WHERE id=? FOR UPDATE", [
         data.event_id,
     ]);
     if (

@@ -5,7 +5,7 @@ export async function selectedSnapshot(pool, { student_ids, event_ids }) {
     const connection = await pool.getConnection();
     try {
         await connection.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-        await connection.query("START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY");
+        await connection.query("START TRANSACTION WITH CONSISTENT SNAPSHOT");
         const cursor = new Date().toISOString();
         const [students] = student_ids.length
             ? await connection.query(
