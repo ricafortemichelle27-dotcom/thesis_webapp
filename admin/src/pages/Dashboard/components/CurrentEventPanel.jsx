@@ -4,8 +4,8 @@ import {
   faClock,
   faLocationDot,
   faArrowRight,
-  faCertificate,
 } from "@fortawesome/free-solid-svg-icons";
+import { faCertificate } from "../../../utils/icons.js";
 import { formatDashboardDate } from "../utils/dashboardMappers.js";
 
 /**

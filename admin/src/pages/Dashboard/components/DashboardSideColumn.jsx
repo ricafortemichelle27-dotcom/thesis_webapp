@@ -4,8 +4,8 @@ import {
   faArrowRight,
   faPlus,
   faUserPlus,
-  faCertificate,
 } from "@fortawesome/free-solid-svg-icons";
+import { faCertificate } from "../../../utils/icons.js";
 import { getActivityIcon } from "../utils/dashboardMappers.js";
 
 /**

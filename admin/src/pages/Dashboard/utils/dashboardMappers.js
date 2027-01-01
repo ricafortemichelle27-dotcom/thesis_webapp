@@ -1,11 +1,11 @@
 import {
   faCalendarDays,
   faUserCheck,
-  faCertificate,
   faCircleCheck,
   faUserClock,
   faClock,
 } from "@fortawesome/free-solid-svg-icons";
+import { faCertificate } from "../../../utils/icons.js";
 
 export function mapDashboardEvent(event) {
   return {
