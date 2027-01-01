@@ -13,7 +13,9 @@ import kioskRoutes from "./routes/kioskRoutes.js";
 import kioskSyncRoutes from "./routes/kioskSyncRoutes.js";
 import certificateRoutes from "./routes/certificateRoutes.js";
 import liveRoutes from "./routes/liveRoutes.js";
+import academicTermRoutes from "./routes/academicTermRoutes.js";
 import { startAutoCertificateDeliveryWorker } from "./services/certificates/certificateDeliveryService.js";
+import { startAcademicTermCleanupWorker } from "./services/academicTerm/academicTermService.js";
 
 const backendDir = path.dirname(fileURLToPath(import.meta.url));
 const envPath = path.join(backendDir, ".env");
@@ -65,6 +67,7 @@ app.use("/api/kiosk", kioskRoutes);
 app.use("/api/kiosk-sync", kioskSyncRoutes);
 app.use("/api/certificates", certificateRoutes);
 app.use("/api/live", liveRoutes);
+app.use("/api/academic-term", academicTermRoutes);
 app.use("/uploads", express.static(uploadsDir));
 
 app.use((error, req, res, next) => {
@@ -139,4 +142,5 @@ app.listen(PORT, HOST, () => {
         console.log(`Serving admin build from ${adminDistDir}`);
     }
     startAutoCertificateDeliveryWorker();
+    startAcademicTermCleanupWorker();
 });

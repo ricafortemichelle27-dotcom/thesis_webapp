@@ -411,6 +411,197 @@
 
 
 /* =========================================================
+   ACADEMIC TERM CARD (SCHOOL YEAR & SEMESTER)
+   ========================================================= */
+
+.academic-term-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid rgba(122, 0, 25, 0.10);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 22px rgba(101, 0, 20, 0.07);
+}
+
+.academic-term-card.is-inline {
+  grid-column: span 2;
+}
+
+.academic-term-card.is-full-row {
+  grid-column: 1 / -1;
+}
+
+.academic-term-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.academic-term-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.academic-term-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--dashboard-maroon);
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.academic-term-kicker {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--dashboard-maroon);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.academic-term-header h3 {
+  margin: 0;
+  color: #1f1a1b;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.academic-term-save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 9px;
+  background: var(--dashboard-maroon);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.academic-term-save-btn:hover:not(:disabled) {
+  background: var(--dashboard-maroon-dark);
+  transform: translateY(-1px);
+}
+
+.academic-term-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.academic-term-readonly-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #eadfe1;
+  border-radius: 999px;
+  background: #faf2f4;
+  color: #6b4b53;
+  font-size: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.academic-term-grid {
+  display: grid;
+  gap: 10px 12px;
+}
+
+.academic-term-card.is-full-row .academic-term-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.academic-term-card.is-inline .academic-term-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.academic-term-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.academic-term-field span {
+  color: #5d4a52;
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+
+.academic-term-field input,
+.academic-term-field select {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #dfd1d5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1f1a1b;
+  font-family: inherit;
+  font-size: 0.75rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.academic-term-field input:focus,
+.academic-term-field select:focus {
+  outline: none;
+  border-color: var(--dashboard-maroon);
+  box-shadow: 0 0 0 3px rgba(122, 0, 25, 0.10);
+}
+
+.academic-term-field input:disabled,
+.academic-term-field select:disabled {
+  background: #f8f4f5;
+  color: #5d4a52;
+  cursor: default;
+}
+
+.academic-term-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.academic-term-footer small {
+  color: #6b5c61;
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+.academic-term-feedback {
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.academic-term-feedback.is-success {
+  color: var(--dashboard-success);
+}
+
+.academic-term-feedback.is-error {
+  color: #b42318;
+}
+
+
+/* =========================================================
    REGISTRATION SECTION
    ========================================================= */
 
@@ -1731,6 +1922,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .academic-term-card.is-inline,
+  .academic-term-card.is-full-row {
+    grid-column: 1 / -1;
+  }
+
+  .academic-term-card.is-full-row .academic-term-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
 
   /*
     Stack the event dashboard.
@@ -1842,6 +2042,11 @@
   .dashboard-summary,
   .registration-cards,
   .event-side-column {
+    grid-template-columns: 1fr;
+  }
+
+  .academic-term-card.is-inline .academic-term-grid,
+  .academic-term-card.is-full-row .academic-term-grid {
     grid-template-columns: 1fr;
   }
 

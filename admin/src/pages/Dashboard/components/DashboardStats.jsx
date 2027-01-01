@@ -1,14 +1,20 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUserClock, faUserPlus } from "@fortawesome/free-solid-svg-icons";
+import AcademicTermCard from "./AcademicTermCard.jsx";
 
 /**
- * Renders top summary statistic cards and system-admin registration overview cards.
+ * Renders top summary statistic cards, the School Year & Semester card,
+ * and system-admin registration overview cards.
  */
 function DashboardStats({
   summaryCards,
   isSystemAdmin,
   pendingRegistrations,
   studentsRegisteredToday,
+  academicTerm,
+  isSavingAcademicTerm,
+  academicTermFeedback,
+  onSaveAcademicTerm,
 }) {
   return (
     <>
@@ -22,6 +28,14 @@ function DashboardStats({
             </div>
           </div>
         ))}
+
+        <AcademicTermCard
+          term={academicTerm}
+          isSystemAdmin={isSystemAdmin}
+          isSaving={isSavingAcademicTerm}
+          feedback={academicTermFeedback}
+          onSave={onSaveAcademicTerm}
+        />
       </section>
 
       {isSystemAdmin && (
