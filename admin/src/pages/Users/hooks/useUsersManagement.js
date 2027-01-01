@@ -80,8 +80,6 @@ export function useUsersManagement() {
   userTypeRef.current = userType;
   const viewingAdminRef = useRef(viewingAdmin);
   viewingAdminRef.current = viewingAdmin;
-  const assigningAdminRef = useRef(assigningAdmin);
-  assigningAdminRef.current = assigningAdmin;
 
   const fetchStudents = useMemo(
     () =>
@@ -143,9 +141,6 @@ export function useUsersManagement() {
           setViewingAdmin((prev) =>
             prev ? admins.find((item) => Number(item.id) === Number(prev.id)) || null : null
           );
-          setAssigningAdmin((prev) =>
-            prev ? admins.find((item) => Number(item.id) === Number(prev.id)) || null : null
-          );
         } catch (error) {
           console.error("Fetch Event Admins error:", error);
           if (!silent) {
@@ -157,27 +152,6 @@ export function useUsersManagement() {
           if (!silent) {
             setIsLoadingEventAdmins(false);
           }
-        }
-      }),
-    []
-  );
-
-  const refreshAssignableEventsSilently = useMemo(
-    () =>
-      createCoalescedTask(async () => {
-        if (!assigningAdminRef.current) return;
-
-        try {
-          const response = await fetch(apiUrl("/api/events"));
-          const data = await response.json();
-          if (!response.ok) return;
-
-          const eventsList = Array.isArray(data.events) ? data.events : [];
-          const validIds = new Set(eventsList.map((ev) => ev.id));
-          setAllEvents(eventsList);
-          setSelectedEventIds((prev) => prev.filter((id) => validIds.has(id)));
-        } catch (error) {
-          console.error("Failed to refresh assignable events:", error);
         }
       }),
     []
@@ -199,18 +173,13 @@ export function useUsersManagement() {
         if (
           userTypeRef.current === "Event Admins" ||
           viewingAdminRef.current ||
-          assigningAdminRef.current ||
           topic === "users"
         ) {
           void fetchEventAdmins({ silent: true });
         }
-
-        if (assigningAdminRef.current && (topic === "events" || topic === "*")) {
-          void refreshAssignableEventsSilently();
-        }
       }
     },
-    [fetchEventAdmins, fetchStudents, refreshAssignableEventsSilently]
+    [fetchEventAdmins, fetchStudents]
   );
 
   useLiveUpdates(["students", "users", "events"], handleUsersLiveUpdate);
