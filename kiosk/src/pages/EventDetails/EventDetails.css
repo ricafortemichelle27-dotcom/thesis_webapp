@@ -1976,119 +1976,13 @@
 }
 
 /* ==========================================
-   SINGLE-PAGE FULL-SECTION SNAP LAYOUT
-========================================== */
-
-.event-details-vertical-scroller {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scroll-snap-type: y proximity;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.event-details-vertical-scroller::-webkit-scrollbar {
-  display: none;
-}
-
-.event-details-page-section {
-  min-height: 100%;
-  padding: 6px 18px 22px;
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-}
-
-.event-details-section-card {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.event-details-subpage-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.event-details-top-jump {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 11px;
-  border: 1px solid #eadad6;
-  border-radius: 999px;
-  background: #faf5f3;
-  color: #650b20;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.event-details-top-jump:hover {
-  background: #f2e5e1;
-  border-color: #d8bcbc;
-}
-
-.event-details-scroll-cue-wrap {
-  margin-top: auto;
-  padding-top: 16px;
-  display: flex;
-  justify-content: center;
-}
-
-.event-details-scroll-cue {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 18px;
-  border: 1px solid #efe3df;
-  border-radius: 999px;
-  background: #faf6f4;
-  color: #650b20;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.event-details-scroll-cue:hover {
-  background: #f3eae6;
-  transform: translateY(1px);
-}
-
-.event-details-scroll-cue i {
-  font-size: 10px;
-  color: #b51f24;
-  animation: scrollCueBounce 1.8s ease-in-out infinite;
-}
-
-@keyframes scrollCueBounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(3px);
-  }
-}
-
-/* ==========================================
    RETRACTABLE BOTTOM-RIGHT CAMERA DOCK
 ========================================== */
 
 .event-details-camera-dock {
   position: absolute;
   right: 0;
-  bottom: 20px;
+  bottom: 76px;
   z-index: 8;
   display: flex;
   align-items: center;
@@ -2167,11 +2061,7 @@
 }
 
 @media (max-width: 400px) {
-  .event-details-page-section {
-    padding: 6px 12px 18px;
-  }
-
   .event-details-camera-dock {
-    bottom: 14px;
+    bottom: 70px;
   }
 }

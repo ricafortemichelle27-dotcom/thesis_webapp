@@ -16,6 +16,8 @@ import EventWelcomeStage from "./components/EventWelcomeStage.jsx";
 import { PhotoboothModal } from "./components/EventDetailsModals.jsx";
 import "./EventDetails.css";
 
+const SWIPE_THRESHOLD_PX = 50;
+
 function getScanCalloutMeta(attendancePhase) {
   if (attendancePhase === "in") {
     return {
@@ -55,11 +57,10 @@ function getScanCalloutMeta(attendancePhase) {
 export default function EventDetails() {
   const navigate = useNavigate();
   const [panelOpen, setPanelOpen] = useState(false);
-  const [isHighlightsVisible, setIsHighlightsVisible] = useState(false);
-
-  const scrollerRef = useRef(null);
-  const speakersSectionRef = useRef(null);
-  const highlightsSectionRef = useRef(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const gestureRef = useRef({ active: false, startX: 0, startY: 0, axis: null });
 
   const {
     eventId,
@@ -86,27 +87,13 @@ export default function EventDetails() {
     [gallery, consentedHighlights]
   );
 
-  const hasSpeakers = speakers.length > 0 || program.length > 0;
   const hasHighlights = highlightMedia.length > 0;
-
-  useEffect(() => {
-    const root = scrollerRef.current;
-    const target = highlightsSectionRef.current;
-    if (!hasHighlights || !root || !target || typeof IntersectionObserver === "undefined") {
-      setIsHighlightsVisible(false);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setIsHighlightsVisible(Boolean(entries[0]?.isIntersecting));
-      },
-      { root, threshold: 0.35 }
-    );
-
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [hasHighlights, eventId]);
+  const slideLabels = useMemo(
+    () => (hasHighlights ? ["Overview", "Speakers", "Highlights"] : ["Overview", "Speakers"]),
+    [hasHighlights]
+  );
+  const totalSlides = slideLabels.length;
+  const safeActiveSlide = Math.min(activeSlide, totalSlides - 1);
 
   const {
     cameraOpen,
@@ -142,14 +129,6 @@ export default function EventDetails() {
     openCamera();
   };
 
-  const scrollToTop = () => {
-    scrollerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const scrollToSection = (ref) => {
-    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   const handleSaveToHighlights = async () => {
     try {
       const captured = await capturePreviewMedia();
@@ -163,12 +142,7 @@ export default function EventDetails() {
       });
       setConsentedHighlights(next);
       closeCamera();
-      requestAnimationFrame(() => {
-        highlightsSectionRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      });
+      setActiveSlide(2);
     } catch (error) {
       setCameraError(error?.message || "Unable to add this capture to highlights.");
     }
@@ -180,6 +154,75 @@ export default function EventDetails() {
     event?.startTime && event?.endTime ? `${event.startTime} – ${event.endTime}` : event?.startTime
   );
   const descriptionText = firstAvailable(event?.description, event?.about, event?.overview);
+
+  const goToSlide = (nextIndex) => {
+    const clamped = Math.max(0, Math.min(totalSlides - 1, nextIndex));
+    setActiveSlide(clamped);
+    setDragOffset(0);
+    setIsDragging(false);
+  };
+
+  const handleNextOrLoop = () => {
+    goToSlide((safeActiveSlide + 1) % totalSlides);
+  };
+
+  const handleSwipeStart = (clientX, clientY, target) => {
+    if (target?.closest?.("button, a, input")) {
+      return;
+    }
+    gestureRef.current = {
+      active: true,
+      startX: clientX,
+      startY: clientY,
+      axis: null,
+    };
+  };
+
+  const handleSwipeMove = (clientX, clientY) => {
+    const state = gestureRef.current;
+    if (!state.active) return;
+    const dx = clientX - state.startX;
+    const dy = clientY - state.startY;
+
+    if (!state.axis) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        state.axis = "x";
+        setIsDragging(true);
+      } else {
+        state.axis = "y";
+        state.active = false;
+        return;
+      }
+    }
+
+    if (state.axis === "x") {
+      const atStartEdge = safeActiveSlide === 0 && dx > 0;
+      const atEndEdge = safeActiveSlide === totalSlides - 1 && dx < 0;
+      setDragOffset(atStartEdge || atEndEdge ? dx * 0.25 : dx);
+    }
+  };
+
+  const handleSwipeEnd = () => {
+    const state = gestureRef.current;
+    gestureRef.current = { active: false, startX: 0, startY: 0, axis: null };
+    if (state.axis !== "x") {
+      setIsDragging(false);
+      setDragOffset(0);
+      return;
+    }
+
+    if (dragOffset <= -SWIPE_THRESHOLD_PX && safeActiveSlide < totalSlides - 1) {
+      goToSlide(safeActiveSlide + 1);
+    } else if (dragOffset >= SWIPE_THRESHOLD_PX && safeActiveSlide > 0) {
+      goToSlide(safeActiveSlide - 1);
+    } else {
+      setIsDragging(false);
+      setDragOffset(0);
+    }
+  };
+
+  const isLastSlide = safeActiveSlide === totalSlides - 1;
 
   return (
     <div className="event-details-app">
@@ -234,144 +277,210 @@ export default function EventDetails() {
             </section>
           </main>
         ) : (
-          <main ref={scrollerRef} className="event-details-vertical-scroller">
-            {/* SECTION 1: EVENT OVERVIEW */}
-            <section
-              className="event-details-page-section"
-              aria-label="Event Overview"
+          <>
+            <div
+              className="event-details-carousel-viewport"
+              onTouchStart={(e) => {
+                const t = e.touches[0];
+                if (t) handleSwipeStart(t.clientX, t.clientY, e.target);
+              }}
+              onTouchMove={(e) => {
+                const t = e.touches[0];
+                if (t) handleSwipeMove(t.clientX, t.clientY);
+              }}
+              onTouchEnd={handleSwipeEnd}
+              onTouchCancel={handleSwipeEnd}
+              onPointerDown={(e) => {
+                if (e.pointerType === "touch") return;
+                handleSwipeStart(e.clientX, e.clientY, e.target);
+              }}
+              onPointerMove={(e) => {
+                if (e.pointerType === "touch") return;
+                handleSwipeMove(e.clientX, e.clientY);
+              }}
+              onPointerUp={(e) => {
+                if (e.pointerType === "touch") return;
+                handleSwipeEnd();
+              }}
+              onPointerCancel={(e) => {
+                if (e.pointerType === "touch") return;
+                handleSwipeEnd();
+              }}
             >
-              <article className="event-details-card event-details-section-card">
-                <EventWelcomeStage
-                  title={title}
-                  subtitle={[event.date, timeRange, event.venue]
-                    .filter(Boolean)
-                    .join(" • ")}
-                  poster={poster}
-                  welcomeMediaType={event.welcomeMediaType}
-                  welcomeVideoUrl={event.welcomeVideoUrl}
-                  welcomeSlideshowPhotos={event.welcomeSlideshowPhotos}
-                />
+              <div
+                className={`event-details-carousel-track ${isDragging ? "is-dragging" : ""}`}
+                style={{
+                  transform: `translate3d(calc(${-safeActiveSlide * 100}% + ${dragOffset}px), 0, 0)`,
+                }}
+              >
+                {/* SLIDE 0: INTRODUCTORY EVENT OVERVIEW */}
+                <section
+                  className="event-details-slide-page"
+                  aria-label="Event Overview"
+                  aria-hidden={safeActiveSlide !== 0}
+                >
+                  <article className="event-details-card">
+                    <EventWelcomeStage
+                      title={title}
+                      subtitle={[event.date, timeRange, event.venue]
+                        .filter(Boolean)
+                        .join(" • ")}
+                      poster={poster}
+                      welcomeMediaType={event.welcomeMediaType}
+                      welcomeVideoUrl={event.welcomeVideoUrl}
+                      welcomeSlideshowPhotos={event.welcomeSlideshowPhotos}
+                    />
 
-                <section className="event-details-block">
-                  <h2><i className="fa-solid fa-circle-info" /> About the Event</h2>
-                  <p>{descriptionText || "Welcome to this event!"}</p>
-                  {event.eligibility && (
-                    <p className="event-details-eligibility-note">
-                      <i className="fa-solid fa-users" aria-hidden="true" />
-                      <span>{event.eligibility}</span>
-                    </p>
-                  )}
+                    <section className="event-details-block">
+                      <h2><i className="fa-solid fa-circle-info" /> About the Event</h2>
+                      <p>{descriptionText || "Welcome to this event!"}</p>
+                      {event.eligibility && (
+                        <p className="event-details-eligibility-note">
+                          <i className="fa-solid fa-users" aria-hidden="true" />
+                          <span>{event.eligibility}</span>
+                        </p>
+                      )}
+                    </section>
+
+                    {hasHighlights && (
+                      <section className="event-details-block">
+                        <div className="event-details-gallery-heading">
+                          <h2><i className="fa-solid fa-images" /> Highlights</h2>
+                          <button
+                            type="button"
+                            className="event-details-see-all-link"
+                            onClick={() => goToSlide(2)}
+                          >
+                            See all <i className="fa-solid fa-chevron-right" />
+                          </button>
+                        </div>
+
+                        <div className="event-details-intro-pictures">
+                          {highlightMedia.slice(0, 4).map((item, index) => (
+                            <button
+                              type="button"
+                              key={`${item.id || item.src}-${index}`}
+                              className="event-details-intro-pic"
+                              aria-label={`Open highlight ${index + 1}`}
+                              onClick={() => goToSlide(2)}
+                            >
+                              {item.type === "video" ? (
+                                <span className="event-details-intro-video-thumb">
+                                  <i className="fa-solid fa-film" />
+                                </span>
+                              ) : (
+                                <img src={item.src} alt={item.label || title} />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    <div
+                      className={`event-details-scan-callout ${scanCallout.className}`}
+                      role="status"
+                    >
+                      <div className="event-details-scan-icon" aria-hidden="true">
+                        <i className="fa-solid fa-fingerprint" />
+                      </div>
+                      <div className="event-details-scan-copy">
+                        <strong>{scanCallout.title}</strong>
+                        <span>{scanCallout.subtitle}</span>
+                      </div>
+                    </div>
+                  </article>
                 </section>
 
-                <div
-                  className={`event-details-scan-callout ${scanCallout.className}`}
-                  role="status"
+                {/* SLIDE 1: GUEST SPEAKERS */}
+                <section
+                  className="event-details-slide-page"
+                  aria-label="Guest Speakers"
+                  aria-hidden={safeActiveSlide !== 1}
                 >
-                  <div className="event-details-scan-icon" aria-hidden="true">
-                    <i className="fa-solid fa-fingerprint" />
-                  </div>
-                  <div className="event-details-scan-copy">
-                    <strong>{scanCallout.title}</strong>
-                    <span>{scanCallout.subtitle}</span>
-                  </div>
-                </div>
-
-                {(hasSpeakers || hasHighlights) && (
-                  <div className="event-details-scroll-cue-wrap">
-                    <button
-                      type="button"
-                      className="event-details-scroll-cue"
-                      onClick={() =>
-                        scrollToSection(
-                          hasSpeakers ? speakersSectionRef : highlightsSectionRef
-                        )
-                      }
-                    >
-                      <span>{hasSpeakers ? "Guest Speakers" : "Event Highlights"}</span>
-                      <i className="fa-solid fa-chevron-down" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </article>
-            </section>
-
-            {/* SECTION 2: GUEST SPEAKERS (FULL PAGE-WITHIN-A-PAGE WHEN PRESENT) */}
-            {hasSpeakers && (
-              <section
-                ref={speakersSectionRef}
-                className="event-details-page-section is-subpage"
-                aria-label="Guest Speakers"
-              >
-                <article className="event-details-card event-details-section-card event-details-subpage-card">
-                  <div className="event-details-slide-header event-details-subpage-header">
-                    <div>
-                      <span className="event-details-slide-kicker">GUEST SPEAKERS</span>
+                  <article className="event-details-card">
+                    <div className="event-details-slide-header">
+                      <span className="event-details-slide-kicker">
+                        PAGE 2 OF {totalSlides}
+                      </span>
                       <h1>Guest Speakers</h1>
                     </div>
-                    <button
-                      type="button"
-                      className="event-details-top-jump"
-                      onClick={scrollToTop}
-                    >
-                      <i className="fa-solid fa-arrow-up" aria-hidden="true" />
-                      <span>Overview</span>
-                    </button>
-                  </div>
+                    <EventProgramAndSpeakers
+                      event={event}
+                      speakers={speakers}
+                      program={program}
+                    />
+                  </article>
+                </section>
 
-                  <EventProgramAndSpeakers
-                    event={event}
-                    speakers={speakers}
-                    program={program}
-                  />
+                {/* SLIDE 2: EVENT HIGHLIGHTS (ONLY WHEN CONSENTED MEDIA EXISTS) */}
+                {hasHighlights && (
+                  <section
+                    className="event-details-slide-page"
+                    aria-label="Event Highlights"
+                    aria-hidden={safeActiveSlide !== 2}
+                  >
+                    <article className="event-details-card">
+                      <div className="event-details-slide-header">
+                        <span className="event-details-slide-kicker">
+                          PAGE 3 OF {totalSlides}
+                        </span>
+                        <h1>Event Highlights</h1>
+                      </div>
+                      <EventHighlightsGallery
+                        eventId={eventId}
+                        gallery={highlightMedia}
+                        isActive={safeActiveSlide === 2}
+                      />
+                    </article>
+                  </section>
+                )}
+              </div>
+            </div>
 
-                  {hasHighlights && (
-                    <div className="event-details-scroll-cue-wrap">
-                      <button
-                        type="button"
-                        className="event-details-scroll-cue"
-                        onClick={() => scrollToSection(highlightsSectionRef)}
-                      >
-                        <span>Event Highlights</span>
-                        <i className="fa-solid fa-chevron-down" aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                </article>
-              </section>
-            )}
-
-            {/* SECTION 3: EVENT HIGHLIGHTS (FULL PAGE-WITHIN-A-PAGE WHEN PRESENT) */}
-            {hasHighlights && (
-              <section
-                ref={highlightsSectionRef}
-                className="event-details-page-section is-subpage"
-                aria-label="Event Highlights"
+            <nav className="event-details-pager-bar" aria-label="Event showcase pages">
+              <button
+                type="button"
+                className="event-details-pager-prev"
+                aria-label="Previous page"
+                disabled={safeActiveSlide === 0}
+                onClick={() => goToSlide(safeActiveSlide - 1)}
               >
-                <article className="event-details-card event-details-section-card event-details-subpage-card">
-                  <div className="event-details-slide-header event-details-subpage-header">
-                    <div>
-                      <span className="event-details-slide-kicker">EVENT HIGHLIGHTS</span>
-                      <h1>Event Highlights</h1>
-                    </div>
-                    <button
-                      type="button"
-                      className="event-details-top-jump"
-                      onClick={scrollToTop}
-                    >
-                      <i className="fa-solid fa-arrow-up" aria-hidden="true" />
-                      <span>Overview</span>
-                    </button>
-                  </div>
+                <i className="fa-solid fa-chevron-left" />
+              </button>
 
-                  <EventHighlightsGallery
-                    eventId={eventId}
-                    gallery={highlightMedia}
-                    isActive={isHighlightsVisible}
-                  />
-                </article>
-              </section>
-            )}
-          </main>
+              <div className="event-details-pager-center">
+                <div className="event-details-pager-dots">
+                  {slideLabels.map((label, index) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className={`event-details-pager-dot ${index === safeActiveSlide ? "is-active" : ""}`}
+                      aria-label={`Go to ${label}`}
+                      aria-current={index === safeActiveSlide ? "page" : undefined}
+                      onClick={() => goToSlide(index)}
+                    />
+                  ))}
+                </div>
+                <span className="event-details-pager-label">
+                  {slideLabels[safeActiveSlide]}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className="event-details-pager-next"
+                aria-label={isLastSlide ? "Back to overview" : "Next page"}
+                onClick={handleNextOrLoop}
+              >
+                <span>{isLastSlide ? "Overview" : "Next"}</span>
+                <i
+                  className={`fa-solid fa-${isLastSlide ? "rotate-left" : "arrow-right"}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </nav>
+          </>
         )}
 
         <EventSideActionsPanel
