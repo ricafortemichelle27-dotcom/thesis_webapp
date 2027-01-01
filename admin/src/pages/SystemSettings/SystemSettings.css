@@ -890,3 +890,159 @@
 .card-icon svg {
   color: #000000;
 }
+
+/* =========================================================
+   ACADEMIC TERM CARD (SCHOOL YEAR & SEMESTER)
+   ========================================================= */
+
+.academic-term-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.academic-term-heading {
+  margin-bottom: 0;
+}
+
+.academic-term-save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.academic-term-save-btn:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+  transform: translateY(-1px);
+}
+
+.academic-term-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.academic-term-readonly-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #eadfe1;
+  border-radius: 999px;
+  background: #faf2f4;
+  color: #6b4b53;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.academic-term-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.academic-term-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.academic-term-field span {
+  color: #5d484e;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.academic-term-field input,
+.academic-term-field select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #dfd1d5;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f1a1b;
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.academic-term-field input:focus,
+.academic-term-field select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(101, 11, 32, 0.1);
+}
+
+.academic-term-field input:disabled,
+.academic-term-field select:disabled {
+  background: #f8f4f5;
+  color: #5d484e;
+  cursor: default;
+}
+
+.academic-term-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 14px;
+}
+
+.academic-term-footer small {
+  color: #7c6a6f;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.academic-term-feedback {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.academic-term-feedback.is-success {
+  color: #2e7d32;
+}
+
+.academic-term-feedback.is-error {
+  color: #b42318;
+}
+
+@media (max-width: 900px) {
+  .academic-term-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .academic-term-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .academic-term-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .academic-term-save-btn {
+    justify-content: center;
+  }
+}

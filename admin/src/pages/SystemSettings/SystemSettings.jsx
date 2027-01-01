@@ -1,17 +1,23 @@
 import "./SystemSettings.css";
 import { useSystemSettings } from "./hooks/useSystemSettings.js";
 import ChangePasswordCard from "./components/ChangePasswordCard.jsx";
+import AcademicTermCard from "./components/AcademicTermCard.jsx";
 import SystemInformationCard from "./components/SystemInformationCard.jsx";
 
 function SystemSettings() {
   const {
     currentUser,
+    isSystemAdmin,
     roleLabel,
     passwordData,
     passwordStrength,
     message,
     handlePasswordChange,
     handleChangePassword,
+    academicTerm,
+    isSavingAcademicTerm,
+    academicTermFeedback,
+    handleSaveAcademicTerm,
   } = useSystemSettings();
 
   return (
@@ -24,6 +30,14 @@ function SystemSettings() {
             message={message}
             onPasswordChange={handlePasswordChange}
             onSubmit={handleChangePassword}
+          />
+
+          <AcademicTermCard
+            term={academicTerm}
+            isSystemAdmin={isSystemAdmin}
+            isSaving={isSavingAcademicTerm}
+            feedback={academicTermFeedback}
+            onSave={handleSaveAcademicTerm}
           />
 
           <SystemInformationCard

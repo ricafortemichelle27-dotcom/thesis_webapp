@@ -2,6 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentUser, setCookie } from "../../../utils/cookiesUtils.js";
 import { apiUrl } from "../../../utils/api.js";
 import {
+  fetchCachedJson,
+  getCachedJson,
+  invalidateCacheTopics,
+} from "../../../utils/apiCache.js";
+import {
   createCoalescedTask,
   subscribeAuthUserUpdated,
   useLiveUpdates,
@@ -26,6 +31,13 @@ export function useSystemSettings() {
     type: "",
     text: "",
   });
+
+  const initialCachedTerm = getCachedJson(apiUrl("/api/academic-term"));
+  const [academicTerm, setAcademicTerm] = useState(
+    () => initialCachedTerm?.term || null
+  );
+  const [isSavingAcademicTerm, setIsSavingAcademicTerm] = useState(false);
+  const [academicTermFeedback, setAcademicTermFeedback] = useState(null);
 
   useEffect(() => {
     return subscribeAuthUserUpdated((nextUser) => {
@@ -71,12 +83,42 @@ export function useSystemSettings() {
     []
   );
 
+  const loadAcademicTerm = useMemo(
+    () =>
+      createCoalescedTask(async ({ silent = false } = {}) => {
+        try {
+          const data = await fetchCachedJson(apiUrl("/api/academic-term"), {
+            topics: ["academic-term"],
+            force: silent,
+          });
+          if (data && "term" in data) {
+            setAcademicTerm(data.term || null);
+          }
+        } catch (error) {
+          console.error("Failed to load academic term settings:", error);
+        }
+      }),
+    []
+  );
+
   useEffect(() => {
     void loadUserSettings();
   }, [loadUserSettings, currentUser?.id]);
 
+  useEffect(() => {
+    void loadAcademicTerm({ silent: false });
+  }, [loadAcademicTerm]);
+
   const handleSettingsLiveUpdate = useCallback(
     (payload) => {
+      if (payload?.topic === "academic-term" || payload?.topic === "*") {
+        void loadAcademicTerm({ silent: true });
+      }
+
+      if (payload?.topic === "academic-term") {
+        return;
+      }
+
       const userId = currentUserRef.current?.id;
       if (!userId) return;
 
@@ -87,10 +129,57 @@ export function useSystemSettings() {
 
       void loadUserSettings();
     },
-    [loadUserSettings]
+    [loadAcademicTerm, loadUserSettings]
   );
 
-  useLiveUpdates(["settings", "users"], handleSettingsLiveUpdate);
+  useLiveUpdates(["settings", "users", "academic-term"], handleSettingsLiveUpdate);
+
+  const handleSaveAcademicTerm = useCallback(
+    async ({ schoolYear, semester, startDate, endDate }) => {
+      try {
+        setIsSavingAcademicTerm(true);
+        setAcademicTermFeedback(null);
+
+        const response = await fetch(apiUrl("/api/academic-term"), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requested_by_user_id: currentUserRef.current?.id,
+            schoolYear,
+            semester,
+            startDate,
+            endDate,
+          }),
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to save academic term settings.");
+        }
+
+        setAcademicTerm(data.term || null);
+        setAcademicTermFeedback({
+          type: "success",
+          message: data.message || "School Year and Semester settings saved.",
+        });
+        invalidateCacheTopics([
+          "academic-term",
+          "events",
+          "students",
+          "attendance",
+          "certificates",
+        ]);
+      } catch (error) {
+        setAcademicTermFeedback({
+          type: "error",
+          message: error.message || "Failed to save academic term settings.",
+        });
+      } finally {
+        setIsSavingAcademicTerm(false);
+      }
+    },
+    []
+  );
 
   const handlePasswordChange = (e) => {
     setPasswordData({
@@ -175,18 +264,25 @@ export function useSystemSettings() {
     }
   };
 
-  const roleLabel =
-    currentUser?.role === "system_admin" || currentUser?.role === "system-admin"
-      ? "System Admin"
-      : "Event Admin";
+  const isSystemAdmin =
+    currentUser?.role === "system_admin" ||
+    currentUser?.role === "system-admin" ||
+    currentUser?.role === "System Admin";
+
+  const roleLabel = isSystemAdmin ? "System Admin" : "Event Admin";
 
   return {
     currentUser,
+    isSystemAdmin,
     roleLabel,
     passwordData,
     passwordStrength,
     message,
     handlePasswordChange,
     handleChangePassword,
+    academicTerm,
+    isSavingAcademicTerm,
+    academicTermFeedback,
+    handleSaveAcademicTerm,
   };
 }

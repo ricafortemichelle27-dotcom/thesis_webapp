@@ -6,11 +6,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { getCurrentUser } from "../../../utils/cookiesUtils.js";
 import { apiUrl } from "../../../utils/api.js";
-import {
-  fetchCachedJson,
-  getCachedJson,
-  invalidateCacheTopics,
-} from "../../../utils/apiCache.js";
+import { fetchCachedJson, getCachedJson } from "../../../utils/apiCache.js";
 import {
   createCoalescedTask,
   subscribeAuthUserUpdated,
@@ -63,12 +59,6 @@ export function useDashboardData() {
         )
       : []
   );
-  const initialCachedTerm = getCachedJson(apiUrl("/api/academic-term"));
-  const [academicTerm, setAcademicTerm] = useState(
-    () => initialCachedTerm?.term || null
-  );
-  const [isSavingAcademicTerm, setIsSavingAcademicTerm] = useState(false);
-  const [academicTermFeedback, setAcademicTermFeedback] = useState(null);
   const [notificationStateVersion, setNotificationStateVersion] = useState(0);
   const [todayKey, setTodayKey] = useState(() => getTodayLocalKey());
 
@@ -98,7 +88,7 @@ export function useDashboardData() {
           }
           const userId = currentUserIdRef.current;
           const query = userId ? `?requested_by_user_id=${userId}` : "";
-          const [eventsData, summaryResult, termResult] = await Promise.all([
+          const [eventsData, summaryResult] = await Promise.all([
             fetchCachedJson(apiUrl("/api/events"), {
               topics: ["events", "students", "attendance", "certificates", "users"],
               force: silent,
@@ -107,19 +97,11 @@ export function useDashboardData() {
               topics: ["events", "students", "attendance", "certificates", "users"],
               force: silent,
             }).catch(() => null),
-            fetchCachedJson(apiUrl("/api/academic-term"), {
-              topics: ["academic-term"],
-              force: silent,
-            }).catch(() => null),
           ]);
 
           setEventsError("");
           const backendEvents = Array.isArray(eventsData.events) ? eventsData.events : [];
           setEvents(backendEvents.map(mapDashboardEvent));
-
-          if (termResult && "term" in termResult) {
-            setAcademicTerm(termResult.term || null);
-          }
 
           if (summaryResult) {
             setDashboardSummary({
@@ -161,56 +143,8 @@ export function useDashboardData() {
   }, [loadDashboardData]);
 
   useLiveUpdates(
-    ["events", "students", "attendance", "certificates", "users", "academic-term"],
+    ["events", "students", "attendance", "certificates", "users"],
     handleDashboardLiveUpdate
-  );
-
-  const handleSaveAcademicTerm = useCallback(
-    async ({ schoolYear, semester, startDate, endDate }) => {
-      try {
-        setIsSavingAcademicTerm(true);
-        setAcademicTermFeedback(null);
-
-        const response = await fetch(apiUrl("/api/academic-term"), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            requested_by_user_id: currentUserIdRef.current,
-            schoolYear,
-            semester,
-            startDate,
-            endDate,
-          }),
-        });
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Failed to save academic term settings.");
-        }
-
-        setAcademicTerm(data.term || null);
-        setAcademicTermFeedback({
-          type: "success",
-          message: data.message || "School Year and Semester settings saved.",
-        });
-        invalidateCacheTopics([
-          "academic-term",
-          "events",
-          "students",
-          "attendance",
-          "certificates",
-        ]);
-        await loadDashboardData({ silent: true });
-      } catch (error) {
-        setAcademicTermFeedback({
-          type: "error",
-          message: error.message || "Failed to save academic term settings.",
-        });
-      } finally {
-        setIsSavingAcademicTerm(false);
-      }
-    },
-    [loadDashboardData]
   );
 
   useEffect(() => {
@@ -281,9 +215,5 @@ export function useDashboardData() {
     upcomingEvents: schedule.upcomingEvents,
     eventHistory: schedule.eventHistory,
     currentEvent: schedule.currentEvent,
-    academicTerm,
-    isSavingAcademicTerm,
-    academicTermFeedback,
-    handleSaveAcademicTerm,
   };
 }

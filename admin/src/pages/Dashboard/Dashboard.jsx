@@ -52,10 +52,6 @@ const Dashboard = () => {
           isSystemAdmin={dashboard.isSystemAdmin}
           pendingRegistrations={dashboard.pendingRegistrations}
           studentsRegisteredToday={dashboard.studentsRegisteredToday}
-          academicTerm={dashboard.academicTerm}
-          isSavingAcademicTerm={dashboard.isSavingAcademicTerm}
-          academicTermFeedback={dashboard.academicTermFeedback}
-          onSaveAcademicTerm={dashboard.handleSaveAcademicTerm}
         />
 
         <section className="dashboard-section">
