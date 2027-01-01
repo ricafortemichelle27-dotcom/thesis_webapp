@@ -22,12 +22,6 @@ export function useSystemSettings() {
     confirmPassword: "",
   });
 
-  const [settings, setSettings] = useState({
-    autoLogout: currentUser?.auto_logout !== undefined ? Boolean(currentUser.auto_logout) : true,
-    loginAlerts: currentUser?.login_alerts !== undefined ? Boolean(currentUser.login_alerts) : true,
-  });
-  const [isSavingSettings, setIsSavingSettings] = useState(false);
-
   const [message, setMessage] = useState({
     type: "",
     text: "",
@@ -37,18 +31,6 @@ export function useSystemSettings() {
     return subscribeAuthUserUpdated((nextUser) => {
       const resolvedUser = nextUser || getCurrentUser();
       setCurrentUser(resolvedUser);
-      if (resolvedUser) {
-        setSettings({
-          autoLogout:
-            resolvedUser.auto_logout !== undefined
-              ? Boolean(resolvedUser.auto_logout)
-              : true,
-          loginAlerts:
-            resolvedUser.login_alerts !== undefined
-              ? Boolean(resolvedUser.login_alerts)
-              : true,
-        });
-      }
     });
   }, []);
 
@@ -71,11 +53,6 @@ export function useSystemSettings() {
           if (!response.ok || !data.settings) {
             return;
           }
-
-          setSettings({
-            autoLogout: Boolean(data.settings.autoLogout),
-            loginAlerts: Boolean(data.settings.loginAlerts),
-          });
 
           if (data.user) {
             const merged = { ...activeUser, ...data.user };
@@ -198,71 +175,6 @@ export function useSystemSettings() {
     }
   };
 
-  const handleSettingChange = (setting) => {
-    setSettings({
-      ...settings,
-      [setting]: !settings[setting],
-    });
-  };
-
-  const persistSettings = async (nextSettings, successText) => {
-    const activeUser = getCurrentUser();
-
-    if (!activeUser?.id) {
-      setMessage({ type: "error", text: "You are not logged in. Please log in again." });
-      return;
-    }
-
-    try {
-      setIsSavingSettings(true);
-      const response = await fetch(apiUrl("/api/auth/settings"), {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          userId: activeUser.id,
-          autoLogout: nextSettings.autoLogout,
-          loginAlerts: nextSettings.loginAlerts,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to save settings.");
-      }
-
-      const updatedUser = {
-        ...activeUser,
-        auto_logout: nextSettings.autoLogout,
-        login_alerts: nextSettings.loginAlerts,
-      };
-      setCookie("user", updatedUser, 1);
-      setCurrentUser(updatedUser);
-
-      setMessage({ type: "success", text: successText });
-    } catch (error) {
-      setMessage({ type: "error", text: error.message || "Unable to save settings." });
-    } finally {
-      setIsSavingSettings(false);
-    }
-  };
-
-  const handleSaveSettings = () => {
-    void persistSettings(settings, "System settings saved to the database.");
-  };
-
-  const handleResetSettings = () => {
-    const defaultSettings = {
-      autoLogout: true,
-      loginAlerts: true,
-    };
-    setSettings(defaultSettings);
-    void persistSettings(defaultSettings, "Preferences reset to defaults and saved.");
-  };
-
   const roleLabel =
     currentUser?.role === "system_admin" || currentUser?.role === "system-admin"
       ? "System Admin"
@@ -273,13 +185,8 @@ export function useSystemSettings() {
     roleLabel,
     passwordData,
     passwordStrength,
-    settings,
-    isSavingSettings,
     message,
     handlePasswordChange,
     handleChangePassword,
-    handleSettingChange,
-    handleSaveSettings,
-    handleResetSettings,
   };
 }
