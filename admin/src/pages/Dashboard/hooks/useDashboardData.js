@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   faCalendarDays,
   faUsers,
-  faUserCheck,
   faUserShield,
 } from "@fortawesome/free-solid-svg-icons";
 import { getCurrentUser } from "../../../utils/cookiesUtils.js";
@@ -265,7 +264,6 @@ export function useDashboardData() {
   const summaryCards = [
     { label: "Total Events", value: schedule.totalEvents, icon: faCalendarDays },
     ...(isSystemAdmin ? [{ label: "Total Registrations", value: schedule.totalRegistrations, icon: faUsers }] : []),
-    { label: "Total Attendees", value: schedule.totalAttendees, icon: faUserCheck },
     ...(isSystemAdmin ? [{ label: "Active Event Admins", value: activeEventAdmins, icon: faUserShield }] : []),
   ];
 

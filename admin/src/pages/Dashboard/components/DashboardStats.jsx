@@ -18,7 +18,9 @@ function DashboardStats({
 }) {
   return (
     <>
-      <section className="dashboard-summary">
+      <section
+        className={`dashboard-summary ${isSystemAdmin ? "is-system-admin" : "is-event-admin"}`}
+      >
         {summaryCards.map((card) => (
           <div className="summary-card" key={card.label}>
             <div className="summary-icon"><FontAwesomeIcon icon={card.icon} /></div>

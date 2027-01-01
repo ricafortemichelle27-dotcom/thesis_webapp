@@ -301,6 +301,10 @@
   margin-bottom: 30px;
 }
 
+.dashboard-summary.is-system-admin {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 
 /*
   Individual summary card.
@@ -427,7 +431,7 @@
 }
 
 .academic-term-card.is-inline {
-  grid-column: span 2;
+  grid-column: span 3;
 }
 
 .academic-term-card.is-full-row {
@@ -529,7 +533,7 @@
 }
 
 .academic-term-card.is-inline .academic-term-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .academic-term-field {
@@ -1918,7 +1922,8 @@
   /*
     Display summary cards in two columns.
   */
-  .dashboard-summary {
+  .dashboard-summary,
+  .dashboard-summary.is-system-admin {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1927,6 +1932,7 @@
     grid-column: 1 / -1;
   }
 
+  .academic-term-card.is-inline .academic-term-grid,
   .academic-term-card.is-full-row .academic-term-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2040,6 +2046,7 @@
     Stack cards into one column.
   */
   .dashboard-summary,
+  .dashboard-summary.is-system-admin,
   .registration-cards,
   .event-side-column {
     grid-template-columns: 1fr;
