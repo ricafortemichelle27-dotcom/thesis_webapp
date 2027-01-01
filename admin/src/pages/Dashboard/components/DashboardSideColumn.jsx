@@ -6,6 +6,7 @@ import {
   faUserPlus,
 } from "@fortawesome/free-solid-svg-icons";
 import { faCertificate } from "../../../utils/icons.js";
+import { buildPendingActionNavigation } from "../../../utils/notificationNavigation.js";
 import { getActivityIcon } from "../utils/dashboardMappers.js";
 
 /**
@@ -31,15 +32,10 @@ function DashboardSideColumn({
                 type="button"
                 className="pending-action-item"
                 key={action.id}
-                onClick={() =>
-                  onNavigate(
-                    action.id === "pending-students"
-                      ? "/users"
-                      : action.id === "missing-templates"
-                        ? "/certificate"
-                        : "/events"
-                  )
-                }
+                onClick={() => {
+                  const nav = buildPendingActionNavigation(action);
+                  onNavigate(nav.path, { state: nav.state });
+                }}
               >
                 <span className="pending-action-icon"><FontAwesomeIcon icon={action.icon} /></span>
                 <span className="pending-action-copy"><strong>{action.title}</strong><small>{action.description}</small></span>

@@ -8,11 +8,20 @@ import {
 /**
  * Renders the mobile card list of approved event certificate templates.
  */
-function CertificatesMobileList({ templates, onViewTemplate, onOpenSendModal }) {
+function CertificatesMobileList({
+    templates,
+    highlightedTemplateIds,
+    onViewTemplate,
+    onOpenSendModal,
+}) {
     return (
         <div className="mobile-template-list">
             {templates.map((template, index) => (
-                <div className="mobile-template-card" key={template.id}>
+                <div
+                    className={`mobile-template-card${highlightedTemplateIds?.has(Number(template.id)) ? " is-notification-highlighted" : ""}`}
+                    data-certificate-event-id={template.id}
+                    key={template.id}
+                >
                     <div className="mobile-template-top">
                         <div className="certificate-event-number">
                             {String(index + 1).padStart(2, "0")}

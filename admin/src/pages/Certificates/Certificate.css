@@ -1076,3 +1076,29 @@
     font-weight: 650;
     cursor: pointer;
 }
+
+@keyframes notificationRowPulse {
+    0%, 100% {
+        background-color: #fef3c7;
+    }
+    50% {
+        background-color: #fde68a;
+    }
+}
+
+.certificate-table tbody tr.is-notification-highlighted td {
+    background: #fef3c7 !important;
+    animation: notificationRowPulse 1.4s ease-in-out infinite;
+    box-shadow: inset 0 1px 0 #f59e0b, inset 0 -1px 0 #f59e0b;
+}
+
+.certificate-table tbody tr.is-notification-highlighted td:first-child {
+    box-shadow: inset 4px 0 0 #d97706, inset 0 1px 0 #f59e0b, inset 0 -1px 0 #f59e0b;
+}
+
+.mobile-template-card.is-notification-highlighted {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+    box-shadow: inset 4px 0 0 #d97706, 0 0 0 2px rgba(245, 158, 11, 0.25);
+    animation: notificationRowPulse 1.4s ease-in-out infinite;
+}

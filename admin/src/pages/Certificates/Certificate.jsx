@@ -11,6 +11,7 @@ import SendCertificatesModal from "./components/SendCertificatesModal.jsx";
 function Certificate() {
     const {
         templates,
+        highlightedTemplateIds,
         isLoading,
         error,
         handleViewTemplate,
@@ -66,6 +67,7 @@ function Certificate() {
 
                 <CertificatesTable
                     templates={templates}
+                    highlightedTemplateIds={highlightedTemplateIds}
                     isLoading={isLoading}
                     error={error}
                     onViewTemplate={handleViewTemplate}
@@ -74,6 +76,7 @@ function Certificate() {
 
                 <CertificatesMobileList
                     templates={templates}
+                    highlightedTemplateIds={highlightedTemplateIds}
                     onViewTemplate={handleViewTemplate}
                     onOpenSendModal={handleOpenSendModal}
                 />

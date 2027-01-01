@@ -17,6 +17,7 @@ import PdfPreviewCell from "./PdfPreviewCell.jsx";
 function EventsTable({
   activeTab,
   events,
+  highlightedEventIds,
   isLoadingEvents,
   isSystemAdmin,
   isEventAdmin,
@@ -105,7 +106,15 @@ function EventsTable({
               const hasActions = hasSystemAdminReviewActions || hasEventAdminEditActions;
 
               return (
-                <tr key={event.id}>
+                <tr
+                  key={event.id}
+                  data-event-id={event.id}
+                  className={
+                    highlightedEventIds?.has(Number(event.id))
+                      ? "is-notification-highlighted"
+                      : undefined
+                  }
+                >
                   <td>
                     <div className="event-name-cell">
                       <div className="event-icon">

@@ -14,6 +14,7 @@ function StudentsSection({
   searchTerm,
   onChangeSearch,
   filteredStudents,
+  highlightedStudentIds,
   isLoadingStudents,
   studentsError,
   onViewStudent,
@@ -95,7 +96,15 @@ function StudentsSection({
                 </tr>
               ) : filteredStudents.length > 0 ? (
                 filteredStudents.map((student) => (
-                  <tr key={student.id}>
+                  <tr
+                    key={student.id}
+                    data-student-id={student.id}
+                    className={
+                      highlightedStudentIds?.has(Number(student.id))
+                        ? "is-notification-highlighted"
+                        : undefined
+                    }
+                  >
                     <td><strong>{student.lastName}</strong></td>
                     <td>{student.firstName}</td>
                     <td>{student.middleName}</td>

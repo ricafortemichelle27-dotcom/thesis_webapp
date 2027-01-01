@@ -2,31 +2,38 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiUrl } from '../../../utils/api.js';
 import { fetchCachedJson, getCachedJson } from '../../../utils/apiCache.js';
 import { createCoalescedTask, useLiveUpdates } from '../../../utils/liveUpdates.js';
+import {
+    buildActivityNavigation,
+    buildPendingActionNavigation,
+} from '../../../utils/notificationNavigation.js';
 
 function mapSummaryToNotifications(data) {
     const actions = Array.isArray(data?.pendingActions) ? data.pendingActions : [];
     const activities = Array.isArray(data?.recentActivities) ? data.recentActivities : [];
     const totalPending = actions.reduce((sum, item) => sum + Number(item.count || 0), 0);
     const items = [
-        ...actions.map((action) => ({
-            id: `action-${action.id}`,
-            title: action.title,
-            description: action.description,
-            time: 'Action needed',
-            path:
-                action.id === 'pending-students'
-                    ? '/users'
-                    : action.id === 'missing-templates'
-                      ? '/certificate'
-                      : '/events',
-        })),
-        ...activities.slice(0, 5).map((activity) => ({
-            id: activity.id,
-            title: activity.action,
-            description: activity.target,
-            time: activity.time,
-            path: activity.id?.startsWith('cert-') ? '/certificate' : '/events',
-        })),
+        ...actions.map((action) => {
+            const nav = buildPendingActionNavigation(action);
+            return {
+                id: `action-${action.id}`,
+                title: action.title,
+                description: action.description,
+                time: 'Action needed',
+                path: nav.path,
+                state: nav.state,
+            };
+        }),
+        ...activities.slice(0, 5).map((activity) => {
+            const nav = buildActivityNavigation(activity);
+            return {
+                id: activity.id,
+                title: activity.action,
+                description: activity.target,
+                time: activity.time,
+                path: nav.path,
+                state: nav.state,
+            };
+        }),
     ];
     return { totalPending, items };
 }

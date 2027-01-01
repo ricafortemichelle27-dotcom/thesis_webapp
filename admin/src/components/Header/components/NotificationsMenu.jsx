@@ -30,7 +30,7 @@ function NotificationsMenu({
                                     type="button"
                                     key={item.id}
                                     className="notification-item-btn"
-                                    onClick={() => onSelectNotification(item.path)}
+                                    onClick={() => onSelectNotification(item)}
                                 >
                                     <strong>{item.title}</strong>
                                     <span>{item.description}</span>

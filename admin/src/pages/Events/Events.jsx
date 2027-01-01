@@ -61,6 +61,7 @@ function Events() {
         <EventsTable
           activeTab={vm.activeTab}
           events={vm.filteredEvents}
+          highlightedEventIds={vm.highlightedEventIds}
           isLoadingEvents={vm.isLoadingEvents}
           isSystemAdmin={vm.isSystemAdmin}
           isEventAdmin={vm.isEventAdmin}

@@ -33,6 +33,7 @@ function Users() {
           searchTerm={vm.searchTerm}
           onChangeSearch={vm.setSearchTerm}
           filteredStudents={vm.filteredStudents}
+          highlightedStudentIds={vm.highlightedStudentIds}
           isLoadingStudents={vm.isLoadingStudents}
           studentsError={vm.studentsError}
           onViewStudent={vm.handleViewStudent}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { getCurrentUser } from "../../../utils/cookiesUtils.js";
 import { apiBaseUrl, apiUrl } from "../../../utils/api.js";
 import {
@@ -28,6 +29,7 @@ import {
  * Coordinates Events page data fetching, SSE live sync, modal state, and CRUD/review actions.
  */
 export function useEventsManagement() {
+  const location = useLocation();
   const [user, setUser] = useState(() => getCurrentUser());
   const userRole = user?.role;
 
@@ -98,6 +100,18 @@ export function useEventsManagement() {
   const [declineReason, setDeclineReason] = useState("");
   const [declineError, setDeclineError] = useState("");
   const [today, setToday] = useState(() => getTodayLocalDate());
+  const [highlightedEventIds, setHighlightedEventIds] = useState(() => new Set());
+  const lastHighlightNonceRef = useRef(null);
+  const highlightClearTimerRef = useRef(null);
+  const scrolledHighlightNonceRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (highlightClearTimerRef.current) {
+        clearTimeout(highlightClearTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const updateDay = () => setToday(getTodayLocalDate());
@@ -480,6 +494,78 @@ export function useEventsManagement() {
   const approvedCount = visibleEvents.filter((event) => isCurrentApprovedEvent(event, today)).length;
   const declinedCount = visibleEvents.filter((event) => event.status === "declined").length;
 
+  useEffect(() => {
+    const highlight = location.state?.highlight;
+    if (!highlight?.nonce || highlight.nonce === lastHighlightNonceRef.current) {
+      return;
+    }
+
+    lastHighlightNonceRef.current = highlight.nonce;
+    setSearchTerm("");
+    if (["pending", "approved", "declined", "all"].includes(highlight.tab)) {
+      setActiveTab(highlight.tab);
+    }
+
+    let resolvedIds = Array.isArray(highlight.ids)
+      ? highlight.ids.map(Number).filter(Number.isFinite)
+      : [];
+
+    if (resolvedIds.length === 0) {
+      if (highlight.kind === "pending-events") {
+        resolvedIds = events
+          .filter((ev) => ev.status === "pending")
+          .map((ev) => Number(ev.id));
+      } else if (highlight.kind === "kiosk-config") {
+        resolvedIds = events
+          .filter(
+            (ev) =>
+              ev.status === "approved" &&
+              (!ev.event_description || !String(ev.event_description).trim())
+          )
+          .map((ev) => Number(ev.id));
+      }
+    }
+
+    if (highlightClearTimerRef.current) {
+      clearTimeout(highlightClearTimerRef.current);
+    }
+    setHighlightedEventIds(new Set(resolvedIds));
+    highlightClearTimerRef.current = setTimeout(() => {
+      setHighlightedEventIds(new Set());
+    }, 5000);
+  }, [location.state, events]);
+
+  useEffect(() => {
+    const nonce = location.state?.highlight?.nonce;
+    if (
+      highlightedEventIds.size === 0 ||
+      isLoadingEvents ||
+      scrolledHighlightNonceRef.current === nonce
+    ) {
+      return;
+    }
+
+    const matchingVisible = filteredEvents.find((ev) =>
+      highlightedEventIds.has(Number(ev.id))
+    );
+    if (matchingVisible) {
+      scrolledHighlightNonceRef.current = nonce;
+      requestAnimationFrame(() => {
+        const row = document.querySelector(`[data-event-id="${matchingVisible.id}"]`);
+        row?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      return;
+    }
+
+    const matchingHistory = historyEvents.find((ev) =>
+      highlightedEventIds.has(Number(ev.id))
+    );
+    if (matchingHistory) {
+      scrolledHighlightNonceRef.current = nonce;
+      setIsHistoryOpen(true);
+    }
+  }, [highlightedEventIds, filteredEvents, historyEvents, isLoadingEvents, location.state]);
+
   return {
     canAccess,
     isSystemAdmin,
@@ -498,6 +584,7 @@ export function useEventsManagement() {
     visibleEvents,
     filteredEvents,
     historyEvents,
+    highlightedEventIds,
     isLoadingEvents,
     eventsError,
     successMessage,

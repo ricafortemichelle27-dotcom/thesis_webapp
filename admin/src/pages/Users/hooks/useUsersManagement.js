@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { apiUrl } from "../../../utils/api.js";
 import {
   fetchCachedJson,
@@ -17,6 +18,7 @@ import {
  * Manages Students and Event Admins CRUD, modal state, filtering, and SSE live updates.
  */
 export function useUsersManagement() {
+  const location = useLocation();
   const [userType, setUserType] = useState("Students");
   const [studentStatus, setStudentStatus] = useState("Pending");
   const [searchTerm, setSearchTerm] = useState("");
@@ -64,6 +66,18 @@ export function useUsersManagement() {
   const [allEvents, setAllEvents] = useState([]);
   const [selectedEventIds, setSelectedEventIds] = useState([]);
   const [modalError, setModalError] = useState("");
+  const [highlightedStudentIds, setHighlightedStudentIds] = useState(() => new Set());
+  const lastHighlightNonceRef = useRef(null);
+  const highlightClearTimerRef = useRef(null);
+  const scrolledHighlightNonceRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (highlightClearTimerRef.current) {
+        clearTimeout(highlightClearTimerRef.current);
+      }
+    };
+  }, []);
 
   const userTypeRef = useRef(userType);
   userTypeRef.current = userType;
@@ -529,6 +543,58 @@ export function useUsersManagement() {
     setSearchTerm("");
   };
 
+  useEffect(() => {
+    const highlight = location.state?.highlight;
+    if (!highlight?.nonce || highlight.nonce === lastHighlightNonceRef.current) {
+      return;
+    }
+
+    lastHighlightNonceRef.current = highlight.nonce;
+    setUserType(highlight.userType || "Students");
+    setStudentStatus(highlight.studentStatus || "Pending");
+    setSearchTerm("");
+
+    let resolvedIds = Array.isArray(highlight.ids)
+      ? highlight.ids.map(Number).filter(Number.isFinite)
+      : [];
+
+    if (resolvedIds.length === 0 && highlight.kind === "pending-students") {
+      resolvedIds = students
+        .filter((student) => student.status === "Pending")
+        .map((student) => Number(student.id));
+    }
+
+    if (highlightClearTimerRef.current) {
+      clearTimeout(highlightClearTimerRef.current);
+    }
+    setHighlightedStudentIds(new Set(resolvedIds));
+    highlightClearTimerRef.current = setTimeout(() => {
+      setHighlightedStudentIds(new Set());
+    }, 5000);
+  }, [location.state, students]);
+
+  useEffect(() => {
+    const nonce = location.state?.highlight?.nonce;
+    if (
+      highlightedStudentIds.size === 0 ||
+      isLoadingStudents ||
+      scrolledHighlightNonceRef.current === nonce
+    ) {
+      return;
+    }
+
+    const match = filteredStudents.find((student) =>
+      highlightedStudentIds.has(Number(student.id))
+    );
+    if (match) {
+      scrolledHighlightNonceRef.current = nonce;
+      requestAnimationFrame(() => {
+        const row = document.querySelector(`[data-student-id="${match.id}"]`);
+        row?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+  }, [highlightedStudentIds, filteredStudents, isLoadingStudents, location.state]);
+
   return {
     userType,
     handleChangeUserType,
@@ -542,6 +608,7 @@ export function useUsersManagement() {
     setShowAddAdmin,
     studentCounts,
     filteredStudents,
+    highlightedStudentIds,
     isLoadingStudents,
     studentsError,
     viewingStudent,

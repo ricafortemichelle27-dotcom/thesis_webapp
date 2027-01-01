@@ -54,9 +54,18 @@ function Header({ onMenuClick }) {
                     }}
                     pendingCount={pendingCount}
                     notifications={notifications}
-                    onSelectNotification={(path) => {
+                    onSelectNotification={(item) => {
                         setIsNotificationsOpen(false);
-                        navigate(path);
+                        navigate(item.path, {
+                            state: item.state
+                                ? {
+                                      ...item.state,
+                                      highlight: item.state.highlight
+                                          ? { ...item.state.highlight, nonce: Date.now() }
+                                          : undefined,
+                                  }
+                                : undefined,
+                        });
                     }}
                 />
 

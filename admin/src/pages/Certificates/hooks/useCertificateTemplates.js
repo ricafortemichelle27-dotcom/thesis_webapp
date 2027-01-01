@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { apiBaseUrl, apiUrl } from "../../../utils/api.js";
 import {
     fetchCachedJson,
@@ -34,6 +35,7 @@ function mapTemplateRow(event) {
  * and manages attendee certificate email delivery.
  */
 export function useCertificateTemplates() {
+    const location = useLocation();
     const [user, setUser] = useState(() => getCurrentUser());
     const userIdRef = useRef(user?.id);
     userIdRef.current = user?.id;
@@ -60,6 +62,18 @@ export function useCertificateTemplates() {
     const [recipientsError, setRecipientsError] = useState("");
     const [isSending, setIsSending] = useState(false);
     const [sendOutcome, setSendOutcome] = useState(null);
+    const [highlightedTemplateIds, setHighlightedTemplateIds] = useState(() => new Set());
+    const lastHighlightNonceRef = useRef(null);
+    const highlightClearTimerRef = useRef(null);
+    const scrolledHighlightNonceRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (highlightClearTimerRef.current) {
+                clearTimeout(highlightClearTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         return subscribeAuthUserUpdated((nextUser) => {
@@ -214,8 +228,59 @@ export function useCertificateTemplates() {
         [fetchApprovedEvents, isSending, loadRecipients, selectedTemplate?.id]
     );
 
+    useEffect(() => {
+        const highlight = location.state?.highlight;
+        if (!highlight?.nonce || highlight.nonce === lastHighlightNonceRef.current) {
+            return;
+        }
+
+        lastHighlightNonceRef.current = highlight.nonce;
+        let resolvedIds = Array.isArray(highlight.ids)
+            ? highlight.ids.map(Number).filter(Number.isFinite)
+            : [];
+
+        if (resolvedIds.length === 0 && highlight.kind === "missing-templates") {
+            resolvedIds = templates
+                .filter((tpl) => !tpl.certificateTemplate)
+                .map((tpl) => Number(tpl.id));
+        }
+
+        if (highlightClearTimerRef.current) {
+            clearTimeout(highlightClearTimerRef.current);
+        }
+        setHighlightedTemplateIds(new Set(resolvedIds));
+        highlightClearTimerRef.current = setTimeout(() => {
+            setHighlightedTemplateIds(new Set());
+        }, 5000);
+    }, [location.state, templates]);
+
+    useEffect(() => {
+        const nonce = location.state?.highlight?.nonce;
+        if (
+            highlightedTemplateIds.size === 0 ||
+            isLoading ||
+            scrolledHighlightNonceRef.current === nonce
+        ) {
+            return;
+        }
+
+        const match = templates.find((tpl) =>
+            highlightedTemplateIds.has(Number(tpl.id))
+        );
+        if (match) {
+            scrolledHighlightNonceRef.current = nonce;
+            requestAnimationFrame(() => {
+                const el = document.querySelector(
+                    `[data-certificate-event-id="${match.id}"]`
+                );
+                el?.scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+        }
+    }, [highlightedTemplateIds, templates, isLoading, location.state]);
+
     return {
         templates,
+        highlightedTemplateIds,
         isLoading,
         error,
         handleViewTemplate,

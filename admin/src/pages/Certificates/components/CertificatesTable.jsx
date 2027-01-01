@@ -11,6 +11,7 @@ import {
  */
 function CertificatesTable({
     templates,
+    highlightedTemplateIds,
     isLoading,
     error,
     onViewTemplate,
@@ -32,7 +33,15 @@ function CertificatesTable({
                 <tbody>
                     {templates.length > 0 ? (
                         templates.map((template, index) => (
-                            <tr key={template.id}>
+                            <tr
+                                key={template.id}
+                                data-certificate-event-id={template.id}
+                                className={
+                                    highlightedTemplateIds?.has(Number(template.id))
+                                        ? "is-notification-highlighted"
+                                        : undefined
+                                }
+                            >
                                 {/* EVENT */}
                                 <td>
                                     <div className="certificate-event-cell">
