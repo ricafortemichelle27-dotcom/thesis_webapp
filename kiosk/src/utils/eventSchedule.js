@@ -71,7 +71,7 @@ export function computeEventScheduleState(event, now) {
     [attendanceStart, attendanceEnd, eventStart, eventEnd, lateCutoff].every(
       (value) => value !== null
     ) &&
-    attendanceStart < attendanceEnd &&
+    attendanceStart <= attendanceEnd &&
     attendanceEnd <= eventStart &&
     eventStart < eventEnd &&
     eventStart < lateCutoff &&

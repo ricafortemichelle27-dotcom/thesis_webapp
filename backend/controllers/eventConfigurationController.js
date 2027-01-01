@@ -1,1 +1,4 @@
-export { saveEventConfiguration } from "./eventConfig/configurationController.js";
+export {
+    createWelcomeVideoUploadSignature,
+    saveEventConfiguration,
+} from "./eventConfig/configurationController.js";

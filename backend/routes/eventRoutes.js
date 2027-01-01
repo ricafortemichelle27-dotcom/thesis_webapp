@@ -1,7 +1,10 @@
 import express from "express";
 import uploadEventFiles from "../middleware/eventUpload.js";
 import uploadEventConfiguration from "../middleware/eventConfigurationUpload.js";
-import { saveEventConfiguration } from "../controllers/eventConfigurationController.js";
+import {
+    createWelcomeVideoUploadSignature,
+    saveEventConfiguration,
+} from "../controllers/eventConfigurationController.js";
 import { cacheJsonResponse } from "../utils/responseCache.js";
 
 import {
@@ -19,6 +22,7 @@ import {
 } from "../controllers/eventController.js";
 
 const router = express.Router();
+router.post('/:id/welcome-video-signature', createWelcomeVideoUploadSignature);
 router.put('/:id/configuration', uploadEventConfiguration, saveEventConfiguration);
 
 // Dashboard & Attendance Reports summaries (registered before /:id)

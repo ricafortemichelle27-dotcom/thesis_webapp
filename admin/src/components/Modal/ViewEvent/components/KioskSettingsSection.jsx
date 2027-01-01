@@ -40,6 +40,7 @@ function KioskSettingsSection({
     setWelcomeMediaType,
     welcomeVideo,
     setWelcomeVideo,
+    videoUploadProgress,
     welcomeSlideshowPhotos,
     onAddSlideshowPhotos,
     onRemoveSlideshowPhoto,
@@ -184,8 +185,9 @@ function KioskSettingsSection({
                                                 <VideoPreview value={welcomeVideo} />
                                                 <div className="kiosk-video-meta">
                                                     <small className="kiosk-file-name">
-                                                        {welcomeVideo.name ||
-                                                            "Saved welcome video"}
+                                                        {welcomeVideo instanceof File
+                                                            ? `${welcomeVideo.name} (${(welcomeVideo.size / (1024 * 1024)).toFixed(1)} MB)`
+                                                            : "Saved welcome video"}
                                                     </small>
                                                     <button
                                                         type="button"
@@ -194,6 +196,25 @@ function KioskSettingsSection({
                                                     >
                                                         Remove video
                                                     </button>
+                                                </div>
+                                            </div>
+                                        )}
+                                        {videoUploadProgress !== null && (
+                                            <div className="kiosk-upload-progress" role="status" aria-live="polite">
+                                                <div className="kiosk-upload-progress-header">
+                                                    <span>
+                                                        {videoUploadProgress < 99
+                                                            ? `Uploading video directly to cloud... ${videoUploadProgress}%`
+                                                            : videoUploadProgress === 99
+                                                              ? "Processing video on cloud... 99%"
+                                                              : "Video uploaded! Saving event showcase..."}
+                                                    </span>
+                                                </div>
+                                                <div className="kiosk-upload-progress-track">
+                                                    <div
+                                                        className="kiosk-upload-progress-fill"
+                                                        style={{ width: `${videoUploadProgress}%` }}
+                                                    />
                                                 </div>
                                             </div>
                                         )}
@@ -398,7 +419,11 @@ function KioskSettingsSection({
                         onClick={onSave}
                         disabled={isSaving}
                     >
-                        {isSaving ? "Saving..." : "Save Event Showcase"}
+                        {isSaving
+                            ? videoUploadProgress !== null && videoUploadProgress < 100
+                                ? `Uploading Video (${videoUploadProgress}%)...`
+                                : "Saving..."
+                            : "Save Event Showcase"}
                     </button>
                 </div>
             </fieldset>

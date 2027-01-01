@@ -26,7 +26,7 @@ export function getAttendanceWindow(event) {
 
     const valid =
         [regularStart, regularEnd, eventStart, eventEnd, lateEnd].every(Number.isFinite) &&
-        regularStart < regularEnd &&
+        regularStart <= regularEnd &&
         regularEnd <= eventStart &&
         eventStart < lateEnd &&
         lateEnd <= eventEnd;

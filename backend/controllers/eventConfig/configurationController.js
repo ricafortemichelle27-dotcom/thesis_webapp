@@ -1,6 +1,7 @@
 import db from "../../config/db.js";
 import { getEventById } from "../../models/eventModel.js";
 import {
+    createCloudinaryVideoUploadSignature,
     deleteCloudinaryAsset,
     uploadImageToCloudinary,
     uploadVideoToCloudinary,
@@ -8,6 +9,42 @@ import {
 import { publishLiveUpdate } from "../../utils/liveEvents.js";
 import { syncEventSpeakers } from "./speakerSync.js";
 import { badRequest, normalizeSpeakersPayload, normalizeTime } from "./validation.js";
+
+/** Issue a short-lived Cloudinary signature for direct browser welcome-video uploads. */
+export async function createWelcomeVideoUploadSignature(req, res) {
+    try {
+        const event = await getEventById(req.params.id);
+        if (!event) return res.status(404).json({ message: "Event not found." });
+
+        if (event.status !== "approved") {
+            return res.status(403).json({
+                message:
+                    "Event information, pictures, and speakers can only be edited once the event is approved by the System Admin.",
+            });
+        }
+
+        const actorId = req.body?.requested_by_user_id;
+        const [actors] = await db.query("SELECT id, role FROM users WHERE id = ?", [
+            actorId || null,
+        ]);
+        const actor = actors[0];
+        if (
+            !actor ||
+            !(
+                actor.role === "system_admin" ||
+                (actor.role === "event_admin" &&
+                    Number(actor.id) === Number(event.event_admin_id))
+            )
+        ) {
+            return res.status(403).json({ message: "You can only configure your own events." });
+        }
+
+        return res.json(createCloudinaryVideoUploadSignature("thesis-events/welcome-videos"));
+    } catch (error) {
+        console.error("Welcome video signature error:", error);
+        return res.status(500).json({ message: "Unable to prepare video upload." });
+    }
+}
 
 /** Save kiosk theme, branding photos, photobooth window, and speakers for an event. */
 export async function saveEventConfiguration(req, res) {
@@ -121,9 +158,32 @@ export async function saveEventConfiguration(req, res) {
             : event.background_display_photo;
 
         const welcomeVideoFile = req.files?.welcome_video?.[0];
+        const providedVideoUrl =
+            typeof req.body.welcome_video_url === "string"
+                ? req.body.welcome_video_url.trim()
+                : "";
+        const providedVideoPublicId =
+            typeof req.body.welcome_video_public_id === "string"
+                ? req.body.welcome_video_public_id.trim()
+                : "";
         let welcomeVideoUrl = event.welcome_video_url || null;
         if (welcomeVideoFile) {
             welcomeVideoUrl = await uploadVideo(welcomeVideoFile, "thesis-events/welcome-videos");
+        } else if (providedVideoUrl) {
+            const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+            const allowedPrefix = cloudName
+                ? `https://res.cloudinary.com/${cloudName}/video/upload/`
+                : "";
+            const isExisting = providedVideoUrl === event.welcome_video_url;
+            const isAllowedCloudUrl =
+                Boolean(allowedPrefix) && providedVideoUrl.startsWith(allowedPrefix);
+            if (!isExisting && !isAllowedCloudUrl) {
+                throw badRequest("Invalid welcome video URL.");
+            }
+            welcomeVideoUrl = providedVideoUrl;
+            if (providedVideoPublicId && !isExisting) {
+                uploaded.push({ publicId: providedVideoPublicId, resourceType: "video" });
+            }
         } else if (removeWelcomeVideo) {
             welcomeVideoUrl = null;
         }

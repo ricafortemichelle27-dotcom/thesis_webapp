@@ -4,4 +4,5 @@ export {
     downloadCloudinaryRawPdf,
     uploadImageToCloudinary,
     uploadVideoToCloudinary,
+    createCloudinaryVideoUploadSignature,
 } from "./cloudinary/uploaders.js";

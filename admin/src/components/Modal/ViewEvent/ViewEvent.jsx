@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { getCurrentUser } from "../../../utils/cookiesUtils.js";
 import EligibilitySection from "./components/EligibilitySection.jsx";
 import EventDocumentsSection from "./components/EventDocumentsSection.jsx";
 import EventInfoSection from "./components/EventInfoSection.jsx";
 import KioskSettingsSection from "./components/KioskSettingsSection.jsx";
+import { uploadWelcomeVideoDirectly } from "./utils/directVideoUpload.js";
 import "./ViewEvent.css";
 
 function ViewEventModal({
@@ -49,6 +51,7 @@ function ViewEventModal({
     const [speakerPhoto, setSpeakerPhoto] = useState(null);
     const [speakerDescription, setSpeakerDescription] = useState("");
     const [isSaving, setIsSaving] = useState(false);
+    const [videoUploadProgress, setVideoUploadProgress] = useState(null);
     const [saveMessage, setSaveMessage] = useState("");
 
     if (!isOpen || !event) {
@@ -100,7 +103,21 @@ function ViewEventModal({
 
             form.append("welcome_media_type", welcomeMediaType);
             if (welcomeVideo instanceof File) {
-                form.append("welcome_video", welcomeVideo);
+                setVideoUploadProgress(0);
+                const directResult = await uploadWelcomeVideoDirectly({
+                    eventId: event.id,
+                    userId: getCurrentUser()?.id,
+                    file: welcomeVideo,
+                    onProgress: setVideoUploadProgress,
+                });
+                if (directResult.directUpload) {
+                    form.append("welcome_video_url", directResult.url);
+                    if (directResult.publicId) {
+                        form.append("welcome_video_public_id", directResult.publicId);
+                    }
+                } else {
+                    form.append("welcome_video", welcomeVideo);
+                }
             } else if (!welcomeVideo && event?.welcome_video_url) {
                 form.append("remove_welcome_video", "1");
             }
@@ -135,6 +152,7 @@ function ViewEventModal({
             setSaveMessage(error.message || "Failed to save event configuration.");
         } finally {
             setIsSaving(false);
+            setVideoUploadProgress(null);
         }
     };
 
@@ -278,6 +296,7 @@ function ViewEventModal({
                             setWelcomeMediaType={setWelcomeMediaType}
                             welcomeVideo={welcomeVideo}
                             setWelcomeVideo={setWelcomeVideo}
+                            videoUploadProgress={videoUploadProgress}
                             welcomeSlideshowPhotos={welcomeSlideshowPhotos}
                             onAddSlideshowPhotos={handleAddSlideshowPhotos}
                             onRemoveSlideshowPhoto={handleRemoveSlideshowPhoto}

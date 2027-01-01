@@ -139,3 +139,27 @@ export const uploadVideoToCloudinary = async (file, folder) => {
         return saveBufferLocally(file, folder, resolveVideoFallbackExt(file));
     }
 };
+
+/** Generate a short-lived signed payload for direct browser-to-Cloudinary video uploads. */
+export const createCloudinaryVideoUploadSignature = (folder) => {
+    if (!hasCloudinaryCredentials()) {
+        return { directUpload: false };
+    }
+
+    configureCloudinary();
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = cloudinary.utils.api_sign_request(
+        { folder, timestamp },
+        process.env.CLOUDINARY_API_SECRET
+    );
+
+    return {
+        directUpload: true,
+        cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+        apiKey: process.env.CLOUDINARY_API_KEY,
+        timestamp,
+        folder,
+        signature,
+        uploadUrl: `https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/video/upload`,
+    };
+};
