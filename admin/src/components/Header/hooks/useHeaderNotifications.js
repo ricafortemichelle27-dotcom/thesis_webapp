@@ -19,7 +19,6 @@ function mapSummaryToNotifications(userId, data, todayKey) {
 
     const visibleActions = resolveVisiblePendingActions(userId, rawActions, todayKey);
     const visibleActivities = filterVisibleActivities(userId, rawActivities);
-    const totalPending = visibleActions.reduce((sum, item) => sum + Number(item.count || 0), 0);
 
     const items = [
         ...visibleActions.map((action) => {
@@ -51,7 +50,8 @@ function mapSummaryToNotifications(userId, data, todayKey) {
         }),
     ];
 
-    return { totalPending, items };
+    const unreadCount = items.length;
+    return { totalPending: unreadCount, items };
 }
 
 /** Load pending action counts and recent notifications for the header dropdown, with SSE live sync. */

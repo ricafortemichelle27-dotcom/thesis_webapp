@@ -1426,6 +1426,13 @@
   flex-direction: column;
 }
 
+.empty-small {
+  padding: 18px 18px 20px;
+  color: #6b7280;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 
 /*
   Pending actions and quick action buttons.
