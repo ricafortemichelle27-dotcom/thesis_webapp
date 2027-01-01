@@ -19,15 +19,42 @@ function getCurrentCalendarDate() {
     return new Intl.DateTimeFormat('en-CA', options).format(new Date());
 }
 
+function parseSlideshowPhotos(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw)) {
+        return raw.filter((item) => typeof item === 'string' && item.trim());
+    }
+    if (typeof raw === 'string') {
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed)
+                ? parsed.filter((item) => typeof item === 'string' && item.trim())
+                : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
+}
+
 router.get('/events', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] }), async (req, res) => {
     try {
         const today = getCurrentCalendarDate();
         const [events] = await db.query(`SELECT id, event_name, DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date,
             time_start, time_end, location, event_description, event_logo, background_display_photo,
+            welcome_media_type, welcome_video_url, welcome_slideshow_photos,
             photobooth_start, photobooth_end, status, kiosk_theme_mode FROM events WHERE status = 'approved' AND (event_date >= ? OR event_name LIKE '[TEST]%') ORDER BY event_date DESC, time_start, id`, [today]);
-        const formattedEvents = events.map((event) =>
-            isAlwaysOpenTestEvent(event) ? { ...event, event_date: today } : event,
-        );
+        const formattedEvents = events.map((event) => {
+            const normalized = {
+                ...event,
+                welcome_media_type: event.welcome_media_type || 'none',
+                welcome_video_url: event.welcome_video_url || null,
+                welcome_slideshow_photos: parseSlideshowPhotos(event.welcome_slideshow_photos),
+            };
+            return isAlwaysOpenTestEvent(normalized)
+                ? { ...normalized, event_date: today }
+                : normalized;
+        });
         res.json({ events: formattedEvents });
     } catch (error) {
         console.error('Kiosk event list error:', error);
@@ -47,6 +74,7 @@ router.get('/events/:id', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] 
         // Keep admin information and approval/certificate documents out of the kiosk response.
         const fields = ['id', 'event_name', 'event_date', 'time_start', 'time_end', 'location',
             'event_description', 'kiosk_theme_mode', 'event_logo', 'background_display_photo',
+            'welcome_media_type', 'welcome_video_url', 'welcome_slideshow_photos',
             'photobooth_start', 'photobooth_end', 'speakers', 'eligibility'];
         const responseEvent = Object.fromEntries(fields.map((field) => [field, event[field]]));
         if (isTestEvent) {

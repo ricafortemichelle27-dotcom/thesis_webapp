@@ -27,6 +27,20 @@ function ViewEventModal({
     const [backgroundDisplayPhoto, setBackgroundDisplayPhoto] = useState(
         event?.background_display_photo || null
     );
+    const [welcomeMediaType, setWelcomeMediaType] = useState(
+        event?.welcome_media_type || "none"
+    );
+    const [welcomeVideo, setWelcomeVideo] = useState(event?.welcome_video_url || null);
+    const [welcomeSlideshowPhotos, setWelcomeSlideshowPhotos] = useState(() =>
+        (Array.isArray(event?.welcome_slideshow_photos)
+            ? event.welcome_slideshow_photos
+            : []
+        ).map((url, idx) => ({
+            id: `existing-${idx}-${url}`,
+            url,
+            isExisting: true,
+        }))
+    );
     const [eventDescription, setEventDescription] = useState(
         event?.event_description || ""
     );
@@ -53,6 +67,20 @@ function ViewEventModal({
             return;
         }
 
+        if (welcomeMediaType === "video" && !welcomeVideo) {
+            setSaveMessage(
+                "Please upload a welcome video or choose another welcome display option."
+            );
+            return;
+        }
+
+        if (welcomeMediaType === "slideshow" && welcomeSlideshowPhotos.length === 0) {
+            setSaveMessage(
+                "Please upload at least one slideshow photo or choose another welcome display option."
+            );
+            return;
+        }
+
         try {
             setIsSaving(true);
             setSaveMessage("");
@@ -68,6 +96,23 @@ function ViewEventModal({
             form.append("photobooth_end", photoboothAvailable ? photoboothEnd : "");
             if (backgroundDisplayPhoto instanceof File) {
                 form.append("background_display_photo", backgroundDisplayPhoto);
+            }
+
+            form.append("welcome_media_type", welcomeMediaType);
+            if (welcomeVideo instanceof File) {
+                form.append("welcome_video", welcomeVideo);
+            } else if (!welcomeVideo && event?.welcome_video_url) {
+                form.append("remove_welcome_video", "1");
+            }
+
+            const keptExistingUrls = welcomeSlideshowPhotos
+                .filter((item) => item.isExisting && item.url)
+                .map((item) => item.url);
+            form.append("existing_slideshow_photos", JSON.stringify(keptExistingUrls));
+            for (const item of welcomeSlideshowPhotos) {
+                if (item.file instanceof File) {
+                    form.append("welcome_slideshow_photos", item.file);
+                }
             }
 
             let photoIndex = 0;
@@ -91,6 +136,41 @@ function ViewEventModal({
         } finally {
             setIsSaving(false);
         }
+    };
+
+    const handleAddSlideshowPhotos = (fileList) => {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        const remaining = Math.max(0, 12 - welcomeSlideshowPhotos.length);
+        if (remaining === 0) {
+            setSaveSucceeded(false);
+            setSaveMessage("You can upload up to 12 slideshow photos.");
+            return;
+        }
+
+        const accepted = files.slice(0, remaining);
+        if (files.length > remaining) {
+            setSaveSucceeded(false);
+            setSaveMessage(
+                `Only ${remaining} more photo${remaining === 1 ? "" : "s"} added (maximum of 12 slideshow photos).`
+            );
+        }
+
+        setWelcomeSlideshowPhotos((current) => [
+            ...current,
+            ...accepted.map((file) => ({
+                id: crypto.randomUUID(),
+                file,
+                isExisting: false,
+            })),
+        ]);
+    };
+
+    const handleRemoveSlideshowPhoto = (photoId) => {
+        setWelcomeSlideshowPhotos((current) =>
+            current.filter((item) => item.id !== photoId)
+        );
     };
 
     const handleDoneSpeaker = () => {
@@ -194,6 +274,13 @@ function ViewEventModal({
                             isSaving={isSaving}
                             backgroundDisplayPhoto={backgroundDisplayPhoto}
                             setBackgroundDisplayPhoto={setBackgroundDisplayPhoto}
+                            welcomeMediaType={welcomeMediaType}
+                            setWelcomeMediaType={setWelcomeMediaType}
+                            welcomeVideo={welcomeVideo}
+                            setWelcomeVideo={setWelcomeVideo}
+                            welcomeSlideshowPhotos={welcomeSlideshowPhotos}
+                            onAddSlideshowPhotos={handleAddSlideshowPhotos}
+                            onRemoveSlideshowPhoto={handleRemoveSlideshowPhoto}
                             eventDescription={eventDescription}
                             setEventDescription={setEventDescription}
                             eventSpeakers={eventSpeakers}

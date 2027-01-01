@@ -12,6 +12,7 @@ import { usePhotobooth } from "./hooks/usePhotobooth.js";
 import EventProgramAndSpeakers from "./components/EventProgramAndSpeakers.jsx";
 import EventHighlightsGallery from "./components/EventHighlightsGallery.jsx";
 import EventSideActionsPanel from "./components/EventSideActionsPanel.jsx";
+import EventWelcomeStage from "./components/EventWelcomeStage.jsx";
 import {
   ConfirmHomeModal,
   PhotoboothModal,
@@ -170,7 +171,7 @@ export default function EventDetails() {
   };
 
   const handleSwipeStart = (clientX, clientY, target) => {
-    if (target?.closest?.("button, a, input, video")) {
+    if (target?.closest?.("button, a, input")) {
       return;
     }
     gestureRef.current = {
@@ -320,67 +321,26 @@ export default function EventDetails() {
                   aria-hidden={safeActiveSlide !== 0}
                 >
                   <article className="event-details-card">
-                    <section
-                      className="event-details-hero"
-                      style={
-                        poster
-                          ? {
-                              backgroundImage: `linear-gradient(180deg, rgba(35,20,20,.08), rgba(43,11,15,.88)), url("${poster.replace(/"/g, "%22")}")`,
-                            }
-                          : {}
-                      }
-                    >
-                      <span className="event-details-hero-label">EVENT OVERVIEW</span>
-                      <div>
-                        <h1>{title}</h1>
-                        <p>
-                          {[event.date, timeRange, event.venue].filter(Boolean).join(" • ")}
-                        </p>
-                      </div>
-                    </section>
-
-                    <div className="event-details-info-chips">
-                      {event.date && (
-                        <div className="event-details-info-chip">
-                          <i className="fa-regular fa-calendar" />
-                          <div>
-                            <small>Date</small>
-                            <strong>{event.date}</strong>
-                          </div>
-                        </div>
-                      )}
-                      {timeRange && (
-                        <div className="event-details-info-chip">
-                          <i className="fa-regular fa-clock" />
-                          <div>
-                            <small>Time</small>
-                            <strong>{timeRange}</strong>
-                          </div>
-                        </div>
-                      )}
-                      {event.venue && (
-                        <div className="event-details-info-chip is-wide">
-                          <i className="fa-solid fa-location-dot" />
-                          <div>
-                            <small>Venue</small>
-                            <strong>{event.venue}</strong>
-                          </div>
-                        </div>
-                      )}
-                      {event.eligibility && (
-                        <div className="event-details-info-chip is-wide">
-                          <i className="fa-solid fa-users" />
-                          <div>
-                            <small>Participants</small>
-                            <strong>{event.eligibility}</strong>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    <EventWelcomeStage
+                      title={title}
+                      subtitle={[event.date, timeRange, event.venue]
+                        .filter(Boolean)
+                        .join(" • ")}
+                      poster={poster}
+                      welcomeMediaType={event.welcomeMediaType}
+                      welcomeVideoUrl={event.welcomeVideoUrl}
+                      welcomeSlideshowPhotos={event.welcomeSlideshowPhotos}
+                    />
 
                     <section className="event-details-block">
                       <h2><i className="fa-solid fa-circle-info" /> About the Event</h2>
                       <p>{descriptionText || "Welcome to this event!"}</p>
+                      {event.eligibility && (
+                        <p className="event-details-eligibility-note">
+                          <i className="fa-solid fa-users" aria-hidden="true" />
+                          <span>{event.eligibility}</span>
+                        </p>
+                      )}
                     </section>
 
                     {hasHighlights && (

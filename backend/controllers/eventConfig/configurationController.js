@@ -1,6 +1,10 @@
 import db from "../../config/db.js";
 import { getEventById } from "../../models/eventModel.js";
-import { deleteCloudinaryAsset, uploadImageToCloudinary } from "../../utils/cloudinary.js";
+import {
+    deleteCloudinaryAsset,
+    uploadImageToCloudinary,
+    uploadVideoToCloudinary,
+} from "../../utils/cloudinary.js";
 import { publishLiveUpdate } from "../../utils/liveEvents.js";
 import { syncEventSpeakers } from "./speakerSync.js";
 import { badRequest, normalizeSpeakersPayload, normalizeTime } from "./validation.js";
@@ -60,9 +64,52 @@ export async function saveEventConfiguration(req, res) {
             throw badRequest("Event description must be 10,000 characters or fewer.");
         }
 
+        const rawWelcomeMediaType = req.body.welcome_media_type;
+        const welcomeMediaType =
+            rawWelcomeMediaType === undefined || rawWelcomeMediaType === ""
+                ? event.welcome_media_type || "none"
+                : String(rawWelcomeMediaType).trim().toLowerCase();
+        if (!["none", "video", "slideshow"].includes(welcomeMediaType)) {
+            throw badRequest("Choose Cover Photo Only, Welcome Video, or Photo Slideshow.");
+        }
+
+        const removeWelcomeVideo = ["1", "true"].includes(
+            String(req.body.remove_welcome_video || "").trim().toLowerCase()
+        );
+
+        const existingSlides = Array.isArray(event.welcome_slideshow_photos)
+            ? event.welcome_slideshow_photos
+            : [];
+        const existingSlideSet = new Set(existingSlides);
+        let keptExistingSlides = [...existingSlides];
+        if (req.body.existing_slideshow_photos !== undefined) {
+            try {
+                const parsed = JSON.parse(req.body.existing_slideshow_photos || "[]");
+                if (!Array.isArray(parsed)) {
+                    throw new Error("Invalid slideshow photos payload.");
+                }
+                keptExistingSlides = parsed.filter(
+                    (url) => typeof url === "string" && existingSlideSet.has(url)
+                );
+            } catch {
+                throw badRequest("Invalid existing slideshow photos list.");
+            }
+        }
+
+        const newSlideshowFiles = req.files?.welcome_slideshow_photos || [];
+        if (keptExistingSlides.length + newSlideshowFiles.length > 12) {
+            throw badRequest("You can upload up to 12 slideshow photos.");
+        }
+
         const upload = async (file, folder) => {
             const asset = await uploadImageToCloudinary(file, folder);
-            uploaded.push(asset.publicId);
+            uploaded.push({ publicId: asset.publicId, resourceType: "image" });
+            return asset.url;
+        };
+
+        const uploadVideo = async (file, folder) => {
+            const asset = await uploadVideoToCloudinary(file, folder);
+            uploaded.push({ publicId: asset.publicId, resourceType: "video" });
             return asset.url;
         };
 
@@ -72,6 +119,31 @@ export async function saveEventConfiguration(req, res) {
         const background = req.files?.background_display_photo?.[0]
             ? await upload(req.files.background_display_photo[0], "thesis-events/backgrounds")
             : event.background_display_photo;
+
+        const welcomeVideoFile = req.files?.welcome_video?.[0];
+        let welcomeVideoUrl = event.welcome_video_url || null;
+        if (welcomeVideoFile) {
+            welcomeVideoUrl = await uploadVideo(welcomeVideoFile, "thesis-events/welcome-videos");
+        } else if (removeWelcomeVideo) {
+            welcomeVideoUrl = null;
+        }
+
+        const uploadedSlideUrls = [];
+        for (const slideFile of newSlideshowFiles) {
+            uploadedSlideUrls.push(await upload(slideFile, "thesis-events/welcome-slides"));
+        }
+        const slideshowUrls = [...keptExistingSlides, ...uploadedSlideUrls];
+
+        if (welcomeMediaType === "video" && !welcomeVideoUrl) {
+            throw badRequest(
+                "Please upload a welcome video or select another welcome display option."
+            );
+        }
+        if (welcomeMediaType === "slideshow" && slideshowUrls.length === 0) {
+            throw badRequest(
+                "Please upload at least one slideshow photo or select another welcome display option."
+            );
+        }
 
         for (const speaker of normalized) {
             if (speaker.photoIndex != null) {
@@ -107,8 +179,20 @@ export async function saveEventConfiguration(req, res) {
 
         await connection.query(
             `UPDATE events SET event_description = ?, kiosk_theme_mode = ?, event_logo = ?,
-                background_display_photo = ?, photobooth_start = ?, photobooth_end = ? WHERE id = ?`,
-            [description, mode, logo, background, start, end, event.id]
+                background_display_photo = ?, welcome_media_type = ?, welcome_video_url = ?,
+                welcome_slideshow_photos = ?, photobooth_start = ?, photobooth_end = ? WHERE id = ?`,
+            [
+                description,
+                mode,
+                logo,
+                background,
+                welcomeMediaType,
+                welcomeVideoUrl,
+                slideshowUrls.length > 0 ? JSON.stringify(slideshowUrls) : null,
+                start,
+                end,
+                event.id,
+            ]
         );
 
         await syncEventSpeakers(connection, event.id, normalized);
@@ -132,7 +216,9 @@ export async function saveEventConfiguration(req, res) {
                 );
         }
         if (!committed) {
-            await Promise.allSettled(uploaded.map((id) => deleteCloudinaryAsset(id, "image")));
+            await Promise.allSettled(
+                uploaded.map((item) => deleteCloudinaryAsset(item.publicId, item.resourceType))
+            );
         }
         if (!error.status || error.status >= 500) {
             console.error("Event configuration error:", error);

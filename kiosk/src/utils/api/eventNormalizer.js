@@ -59,6 +59,24 @@ function formatEligibilitySummary(eligibility) {
     .join(", ");
 }
 
+function parseSlideshowUrls(raw) {
+  if (!raw) return [];
+  let list = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) list = parsed;
+    } catch {
+      list = [];
+    }
+  }
+  return list
+    .map((url) => assetUrl(typeof url === "string" ? url.trim() : ""))
+    .filter(Boolean);
+}
+
 export function normalizeKioskEvent(raw) {
   if (!raw || typeof raw !== "object") return null;
 
@@ -69,6 +87,16 @@ export function normalizeKioskEvent(raw) {
 
   const rawImage = raw.imageUrl || raw.background_display_photo || raw.event_logo || raw.image || "";
   const rawLogo = raw.logoUrl || raw.event_logo || "";
+  const rawWelcomeType = String(raw.welcomeMediaType || raw.welcome_media_type || "none")
+    .trim()
+    .toLowerCase();
+  const welcomeMediaType = ["video", "slideshow"].includes(rawWelcomeType)
+    ? rawWelcomeType
+    : "none";
+  const welcomeVideoUrl = assetUrl(raw.welcomeVideoUrl || raw.welcome_video_url || "");
+  const welcomeSlideshowPhotos = parseSlideshowUrls(
+    raw.welcomeSlideshowPhotos ?? raw.welcome_slideshow_photos
+  );
   const status = raw.status || (raw.published ? "approved" : "");
   const speakers = Array.isArray(raw.speakers)
     ? raw.speakers.map((speaker) =>
@@ -103,6 +131,9 @@ export function normalizeKioskEvent(raw) {
     kioskThemeMode: raw.kioskThemeMode || raw.kiosk_theme_mode || "wis",
     logoUrl: assetUrl(rawLogo),
     imageUrl: assetUrl(rawImage),
+    welcomeMediaType,
+    welcomeVideoUrl,
+    welcomeSlideshowPhotos,
     speakers,
     eligibility: formatEligibilitySummary(raw.eligibility),
     eligibilityRules: Array.isArray(raw.eligibility) ? raw.eligibility : [],

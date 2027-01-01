@@ -31,6 +31,13 @@ export const resolveImageFallbackExt = (file) => {
     return ".jpg";
 };
 
+/** Infer a safe video file extension from a file's MIME type. */
+export const resolveVideoFallbackExt = (file) => {
+    if (file?.mimetype === "video/webm") return ".webm";
+    if (file?.mimetype === "video/quicktime") return ".mov";
+    return ".mp4";
+};
+
 /** Persist an uploaded buffer inside the local uploads directory as a fallback. */
 export const saveBufferLocally = async (file, folder, fallbackExt = "") => {
     const subFolder = resolveSubFolder(folder);

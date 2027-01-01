@@ -3,6 +3,24 @@ import { doesStudentMatchEligibility } from "../../../shared/kiosk-sync-contract
 import { formatAttendanceTime, groupRowsByKey } from "./eventFormatters.js";
 import { EVENT_BASE_SELECT } from "./eventQueries.js";
 
+function parseJsonStringArray(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw)) {
+        return raw.filter((item) => typeof item === "string" && item.trim());
+    }
+    if (typeof raw === "string") {
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed)
+                ? parsed.filter((item) => typeof item === "string" && item.trim())
+                : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
+}
+
 /** Fetch all events enriched with expected attendee counts, attendance logs, and certificates. */
 export const getAllEvents = async () => {
     const [rows] = await db.query(
@@ -65,6 +83,9 @@ export const getAllEvents = async () => {
 
         return {
             ...event,
+            welcome_media_type: event.welcome_media_type || "none",
+            welcome_video_url: event.welcome_video_url || null,
+            welcome_slideshow_photos: parseJsonStringArray(event.welcome_slideshow_photos),
             eligibility: rules,
             registrations: expectedCount,
             expected_attendees: expectedCount,
@@ -110,7 +131,15 @@ export const getEventById = async (id) => {
         ),
     ]);
 
-    return { ...eventRows[0], eligibility: eligibilityRows, speakers };
+    const event = eventRows[0];
+    return {
+        ...event,
+        welcome_media_type: event.welcome_media_type || "none",
+        welcome_video_url: event.welcome_video_url || null,
+        welcome_slideshow_photos: parseJsonStringArray(event.welcome_slideshow_photos),
+        eligibility: eligibilityRows,
+        speakers,
+    };
 };
 
 /** Retrieve all eligibility rules configured for a specific event. */

@@ -6,6 +6,7 @@ import {
 import {
     deleteLocalAsset,
     resolveImageFallbackExt,
+    resolveVideoFallbackExt,
     sanitizeBaseName,
     saveBufferLocally,
 } from "./localStorage.js";
@@ -122,5 +123,19 @@ export const uploadImageToCloudinary = async (file, folder) => {
     } catch (error) {
         console.warn("Cloudinary image upload failed, storing locally:", error?.message || error);
         return saveBufferLocally(file, folder, resolveImageFallbackExt(file));
+    }
+};
+
+/** Upload a video buffer to Cloudinary, falling back to local storage on failure. */
+export const uploadVideoToCloudinary = async (file, folder) => {
+    try {
+        return await uploadStreamToCloudinary(file, {
+            folder,
+            resource_type: "video",
+            allowed_formats: ["mp4", "webm", "mov"],
+        });
+    } catch (error) {
+        console.warn("Cloudinary video upload failed, storing locally:", error?.message || error);
+        return saveBufferLocally(file, folder, resolveVideoFallbackExt(file));
     }
 };

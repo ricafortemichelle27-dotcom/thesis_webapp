@@ -3,4 +3,5 @@ export {
     deleteCloudinaryAsset,
     downloadCloudinaryRawPdf,
     uploadImageToCloudinary,
+    uploadVideoToCloudinary,
 } from "./cloudinary/uploaders.js";

@@ -1,11 +1,48 @@
+import { useEffect, useState } from "react";
+import { apiBaseUrl } from "../../../../utils/api.js";
 import ImagePreview from "./ImagePreview.jsx";
 import SpeakerModal from "./SpeakerModal.jsx";
 
-/** Kiosk showcase content editor: event info, event picture, speakers, and photobooth schedule. */
+/** Preview an uploaded video File/Blob via object URL or a saved backend/CDN video URL. */
+function VideoPreview({ value }) {
+    const [src, setSrc] = useState("");
+
+    useEffect(() => {
+        if (!value) {
+            setSrc("");
+            return undefined;
+        }
+        if (value instanceof Blob) {
+            const objectUrl = URL.createObjectURL(value);
+            setSrc(objectUrl);
+            return () => URL.revokeObjectURL(objectUrl);
+        }
+        setSrc(
+            /^https?:\/\//.test(value)
+                ? value
+                : `${apiBaseUrl}${value.startsWith("/") ? "" : "/uploads/"}${value}`
+        );
+        return undefined;
+    }, [value]);
+
+    if (!src) return null;
+    return (
+        <video className="kiosk-video-preview" src={src} controls muted playsInline />
+    );
+}
+
+/** Kiosk showcase content editor: event info, cover/welcome media, speakers, and photobooth schedule. */
 function KioskSettingsSection({
     isSaving,
     backgroundDisplayPhoto,
     setBackgroundDisplayPhoto,
+    welcomeMediaType,
+    setWelcomeMediaType,
+    welcomeVideo,
+    setWelcomeVideo,
+    welcomeSlideshowPhotos,
+    onAddSlideshowPhotos,
+    onRemoveSlideshowPhoto,
     eventDescription,
     setEventDescription,
     eventSpeakers,
@@ -54,41 +91,170 @@ function KioskSettingsSection({
 
                 <div className="kiosk-settings-group">
                     <div className="kiosk-settings-title">
-                        <span>Event Picture</span>
+                        <span>Event Cover &amp; Welcome Media</span>
                         <small>
-                            Upload the main picture displayed on the kiosk event showcase
-                            and pictures pages.
+                            Upload the cover photo and choose an optional welcome video or
+                            photo slideshow to play on the kiosk event screen.
                         </small>
                     </div>
 
                     <div className="kiosk-logo-upload">
-                        <label className="kiosk-upload-field">
-                            <span>Event Picture (Cover / Banner Photo)</span>
-                            <small>
-                                Main picture displayed on the kiosk event showcase and
-                                pictures pages.
-                            </small>
-
-                            <input
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
-                                    setBackgroundDisplayPhoto(
-                                        e.target.files?.[0] || null
-                                    )
-                                }
-                            />
-
-                            <ImagePreview
-                                value={backgroundDisplayPhoto}
-                                label="Event picture preview"
-                            />
-                            {backgroundDisplayPhoto && (
-                                <small className="kiosk-file-name">
-                                    {backgroundDisplayPhoto.name || "Saved event picture"}
+                        <div className="kiosk-upload-grid">
+                            <label className="kiosk-upload-field">
+                                <span>Event Picture (Cover Photo)</span>
+                                <small>
+                                    Main cover photo shown on the kiosk home shelf and as a
+                                    fallback on the event welcome screen.
                                 </small>
-                            )}
-                        </label>
+
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={(e) =>
+                                        setBackgroundDisplayPhoto(
+                                            e.target.files?.[0] || null
+                                        )
+                                    }
+                                />
+
+                                <ImagePreview
+                                    value={backgroundDisplayPhoto}
+                                    label="Event picture preview"
+                                />
+                                {backgroundDisplayPhoto && (
+                                    <small className="kiosk-file-name">
+                                        {backgroundDisplayPhoto.name || "Saved event picture"}
+                                    </small>
+                                )}
+                            </label>
+
+                            <div className="kiosk-upload-field">
+                                <span>Welcome Media (Video or Slideshow)</span>
+                                <small>
+                                    Choose what greets attendees when they open this event.
+                                    Fingerprint attendance stays active while media plays.
+                                </small>
+
+                                <div
+                                    className="kiosk-welcome-mode-tabs"
+                                    role="radiogroup"
+                                    aria-label="Welcome media display mode"
+                                >
+                                    {[
+                                        { value: "none", label: "Cover Photo Only" },
+                                        { value: "video", label: "Video" },
+                                        { value: "slideshow", label: "Photo Slideshow" },
+                                    ].map((option) => (
+                                        <label
+                                            key={option.value}
+                                            className={`kiosk-welcome-mode-pill ${welcomeMediaType === option.value ? "is-active" : ""}`}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="welcome_media_type"
+                                                value={option.value}
+                                                checked={welcomeMediaType === option.value}
+                                                onChange={() =>
+                                                    setWelcomeMediaType(option.value)
+                                                }
+                                            />
+                                            <span>{option.label}</span>
+                                        </label>
+                                    ))}
+                                </div>
+
+                                {welcomeMediaType === "video" && (
+                                    <div className="kiosk-welcome-panel">
+                                        <small>
+                                            MP4, WebM, or MOV up to 50 MB. Plays
+                                            automatically on the kiosk welcome screen while
+                                            attendance stays active.
+                                        </small>
+                                        <input
+                                            type="file"
+                                            accept="video/mp4,video/webm,video/quicktime"
+                                            onChange={(e) => {
+                                                const file = e.target.files?.[0];
+                                                if (file) setWelcomeVideo(file);
+                                                e.target.value = "";
+                                            }}
+                                        />
+                                        {welcomeVideo && (
+                                            <div className="kiosk-video-preview-wrap">
+                                                <VideoPreview value={welcomeVideo} />
+                                                <div className="kiosk-video-meta">
+                                                    <small className="kiosk-file-name">
+                                                        {welcomeVideo.name ||
+                                                            "Saved welcome video"}
+                                                    </small>
+                                                    <button
+                                                        type="button"
+                                                        className="kiosk-remove-media-btn"
+                                                        onClick={() => setWelcomeVideo(null)}
+                                                    >
+                                                        Remove video
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {welcomeMediaType === "slideshow" && (
+                                    <div className="kiosk-welcome-panel">
+                                        <small>
+                                            Upload up to 12 photos (JPEG, PNG, or WebP, max
+                                            5 MB each). {welcomeSlideshowPhotos.length} / 12
+                                            photos
+                                        </small>
+                                        <input
+                                            type="file"
+                                            multiple
+                                            accept="image/jpeg,image/png,image/webp"
+                                            disabled={welcomeSlideshowPhotos.length >= 12}
+                                            onChange={(e) => {
+                                                onAddSlideshowPhotos(e.target.files);
+                                                e.target.value = "";
+                                            }}
+                                        />
+                                        {welcomeSlideshowPhotos.length > 0 && (
+                                            <div className="kiosk-slideshow-grid">
+                                                {welcomeSlideshowPhotos.map((item, idx) => (
+                                                    <div
+                                                        className="kiosk-slideshow-item"
+                                                        key={item.id}
+                                                    >
+                                                        <ImagePreview
+                                                            value={item.file || item.url}
+                                                            label={`Slideshow photo ${idx + 1}`}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            className="kiosk-slideshow-remove"
+                                                            aria-label={`Remove slideshow photo ${idx + 1}`}
+                                                            onClick={() =>
+                                                                onRemoveSlideshowPhoto(
+                                                                    item.id
+                                                                )
+                                                            }
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {welcomeMediaType === "none" && (
+                                    <p className="kiosk-welcome-none-note">
+                                        The cover photo on the left will be used on the
+                                        kiosk event welcome page.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
 
