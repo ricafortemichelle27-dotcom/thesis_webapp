@@ -1,7 +1,6 @@
 import "./AttendanceReports.css";
 import DownloadAttendance from "../../components/Modal/DownloadAttendance/DownloadAttendance.jsx";
 import { useAttendanceReports } from "./hooks/useAttendanceReports.js";
-import AttendanceSummaryCards from "./components/AttendanceSummaryCards.jsx";
 import AttendanceReportsTable from "./components/AttendanceReportsTable.jsx";
 import AttendanceMobileList from "./components/AttendanceMobileList.jsx";
 
@@ -12,7 +11,6 @@ function Attendance() {
     isLoading,
     loadError,
     isSystemAdmin,
-    isEventAdmin,
     canAccess,
     summary,
     openPreview,
@@ -41,8 +39,6 @@ function Attendance() {
 
   return (
     <div className="attendance-page">
-      <AttendanceSummaryCards summary={summary} isEventAdmin={isEventAdmin} />
-
       <section className="reports-section">
         <div className="reports-section-header">
           <div>
