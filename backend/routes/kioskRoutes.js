@@ -42,7 +42,7 @@ router.get('/events', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] }), 
         const today = getCurrentCalendarDate();
         const [events] = await db.query(`SELECT id, event_name, DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date,
             time_start, time_end, location, event_description, event_logo, background_display_photo,
-            welcome_media_type, welcome_video_url, welcome_slideshow_photos,
+            welcome_media_type, welcome_video_url, welcome_slideshow_photos, guest_section_label,
             photobooth_start, photobooth_end, status, kiosk_theme_mode FROM events WHERE status = 'approved' AND (event_date >= ? OR event_name LIKE '[TEST]%') ORDER BY event_date DESC, time_start, id`, [today]);
         const formattedEvents = events.map((event) => {
             const normalized = {
@@ -50,6 +50,7 @@ router.get('/events', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] }), 
                 welcome_media_type: event.welcome_media_type || 'none',
                 welcome_video_url: event.welcome_video_url || null,
                 welcome_slideshow_photos: parseSlideshowPhotos(event.welcome_slideshow_photos),
+                guest_section_label: event.guest_section_label || null,
             };
             return isAlwaysOpenTestEvent(normalized)
                 ? { ...normalized, event_date: today }
@@ -75,6 +76,7 @@ router.get('/events/:id', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] 
         const fields = ['id', 'event_name', 'event_date', 'time_start', 'time_end', 'location',
             'event_description', 'kiosk_theme_mode', 'event_logo', 'background_display_photo',
             'welcome_media_type', 'welcome_video_url', 'welcome_slideshow_photos',
+            'guest_section_label',
             'photobooth_start', 'photobooth_end', 'speakers', 'eligibility'];
         const responseEvent = Object.fromEntries(fields.map((field) => [field, event[field]]));
         if (isTestEvent) {

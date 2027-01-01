@@ -101,6 +101,14 @@ export async function saveEventConfiguration(req, res) {
             throw badRequest("Event description must be 10,000 characters or fewer.");
         }
 
+        const guestSectionLabel =
+            typeof req.body.guest_section_label === "string"
+                ? req.body.guest_section_label.trim()
+                : "";
+        if (guestSectionLabel.length > 100) {
+            throw badRequest("Guest section title must be 100 characters or fewer.");
+        }
+
         const rawWelcomeMediaType = req.body.welcome_media_type;
         const welcomeMediaType =
             rawWelcomeMediaType === undefined || rawWelcomeMediaType === ""
@@ -240,7 +248,7 @@ export async function saveEventConfiguration(req, res) {
         await connection.query(
             `UPDATE events SET event_description = ?, kiosk_theme_mode = ?, event_logo = ?,
                 background_display_photo = ?, welcome_media_type = ?, welcome_video_url = ?,
-                welcome_slideshow_photos = ?, photobooth_start = ?, photobooth_end = ? WHERE id = ?`,
+                welcome_slideshow_photos = ?, guest_section_label = ?, photobooth_start = ?, photobooth_end = ? WHERE id = ?`,
             [
                 description,
                 mode,
@@ -249,6 +257,7 @@ export async function saveEventConfiguration(req, res) {
                 welcomeMediaType,
                 welcomeVideoUrl,
                 slideshowUrls.length > 0 ? JSON.stringify(slideshowUrls) : null,
+                guestSectionLabel || null,
                 start,
                 end,
                 event.id,

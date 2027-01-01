@@ -1150,3 +1150,8 @@
     background: linear-gradient(90deg, #650b20, #f4c430);
     transition: width 180ms ease;
 }
+
+.kiosk-guest-label-field {
+    margin-top: 16px;
+    margin-bottom: 16px;
+}

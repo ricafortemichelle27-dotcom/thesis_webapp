@@ -46,6 +46,9 @@ function ViewEventModal({
     const [eventDescription, setEventDescription] = useState(
         event?.event_description || ""
     );
+    const [guestSectionLabel, setGuestSectionLabel] = useState(
+        event?.guest_section_label || ""
+    );
     const [eventSpeakers, setEventSpeakers] = useState(event?.speakers || []);
     const [isSpeakerModalOpen, setIsSpeakerModalOpen] = useState(false);
     const [speakerPhoto, setSpeakerPhoto] = useState(null);
@@ -91,6 +94,7 @@ function ViewEventModal({
             if (!onSaveKioskSettings) throw new Error("Event saving is unavailable.");
             const form = new FormData();
             form.append("event_description", eventDescription);
+            form.append("guest_section_label", guestSectionLabel.trim());
             form.append(
                 "kiosk_theme_mode",
                 event?.kiosk_theme_mode === "custom" ? "custom" : "wis"
@@ -302,6 +306,8 @@ function ViewEventModal({
                             onRemoveSlideshowPhoto={handleRemoveSlideshowPhoto}
                             eventDescription={eventDescription}
                             setEventDescription={setEventDescription}
+                            guestSectionLabel={guestSectionLabel}
+                            setGuestSectionLabel={setGuestSectionLabel}
                             eventSpeakers={eventSpeakers}
                             openSpeakerEditor={openSpeakerEditor}
                             handleRemoveSpeaker={handleRemoveSpeaker}
@@ -315,6 +321,7 @@ function ViewEventModal({
                             speakerModalProps={{
                                 isOpen: isSpeakerModalOpen,
                                 editingSpeakerId,
+                                guestSectionLabel,
                                 speakerName,
                                 speakerPhoto,
                                 speakerDescription,

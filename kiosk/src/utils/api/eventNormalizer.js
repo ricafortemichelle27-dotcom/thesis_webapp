@@ -134,6 +134,9 @@ export function normalizeKioskEvent(raw) {
     welcomeMediaType,
     welcomeVideoUrl,
     welcomeSlideshowPhotos,
+    guestSectionLabel:
+      String(raw.guestSectionLabel || raw.guest_section_label || "").trim() ||
+      "Guest Speakers",
     speakers,
     eligibility: formatEligibilitySummary(raw.eligibility),
     eligibilityRules: Array.isArray(raw.eligibility) ? raw.eligibility : [],

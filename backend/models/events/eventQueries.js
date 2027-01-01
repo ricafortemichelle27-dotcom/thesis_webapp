@@ -15,6 +15,7 @@ export const EVENT_BASE_SELECT = `
         e.welcome_media_type,
         e.welcome_video_url,
         e.welcome_slideshow_photos,
+        e.guest_section_label,
         e.event_description,
         e.photobooth_start,
         e.photobooth_end,

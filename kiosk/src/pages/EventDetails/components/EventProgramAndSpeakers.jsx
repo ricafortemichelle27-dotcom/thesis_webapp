@@ -4,7 +4,7 @@ import { firstAvailable } from "../utils/eventMediaHelpers.js";
  * Renders guest speakers stacked vertically with large photos and descriptions underneath,
  * followed by Program Flow when configured.
  */
-function EventProgramAndSpeakers({ speakers, program }) {
+function EventProgramAndSpeakers({ speakers, program, guestLabel = "Guest Speakers" }) {
   return (
     <>
       <section className="event-details-block event-details-speakers-section">
@@ -14,7 +14,7 @@ function EventProgramAndSpeakers({ speakers, program }) {
               const name =
                 typeof speaker === "string"
                   ? speaker
-                  : firstAvailable(speaker?.name, speaker?.fullName) || `Speaker ${index + 1}`;
+                  : firstAvailable(speaker?.name, speaker?.fullName) || `${guestLabel} ${index + 1}`;
               const photo =
                 typeof speaker === "object"
                   ? firstAvailable(speaker?.photo, speaker?.imageUrl, speaker?.image)
@@ -52,7 +52,9 @@ function EventProgramAndSpeakers({ speakers, program }) {
             })}
           </div>
         ) : (
-          <p className="event-details-muted">No speakers listed for this event.</p>
+          <p className="event-details-muted">
+            No {guestLabel.toLowerCase()} listed for this event.
+          </p>
         )}
       </section>
 

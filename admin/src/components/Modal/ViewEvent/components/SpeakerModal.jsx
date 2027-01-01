@@ -1,9 +1,10 @@
 import ImagePreview from "./ImagePreview.jsx";
 
-/** Sub-modal for creating or editing a single event speaker entry. */
+/** Sub-modal for creating or editing a single event guest or speaker entry. */
 function SpeakerModal({
     isOpen,
     editingSpeakerId,
+    guestSectionLabel = "",
     speakerName,
     speakerPhoto,
     speakerDescription,
@@ -17,6 +18,8 @@ function SpeakerModal({
         return null;
     }
 
+    const sectionTitle = guestSectionLabel.trim() || "Guest / Speaker";
+
     return (
         <div className="kiosk-speaker-modal-backdrop">
             <div
@@ -29,17 +32,17 @@ function SpeakerModal({
                     <div>
                         <h3 id="speaker-modal-title">
                             {editingSpeakerId === null
-                                ? "Add Event Speaker"
-                                : "Edit Event Speaker"}
+                                ? `Add ${sectionTitle}`
+                                : `Edit ${sectionTitle}`}
                         </h3>
-                        <p>Add the speaker photo and description.</p>
+                        <p>Add the guest&apos;s name, photo, and description.</p>
                     </div>
 
                     <button
                         type="button"
                         className="kiosk-speaker-modal-close"
                         onClick={onClose}
-                        aria-label="Close speaker modal"
+                        aria-label="Close modal"
                     >
                         ×
                     </button>
@@ -47,10 +50,10 @@ function SpeakerModal({
 
                 <div className="kiosk-speaker-modal-body">
                     <label className="kiosk-upload-field">
-                        <span>Speaker Name</span>
+                        <span>Name</span>
                         <input
                             type="text"
-                            placeholder="Enter speaker full name..."
+                            placeholder="Enter full name..."
                             value={speakerName}
                             maxLength={200}
                             onChange={(e) => onSpeakerNameChange(e.target.value)}
@@ -58,8 +61,8 @@ function SpeakerModal({
                     </label>
 
                     <label className="kiosk-upload-field">
-                        <span>Speaker Photo</span>
-                        <ImagePreview value={speakerPhoto} label="Speaker photo preview" />
+                        <span>Photo</span>
+                        <ImagePreview value={speakerPhoto} label="Guest photo preview" />
                         <input
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
@@ -70,11 +73,11 @@ function SpeakerModal({
                     </label>
 
                     <label className="kiosk-upload-field">
-                        <span>Speaker Information</span>
+                        <span>Information</span>
                         <textarea
                             value={speakerDescription}
                             onChange={(e) => onSpeakerDescriptionChange(e.target.value)}
-                            placeholder="Enter speaker title, organization, topic, or bio..."
+                            placeholder="Enter title, role, organization, topic, or bio..."
                             rows={5}
                         />
                     </label>

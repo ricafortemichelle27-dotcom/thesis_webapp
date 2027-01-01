@@ -46,6 +46,8 @@ function KioskSettingsSection({
     onRemoveSlideshowPhoto,
     eventDescription,
     setEventDescription,
+    guestSectionLabel,
+    setGuestSectionLabel,
     eventSpeakers,
     openSpeakerEditor,
     handleRemoveSpeaker,
@@ -61,6 +63,9 @@ function KioskSettingsSection({
     saveSucceeded,
     onSave,
 }) {
+    const trimmedGuestLabel = guestSectionLabel.trim();
+    const activeGuestTitle = trimmedGuestLabel || "Guest Speakers";
+
     return (
         <section className="view-event-section kiosk-settings-section">
             <div className="view-event-section-heading">
@@ -281,12 +286,28 @@ function KioskSettingsSection({
 
                 <div className="kiosk-settings-group">
                     <div className="kiosk-settings-title">
-                        <span>Event Speakers</span>
+                        <span>Event Guests / Speakers</span>
                         <small>
-                            Add each speaker&apos;s name, photo, and bio/information shown on
-                            the kiosk.
+                            Choose the section label shown on the kiosk (e.g., Guest
+                            Speakers, Judges) and add each guest&apos;s name, photo, and
+                            details.
                         </small>
                     </div>
+
+                    <label className="kiosk-upload-field kiosk-guest-label-field">
+                        <span>Guest Section Title</span>
+                        <small>
+                            Customize how this section is titled on the kiosk. Leave blank
+                            to use &ldquo;Guest Speakers&rdquo;.
+                        </small>
+                        <input
+                            type="text"
+                            value={guestSectionLabel}
+                            maxLength={100}
+                            placeholder="e.g. Guest Speakers, Judges"
+                            onChange={(e) => setGuestSectionLabel(e.target.value)}
+                        />
+                    </label>
 
                     {eventSpeakers.length > 0 && (
                         <div className="kiosk-speakers-list">
@@ -294,12 +315,12 @@ function KioskSettingsSection({
                                 <div className="kiosk-speaker-card" key={speaker.id}>
                                     <ImagePreview
                                         value={speaker.photo}
-                                        label={speaker.name || "Speaker photo"}
+                                        label={speaker.name || "Guest photo"}
                                     />
                                     <div className="kiosk-speaker-card-body">
                                         <div className="kiosk-speaker-card-header">
                                             <strong>
-                                                {speaker.name || `Speaker ${index + 1}`}
+                                                {speaker.name || `${activeGuestTitle} #${index + 1}`}
                                             </strong>
 
                                             <button
@@ -339,13 +360,13 @@ function KioskSettingsSection({
                                         </div>
                                         {speaker.photo && (
                                             <small className="kiosk-file-name">
-                                                {speaker.photo.name || "Saved speaker photo"}
+                                                {speaker.photo.name || "Saved photo"}
                                             </small>
                                         )}
 
                                         <p>
                                             {speaker.description ||
-                                                "Speaker information not yet added."}
+                                                "Details not yet added."}
                                         </p>
                                     </div>
                                 </div>
@@ -359,7 +380,9 @@ function KioskSettingsSection({
                         onClick={() => openSpeakerEditor()}
                         disabled={eventSpeakers.length >= 20}
                     >
-                        + Add Event Speaker
+                        {trimmedGuestLabel
+                            ? `+ Add to ${trimmedGuestLabel}`
+                            : "+ Add Guest / Speaker"}
                     </button>
                 </div>
 

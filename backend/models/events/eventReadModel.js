@@ -86,6 +86,7 @@ export const getAllEvents = async () => {
             welcome_media_type: event.welcome_media_type || "none",
             welcome_video_url: event.welcome_video_url || null,
             welcome_slideshow_photos: parseJsonStringArray(event.welcome_slideshow_photos),
+            guest_section_label: event.guest_section_label || null,
             eligibility: rules,
             registrations: expectedCount,
             expected_attendees: expectedCount,
@@ -137,6 +138,7 @@ export const getEventById = async (id) => {
         welcome_media_type: event.welcome_media_type || "none",
         welcome_video_url: event.welcome_video_url || null,
         welcome_slideshow_photos: parseJsonStringArray(event.welcome_slideshow_photos),
+        guest_section_label: event.guest_section_label || null,
         eligibility: eligibilityRows,
         speakers,
     };

@@ -88,9 +88,15 @@ export default function EventDetails() {
   );
 
   const hasHighlights = highlightMedia.length > 0;
+  const guestSectionLabel =
+    firstAvailable(event?.guestSectionLabel, event?.guest_section_label) ||
+    "Guest Speakers";
   const slideLabels = useMemo(
-    () => (hasHighlights ? ["Overview", "Speakers", "Highlights"] : ["Overview", "Speakers"]),
-    [hasHighlights]
+    () =>
+      hasHighlights
+        ? ["Overview", guestSectionLabel, "Highlights"]
+        : ["Overview", guestSectionLabel],
+    [hasHighlights, guestSectionLabel]
   );
   const totalSlides = slideLabels.length;
   const safeActiveSlide = Math.min(activeSlide, totalSlides - 1);
@@ -392,10 +398,10 @@ export default function EventDetails() {
                   </article>
                 </section>
 
-                {/* SLIDE 1: GUEST SPEAKERS */}
+                {/* SLIDE 1: GUESTS / SPEAKERS */}
                 <section
                   className="event-details-slide-page"
-                  aria-label="Guest Speakers"
+                  aria-label={guestSectionLabel}
                   aria-hidden={safeActiveSlide !== 1}
                 >
                   <article className="event-details-card">
@@ -403,12 +409,13 @@ export default function EventDetails() {
                       <span className="event-details-slide-kicker">
                         PAGE 2 OF {totalSlides}
                       </span>
-                      <h1>Guest Speakers</h1>
+                      <h1>{guestSectionLabel}</h1>
                     </div>
                     <EventProgramAndSpeakers
                       event={event}
                       speakers={speakers}
                       program={program}
+                      guestLabel={guestSectionLabel}
                     />
                   </article>
                 </section>
