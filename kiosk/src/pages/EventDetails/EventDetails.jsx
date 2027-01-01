@@ -37,7 +37,7 @@ function getScanCalloutMeta(attendancePhase) {
     return {
       className: "phase-out",
       title: "Scan Your Finger for Time OUT",
-      subtitle: "Place your finger on the scanner — Time OUT is recorded automatically.",
+      subtitle: "Place your finger on the scanner — Time OUT stays open until the end of the day for logged-in attendees.",
     };
   }
   if (attendancePhase === "mid-event") {

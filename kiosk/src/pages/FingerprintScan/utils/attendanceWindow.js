@@ -1,4 +1,4 @@
-import { CHECKOUT_LEAD_MS, toDateTime } from "../../../utils/eventSchedule.js";
+import { CHECKOUT_LEAD_MS, toDateTime, toEndOfDay } from "../../../utils/eventSchedule.js";
 import { isAlwaysOpenTestEvent } from "../../../utils/testingEvent.js";
 
 /**
@@ -31,7 +31,10 @@ export function getAttendanceWindow(event) {
         eventStart < lateEnd &&
         lateEnd <= eventEnd;
 
-    return valid ? { regularStart, regularEnd, eventStart, eventEnd, lateEnd } : null;
+    const eventDayEnd = toEndOfDay(datePart);
+    const checkoutEnd = valid ? Math.max(eventDayEnd ?? eventEnd, eventEnd) : null;
+
+    return valid ? { regularStart, regularEnd, eventStart, eventEnd, lateEnd, checkoutEnd } : null;
 }
 
 /**
@@ -90,6 +93,13 @@ export function validateScanPreconditions({
                 ok: false,
                 state: "not-eligible",
                 feedback: "Attendance OUT opens 30 minutes before the scheduled end of the event.",
+            };
+        }
+        if (now > schedule.checkoutEnd) {
+            return {
+                ok: false,
+                state: "not-eligible",
+                feedback: "Attendance OUT is closed (available only until the end of the event day).",
             };
         }
         return { ok: true };

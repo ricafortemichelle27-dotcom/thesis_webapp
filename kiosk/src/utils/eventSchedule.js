@@ -44,6 +44,35 @@ export function toDateTime(date, time) {
   return result.getTime();
 }
 
+/**
+ * Returns the local end-of-day epoch timestamp (23:59:59.999) for an ISO calendar date.
+ */
+export function toEndOfDay(date) {
+  if (typeof date !== "string") {
+    return null;
+  }
+
+  const dateMatch = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dateMatch) {
+    return null;
+  }
+
+  const year = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]);
+  const day = Number(dateMatch[3]);
+
+  const result = new Date(year, month - 1, day, 23, 59, 59, 999);
+  if (
+    result.getFullYear() !== year ||
+    result.getMonth() !== month - 1 ||
+    result.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return result.getTime();
+}
+
 export const CHECKOUT_LEAD_MINUTES = 30;
 export const CHECKOUT_LEAD_MS = CHECKOUT_LEAD_MINUTES * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -77,8 +106,12 @@ export function computeEventScheduleState(event, now) {
     eventStart < lateCutoff &&
     lateCutoff <= eventEnd;
 
+  const eventDayEnd = toEndOfDay(date);
   const checkoutStart = validSchedule
     ? Math.max(eventStart, eventEnd - CHECKOUT_LEAD_MS)
+    : null;
+  const checkoutEnd = validSchedule
+    ? Math.max(eventDayEnd ?? eventEnd, eventEnd)
     : null;
 
   if (isAlwaysOpenTestEvent(event)) {
@@ -86,6 +119,10 @@ export function computeEventScheduleState(event, now) {
       eventStart !== null && eventEnd !== null && eventStart < eventEnd
         ? Math.max(eventStart, eventEnd - CHECKOUT_LEAD_MS)
         : null;
+    const testCheckoutEnd =
+      eventDayEnd !== null && eventEnd !== null
+        ? Math.max(eventDayEnd, eventEnd)
+        : eventDayEnd ?? eventEnd;
     return {
       validSchedule: true,
       regularOpen: true,
@@ -94,6 +131,7 @@ export function computeEventScheduleState(event, now) {
       attendanceOpen: true,
       checkoutOpen: true,
       attendanceOutOpen: true,
+      postEventCheckoutOpen: false,
       viewOpen: true,
       attendanceStart,
       attendanceEnd,
@@ -101,11 +139,13 @@ export function computeEventScheduleState(event, now) {
       eventEnd,
       lateCutoff,
       checkoutStart: testCheckoutStart,
+      checkoutEnd: testCheckoutEnd,
     };
   }
 
   const regularOpen = validSchedule && now >= attendanceStart && now < attendanceEnd;
-  const checkoutOpen = validSchedule && now >= checkoutStart;
+  const checkoutOpen = validSchedule && now >= checkoutStart && now <= checkoutEnd;
+  const postEventCheckoutOpen = checkoutOpen && now > eventEnd;
   const lateOpen = validSchedule && now >= eventStart && now < lateCutoff && !checkoutOpen;
   const attendanceOpen = regularOpen || lateOpen;
   const viewOpen = Boolean(event);
@@ -118,6 +158,7 @@ export function computeEventScheduleState(event, now) {
     attendanceOpen,
     checkoutOpen,
     attendanceOutOpen: checkoutOpen,
+    postEventCheckoutOpen,
     viewOpen,
     attendanceStart,
     attendanceEnd,
@@ -125,6 +166,7 @@ export function computeEventScheduleState(event, now) {
     eventEnd,
     lateCutoff,
     checkoutStart,
+    checkoutEnd,
   };
 }
 

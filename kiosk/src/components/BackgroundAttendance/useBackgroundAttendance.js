@@ -33,15 +33,25 @@ function selectActiveEvent(events, now) {
     (event) => (event.date || event.eventDate) === today || isAlwaysOpenTestEvent(event)
   );
 
-  const activeWindowMatch = todaysEvents.find((event) =>
+  const sortedTodaysEvents = [
+    ...todaysEvents.filter((event) => !isAlwaysOpenTestEvent(event)),
+    ...todaysEvents.filter((event) => isAlwaysOpenTestEvent(event)),
+  ];
+
+  const activeWindowMatch = sortedTodaysEvents.find((event) =>
     Boolean(resolveBackgroundAttendanceMode(event, now))
   );
   if (activeWindowMatch) return activeWindowMatch;
 
-  if (todaysEvents.length > 0) return todaysEvents[0];
+  if (sortedTodaysEvents.length > 0) return sortedTodaysEvents[0];
+
+  const sortedCandidates = [
+    ...candidates.filter((event) => !isAlwaysOpenTestEvent(event)),
+    ...candidates.filter((event) => isAlwaysOpenTestEvent(event)),
+  ];
 
   return (
-    candidates.find((event) => Boolean(resolveBackgroundAttendanceMode(event, now))) ||
+    sortedCandidates.find((event) => Boolean(resolveBackgroundAttendanceMode(event, now))) ||
     null
   );
 }
