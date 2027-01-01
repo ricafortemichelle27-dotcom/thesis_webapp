@@ -1630,4 +1630,206 @@
     font-weight: 600;
 }
 
+.upload-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.upload-label-row > label {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.upload-label-row > label span {
+    color: #f4c430;
+}
+
+.view-sample-certificate-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #f4c430;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.view-sample-certificate-link:hover {
+    color: #ffe07a;
+}
+
+/* =========================================
+   SAMPLE CERTIFICATE TEMPLATE MODAL
+   ========================================= */
+
+.sample-cert-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(28, 6, 12, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.sample-cert-modal {
+    width: min(760px, 100%);
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fffdfb;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+    animation: addEventModalIn 0.2s ease-out;
+}
+
+.sample-cert-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    background: #650b20;
+    border-bottom: 3px solid #f4c430;
+}
+
+.sample-cert-header h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.sample-cert-header p {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+}
+
+.sample-cert-close-btn {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.sample-cert-close-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.sample-cert-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.sample-cert-preview-card {
+    margin: 0;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #eadfd9;
+    background: #f8f4f1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sample-cert-preview-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(48, 22, 29, 0.12);
+}
+
+.sample-cert-preview-card figcaption {
+    margin: 0;
+    color: #5c4b50;
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.sample-cert-instructions h4 {
+    margin: 0 0 10px;
+    color: #650b20;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.sample-cert-steps {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #36292d;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.sample-cert-steps strong {
+    color: #4a0d1c;
+}
+
+.sample-cert-body code {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: #e0efff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sample-cert-footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 24px;
+    border-top: 1px solid #ece3de;
+    background: #ffffff;
+}
+
+.sample-cert-close-primary {
+    padding: 9px 22px;
+    border: 0;
+    border-radius: 8px;
+    background: #650b20;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.sample-cert-close-primary:hover {
+    background: #4d0818;
+}
+
 @media (max-width: 600px) { .add-event-modal .event-native-time-grid { grid-template-columns: 1fr; } }

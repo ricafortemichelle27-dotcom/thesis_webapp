@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
     faCircleCheck,
     faCloudArrowUp,
@@ -9,6 +10,7 @@ import {
     formatUploadedSubtext,
     getUploadedDisplayName,
 } from "../utils/eventFormUtils.js";
+import SampleCertificateModal from "./SampleCertificateModal.jsx";
 
 /** Letter of Approval and Certificate Template PDF upload inputs for AddEvent. */
 function EventDocumentsSection({
@@ -19,6 +21,8 @@ function EventDocumentsSection({
     setCertificateFile,
     onFileChange,
 }) {
+    const [isSampleModalOpen, setIsSampleModalOpen] = useState(false);
+
     const documents = [
         {
             key: "approval",
@@ -56,14 +60,25 @@ function EventDocumentsSection({
                     const isUploaded = Boolean(doc.file) && !doc.disabled;
                     return (
                         <div className="upload-group" key={doc.key}>
-                            <label>
-                                {doc.label} {doc.required && <span>*</span>}
-                                {doc.disabled && (
-                                    <span className="upload-optional-note">
-                                        (Seminars only)
-                                    </span>
+                            <div className="upload-label-row">
+                                <label>
+                                    {doc.label} {doc.required && <span>*</span>}
+                                    {doc.disabled && (
+                                        <span className="upload-optional-note">
+                                            (Seminars only)
+                                        </span>
+                                    )}
+                                </label>
+                                {doc.key === "certificate" && (
+                                    <button
+                                        type="button"
+                                        className="view-sample-certificate-link"
+                                        onClick={() => setIsSampleModalOpen(true)}
+                                    >
+                                        View Sample Certificate Template
+                                    </button>
                                 )}
-                            </label>
+                            </div>
 
                             <label
                                 className={`pdf-upload-box ${isUploaded ? "is-uploaded" : ""} ${doc.disabled ? "is-disabled" : ""}`}
@@ -110,6 +125,11 @@ function EventDocumentsSection({
                     );
                 })}
             </div>
+
+            <SampleCertificateModal
+                isOpen={isSampleModalOpen}
+                onClose={() => setIsSampleModalOpen(false)}
+            />
         </div>
     );
 }
