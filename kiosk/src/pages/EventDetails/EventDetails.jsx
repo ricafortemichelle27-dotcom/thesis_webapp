@@ -406,9 +406,6 @@ export default function EventDetails() {
                 >
                   <article className="event-details-card">
                     <div className="event-details-slide-header">
-                      <span className="event-details-slide-kicker">
-                        PAGE 2 OF {totalSlides}
-                      </span>
                       <h1>{guestSectionLabel}</h1>
                     </div>
                     <EventProgramAndSpeakers
@@ -429,9 +426,6 @@ export default function EventDetails() {
                   >
                     <article className="event-details-card">
                       <div className="event-details-slide-header">
-                        <span className="event-details-slide-kicker">
-                          PAGE 3 OF {totalSlides}
-                        </span>
                         <h1>Event Highlights</h1>
                       </div>
                       <EventHighlightsGallery

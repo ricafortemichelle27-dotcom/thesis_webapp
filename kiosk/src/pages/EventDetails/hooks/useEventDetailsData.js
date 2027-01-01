@@ -44,6 +44,19 @@ export function useEventDetailsData() {
     void loadEventDetails();
   }, [loadEventDetails, eventId]);
 
+  useEffect(() => {
+    if (!eventId) return undefined;
+    const refresh = () => {
+      void loadEventDetails();
+    };
+    const timer = window.setInterval(refresh, 15_000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [loadEventDetails, eventId]);
+
   const handleEventDetailsLiveUpdate = useCallback(
     (payload) => {
       if (!eventId) return;

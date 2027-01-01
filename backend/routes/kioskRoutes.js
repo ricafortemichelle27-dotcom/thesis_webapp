@@ -37,7 +37,7 @@ function parseSlideshowPhotos(raw) {
     return [];
 }
 
-router.get('/events', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] }), async (req, res) => {
+router.get('/events', cacheJsonResponse({ ttlMs: 10_000, topics: ['events'] }), async (req, res) => {
     try {
         const today = getCurrentCalendarDate();
         const [events] = await db.query(`SELECT id, event_name, DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date,
@@ -63,7 +63,7 @@ router.get('/events', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] }), 
     }
 });
 
-router.get('/events/:id', cacheJsonResponse({ ttlMs: 30_000, topics: ['events'] }), async (req, res) => {
+router.get('/events/:id', cacheJsonResponse({ ttlMs: 10_000, topics: ['events'] }), async (req, res) => {
     if (!/^[1-9]\d*$/.test(req.params.id)) return res.status(400).json({ message: 'Invalid event ID.' });
     try {
         const event = await getEventById(req.params.id);
