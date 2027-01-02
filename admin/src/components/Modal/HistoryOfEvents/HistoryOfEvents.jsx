@@ -13,7 +13,13 @@ import "./HistoryOfEvents.css";
  * Read-only modal listing events that have already
  * taken place (event date is in the past).
  */
-function History({ isOpen, onClose, events = [], isSystemAdmin = false }) {
+function History({
+    isOpen,
+    onClose,
+    events = [],
+    isSystemAdmin = false,
+    subtitle = "",
+}) {
     const [searchTerm, setSearchTerm] = useState("");
 
     const filteredEvents = useMemo(() => {
@@ -50,7 +56,7 @@ function History({ isOpen, onClose, events = [], isSystemAdmin = false }) {
 
                         <div>
                             <h3>Event History</h3>
-                            <p>Events whose scheduled dates have passed.</p>
+                            <p>{subtitle || "Events whose scheduled dates have passed."}</p>
                         </div>
                     </div>
 

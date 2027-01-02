@@ -68,17 +68,31 @@ export function formatDashboardDate(dateString) {
   });
 }
 
-const getEventDate = (event) => new Date(`${event.date}T00:00:00`);
 const getEventStart = (event) => new Date(`${event.date}T${event.timeStart || "00:00:00"}`);
 const getEventEnd = (event) => new Date(`${event.date}T${event.timeEnd || "23:59:59"}`);
 
 /**
- * Derives visible, upcoming, live, historical, and aggregate metrics for the dashboard.
+ * Derives visible, upcoming, live, historical, and aggregate metrics for the dashboard,
+ * scoped to the active School Year & Semester when configured.
  */
-export function deriveDashboardSchedule(events, isEventAdmin, currentUserId, now = new Date()) {
-  const visibleEvents = isEventAdmin
-    ? events.filter((event) => Number(event.eventAdminId) === Number(currentUserId))
+export function deriveDashboardSchedule(
+  events,
+  isEventAdmin,
+  currentUserId,
+  now = new Date(),
+  academicTerm = null
+) {
+  const hasTermRange = Boolean(academicTerm?.startDate && academicTerm?.endDate);
+  const semesterEvents = hasTermRange
+    ? events.filter(
+        (event) =>
+          event.date >= academicTerm.startDate && event.date <= academicTerm.endDate
+      )
     : events;
+
+  const visibleEvents = isEventAdmin
+    ? semesterEvents.filter((event) => Number(event.eventAdminId) === Number(currentUserId))
+    : semesterEvents;
 
   const approvedEvents = visibleEvents.filter(
     (event) => String(event.status).toLowerCase() === "approved"
@@ -89,9 +103,8 @@ export function deriveDashboardSchedule(events, isEventAdmin, currentUserId, now
     .sort((a, b) => getEventStart(a) - getEventStart(b));
 
   const eventHistory = [...approvedEvents]
-    .filter((event) => getEventDate(event) < now)
-    .filter((event) => getEventDate(event).getFullYear() === now.getFullYear())
-    .sort((a, b) => getEventDate(b) - getEventDate(a));
+    .filter((event) => getEventEnd(event) < now)
+    .sort((a, b) => getEventEnd(b) - getEventEnd(a));
 
   const currentEvent = approvedEvents.find(
     (event) => getEventStart(event) <= now && getEventEnd(event) >= now

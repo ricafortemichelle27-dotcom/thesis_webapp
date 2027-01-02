@@ -1,4 +1,5 @@
 import db from "../../config/db.js";
+import { getActiveAcademicTerm } from "../../models/academicTermModel.js";
 import { getActorContext } from "../../utils/actorContext.js";
 import { isAlwaysOpenTestEvent } from "../../utils/testingEvent.js";
 import { formatRelativeOrClockTime } from "./eventDateFormatters.js";
@@ -21,6 +22,40 @@ export const getDashboardSummary = async (req, res) => {
                 ? Number(actorContext.userId)
                 : null;
         const todayDate = getTodayCalendarDate();
+        const activeTerm = await getActiveAcademicTerm();
+        const hasActiveTermRange = Boolean(activeTerm?.start_date && activeTerm?.end_date);
+
+        const eventWhereClauses = ["DATE(event_date) >= ?"];
+        const eventParams = [hasActiveTermRange && activeTerm.start_date > todayDate ? activeTerm.start_date : todayDate];
+        if (hasActiveTermRange) {
+            eventWhereClauses.push("DATE(event_date) <= ?");
+            eventParams.push(activeTerm.end_date);
+        }
+        if (filterByAdmin) {
+            eventWhereClauses.push("event_admin_id = ?");
+            eventParams.push(filterByAdmin);
+        }
+
+        const buildJoinedActivityFilter = () => {
+            const clauses = [];
+            const params = [];
+            if (hasActiveTermRange) {
+                clauses.push("e.event_date >= ? AND e.event_date <= ?");
+                params.push(activeTerm.start_date, activeTerm.end_date);
+            }
+            if (filterByAdmin) {
+                clauses.push("e.event_admin_id = ?");
+                params.push(filterByAdmin);
+            }
+            return {
+                whereSql: clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "",
+                params,
+            };
+        };
+
+        const checkInFilter = buildJoinedActivityFilter();
+        const certFilter = buildJoinedActivityFilter();
+        const recentEventFilter = buildJoinedActivityFilter();
 
         const [
             [studentStatsRows],
@@ -55,9 +90,8 @@ export const getDashboardSummary = async (req, res) => {
                     certificate_template,
                     event_description
                  FROM events
-                 WHERE DATE(event_date) >= ?
-                 ${filterByAdmin ? "AND event_admin_id = ?" : ""}`,
-                filterByAdmin ? [todayDate, filterByAdmin] : [todayDate]
+                 WHERE ${eventWhereClauses.join(" AND ")}`,
+                eventParams
             ),
             db.query(
                 `SELECT COUNT(*) AS activeEventAdminsCount
@@ -75,10 +109,10 @@ export const getDashboardSummary = async (req, res) => {
                  FROM kiosk_attendance ka
                  INNER JOIN students s ON ka.student_id = s.id
                  INNER JOIN events e ON ka.event_id = e.id
-                 ${filterByAdmin ? "WHERE e.event_admin_id = ?" : ""}
+                 ${checkInFilter.whereSql}
                  ORDER BY ka.created_at DESC
                  LIMIT 5`,
-                filterByAdmin ? [filterByAdmin] : []
+                checkInFilter.params
             ),
             db.query(
                 `SELECT
@@ -92,10 +126,10 @@ export const getDashboardSummary = async (req, res) => {
                  FROM certificates c
                  INNER JOIN students s ON c.student_id = s.id
                  INNER JOIN events e ON c.event_id = e.id
-                 ${filterByAdmin ? "WHERE e.event_admin_id = ?" : ""}
+                 ${certFilter.whereSql}
                  ORDER BY c.created_at DESC
                  LIMIT 5`,
-                filterByAdmin ? [filterByAdmin] : []
+                certFilter.params
             ),
             db.query(
                 `SELECT
@@ -107,10 +141,10 @@ export const getDashboardSummary = async (req, res) => {
                     u.fullname AS admin_name
                  FROM events e
                  INNER JOIN users u ON e.event_admin_id = u.id
-                 ${filterByAdmin ? "WHERE e.event_admin_id = ?" : ""}
+                 ${recentEventFilter.whereSql}
                  ORDER BY e.updated_at DESC
                  LIMIT 5`,
-                filterByAdmin ? [filterByAdmin] : []
+                recentEventFilter.params
             ),
         ]);
 

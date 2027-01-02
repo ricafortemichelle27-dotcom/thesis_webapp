@@ -34,7 +34,14 @@ export function useDashboardData() {
   const initialQuery = initialUserId ? `?requested_by_user_id=${initialUserId}` : "";
   const initialSummary = getCachedJson(apiUrl(`/api/events/dashboard-summary${initialQuery}`));
   const initialIsSystemAdmin =
-    currentUser?.role === "system_admin" || currentUser?.role === "System Admin";
+    currentUser?.role === "system_admin" ||
+    currentUser?.role === "system-admin" ||
+    currentUser?.role === "System Admin";
+
+  const initialCachedTerm = getCachedJson(apiUrl("/api/academic-term"));
+  const [academicTerm, setAcademicTerm] = useState(
+    () => initialCachedTerm?.term || null
+  );
 
   const [events, setEvents] = useState(() => {
     const cached = getCachedJson(apiUrl("/api/events"));
@@ -64,9 +71,13 @@ export function useDashboardData() {
   const [todayKey, setTodayKey] = useState(() => getTodayLocalKey());
 
   const isSystemAdmin =
-    currentUser?.role === "system_admin" || currentUser?.role === "System Admin";
+    currentUser?.role === "system_admin" ||
+    currentUser?.role === "system-admin" ||
+    currentUser?.role === "System Admin";
   const isEventAdmin =
-    currentUser?.role === "event_admin" || currentUser?.role === "Event Admin";
+    currentUser?.role === "event_admin" ||
+    currentUser?.role === "event-admin" ||
+    currentUser?.role === "Event Admin";
   const displayName = currentUser?.fullname || currentUser?.name || currentUser?.fullName || "";
 
   const currentUserIdRef = useRef(currentUser?.id);
@@ -89,7 +100,7 @@ export function useDashboardData() {
           }
           const userId = currentUserIdRef.current;
           const query = userId ? `?requested_by_user_id=${userId}` : "";
-          const [eventsData, summaryResult] = await Promise.all([
+          const [eventsData, summaryResult, termResult] = await Promise.all([
             fetchCachedJson(apiUrl("/api/events"), {
               topics: ["events", "students", "attendance", "certificates", "users"],
               force: silent,
@@ -98,11 +109,19 @@ export function useDashboardData() {
               topics: ["events", "students", "attendance", "certificates", "users"],
               force: silent,
             }).catch(() => null),
+            fetchCachedJson(apiUrl("/api/academic-term"), {
+              topics: ["academic-term"],
+              force: silent,
+            }).catch(() => null),
           ]);
 
           setEventsError("");
           const backendEvents = Array.isArray(eventsData.events) ? eventsData.events : [];
           setEvents(backendEvents.map(mapDashboardEvent));
+
+          if (termResult && "term" in termResult) {
+            setAcademicTerm(termResult.term || null);
+          }
 
           if (summaryResult) {
             setDashboardSummary({
@@ -145,7 +164,7 @@ export function useDashboardData() {
   }, [loadDashboardData]);
 
   useLiveUpdates(
-    ["events", "students", "attendance", "certificates", "users"],
+    ["events", "students", "attendance", "certificates", "users", "academic-term"],
     handleDashboardLiveUpdate
   );
 
@@ -187,10 +206,10 @@ export function useDashboardData() {
 
   const today = new Date();
   const schedule = useMemo(
-    () => deriveDashboardSchedule(events, isEventAdmin, currentUser?.id, today),
-    // Recompute schedule only when loaded events or active user role/id changes.
+    () => deriveDashboardSchedule(events, isEventAdmin, currentUser?.id, today, academicTerm),
+    // Recompute schedule only when loaded events, active term, or active user role/id changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [events, isEventAdmin, currentUser?.id]
+    [events, isEventAdmin, currentUser?.id, academicTerm]
   );
 
   const activeEventAdmins = isSystemAdmin
@@ -217,5 +236,6 @@ export function useDashboardData() {
     upcomingEvents: schedule.upcomingEvents,
     eventHistory: schedule.eventHistory,
     currentEvent: schedule.currentEvent,
+    academicTerm,
   };
 }

@@ -1,9 +1,12 @@
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDays } from "@fortawesome/free-solid-svg-icons";
 
 import "./Dashboard.css";
+import History from "../../components/Modal/HistoryOfEvents/HistoryOfEvents.jsx";
 import { useDashboardData } from "./hooks/useDashboardData.js";
+import { formatDashboardDate } from "./utils/dashboardMappers.js";
 import DashboardStats from "./components/DashboardStats.jsx";
 import CurrentEventPanel from "./components/CurrentEventPanel.jsx";
 import UpcomingEventsPanel from "./components/UpcomingEventsPanel.jsx";
@@ -13,6 +16,27 @@ import DashboardSideColumn from "./components/DashboardSideColumn.jsx";
 const Dashboard = () => {
   const navigate = useNavigate();
   const dashboard = useDashboardData();
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+
+  const historyModalEvents = useMemo(
+    () =>
+      dashboard.eventHistory.map((event) => ({
+        id: event.id,
+        name: event.eventName,
+        admin: event.eventAdmin,
+        date: formatDashboardDate(event.date),
+        timeIn: event.timeStart || "—",
+        timeOut: event.timeEnd || "—",
+        location: event.location || "—",
+        status: event.status,
+      })),
+    [dashboard.eventHistory]
+  );
+
+  const historySubtitle =
+    dashboard.academicTerm?.schoolYear && dashboard.academicTerm?.semester
+      ? `Completed events for S.Y. ${dashboard.academicTerm.schoolYear} • ${dashboard.academicTerm.semester}`
+      : "Completed events in the current semester.";
 
   return (
     <div className="dashboard-page">
@@ -75,7 +99,11 @@ const Dashboard = () => {
                 onViewAll={() => navigate("/events")}
               />
 
-              <EventHistoryPanel eventHistory={dashboard.eventHistory} />
+              <EventHistoryPanel
+                eventHistory={dashboard.eventHistory}
+                academicTerm={dashboard.academicTerm}
+                onViewHistory={() => setShowHistoryModal(true)}
+              />
             </main>
 
             <DashboardSideColumn
@@ -88,6 +116,14 @@ const Dashboard = () => {
           </div>
         </section>
       </div>
+
+      <History
+        isOpen={showHistoryModal}
+        onClose={() => setShowHistoryModal(false)}
+        events={historyModalEvents}
+        isSystemAdmin={dashboard.isSystemAdmin}
+        subtitle={historySubtitle}
+      />
     </div>
   );
 };

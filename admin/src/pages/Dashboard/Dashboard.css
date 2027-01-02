@@ -1883,3 +1883,20 @@
     grid-column: auto;
   }
 }
+
+/* =========================================================
+   PANEL FOOTER (EVENT HISTORY VIEW HISTORY BUTTON)
+   ========================================================= */
+
+.panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 12px 20px;
+  border-top: 1px solid var(--dashboard-border);
+  background: #fffaf8;
+}
+
+.history-view-all-btn:hover {
+  text-decoration: underline;
+}
