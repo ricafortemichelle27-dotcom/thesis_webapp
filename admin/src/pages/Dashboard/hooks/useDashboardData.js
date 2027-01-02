@@ -45,6 +45,7 @@ export function useDashboardData() {
   const [dashboardSummary, setDashboardSummary] = useState(() => ({
     pendingRegistrations: Number(initialSummary?.summary?.pendingRegistrations || 0),
     studentsRegisteredToday: Number(initialSummary?.summary?.studentsRegisteredToday || 0),
+    totalStudents: Number(initialSummary?.summary?.totalStudents || 0),
     activeEventAdminsCount: Number(initialSummary?.summary?.activeEventAdminsCount || 0),
   }));
   const [recentActivities, setRecentActivities] = useState(() =>
@@ -107,6 +108,7 @@ export function useDashboardData() {
             setDashboardSummary({
               pendingRegistrations: Number(summaryResult.summary?.pendingRegistrations || 0),
               studentsRegisteredToday: Number(summaryResult.summary?.studentsRegisteredToday || 0),
+              totalStudents: Number(summaryResult.summary?.totalStudents || 0),
               activeEventAdminsCount: Number(summaryResult.summary?.activeEventAdminsCount || 0),
             });
 
@@ -197,7 +199,7 @@ export function useDashboardData() {
 
   const summaryCards = [
     { label: "Total Events", value: schedule.totalEvents, icon: faCalendarDays },
-    ...(isSystemAdmin ? [{ label: "Total Registrations", value: schedule.totalRegistrations, icon: faUsers }] : []),
+    ...(isSystemAdmin ? [{ label: "Total Registrations", value: dashboardSummary.totalStudents, icon: faUsers }] : []),
     ...(isSystemAdmin ? [{ label: "Active Event Admins", value: activeEventAdmins, icon: faUserShield }] : []),
   ];
 
